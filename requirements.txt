@@ -12,6 +12,5 @@ pytest==5.3.5
 qcore==0.5.1
 scikit-learn==0.22.2.post1
 scipy==1.4.1
-sweetviz==1.0a7
 tensorflow==2.3.0
 xgboost==1.1.1
