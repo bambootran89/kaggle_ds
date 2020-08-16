@@ -13,7 +13,7 @@ setup(
     long_description=readme,
     author="Tiep Vu",
     author_email="vuhuutiep@gmail.com",
-    url="https://gitlab.com/tiepvupsu/vnpt_kaggle"
+    url="https://gitlab.com/tiepvupsu/vnpt_kaggle",
     license=license,
     packages=find_packages(exclude=("tests", "docs")),
 )
