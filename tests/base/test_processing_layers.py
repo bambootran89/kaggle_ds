@@ -4,8 +4,8 @@ import pandas as pd
 import tensorflow as tf
 from qcore.asserts import assert_eq
 
-from kfc.base import preprocessing_layers
-from kfc.utils import dataset
+from vk.base import preprocessing_layers
+from vk.utils import dataset
 
 
 class TestDirectNumeric:
