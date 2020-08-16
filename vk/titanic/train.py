@@ -13,7 +13,7 @@ def _create_submission(pipeline, submit_ds):
         os.path.join(pipeline.data_loader.data_dir, "gender_submission.csv")
     )
     sample_submission["Survived"] = preds
-    submission_path = f"./submissions/{pipeline.config.model.name}.csv"
+    submission_path = f"./submissions/keras_submission.csv"
     sample_submission.to_csv(submission_path, index=False)
     print(f"submission was saved to {submission_path}")
 
@@ -35,6 +35,7 @@ def pipeline_load_eval_submit(config_file: str, model_dir: str):
     pipeline = Pipeline(config_file)
     pipeline.load_model(os.path.join(model_dir, "epoch_15"))
     pipeline.model_wrapper.evaluate_ds(pipeline.data_loader.get_train_ds())
+    pipeline.create_submission()
 
 
 if __name__ == "__main__":
