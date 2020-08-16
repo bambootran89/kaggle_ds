@@ -1,0 +1,16 @@
+{
+  "exp": {
+    "name": "sales"
+  },
+  "data_loader": {
+    "name": "kfc.sales.data_loaders.XGBDataLoader",
+    "data_dir": "data",
+    "force_preprocess": false
+  },
+  "model": {
+    "name": "kfc.sales.models.XGBModel"
+  },
+  "trainer": {
+    "name": "kfc.base.trainers.XGBTrainer"
+  }
+}

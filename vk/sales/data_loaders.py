@@ -1,0 +1,520 @@
+import os
+import re
+import typing
+from itertools import product
+
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+
+from vk.base.data_loaders import BaseDataLoader
+from vk.sales import utils
+from vk.utils.utils import reduce_df_mem_usage
+
+
+class XGBDataLoader(BaseDataLoader):
+    """Follow top 3% Kaggle
+    https://www.kaggle.com/gordotron85/future-sales-xgboost-top-3.
+    """
+
+    def __init__(self, config):
+        super(XGBDataLoader, self).__init__(config)
+        self.data_dir = self.config.data_loader.data_dir
+        self.force_preprocess = self.config.data_loader.force_preprocess
+        preprocess_dir = os.path.join(self.data_dir, "preprocessed")
+        utils.create_dirs([preprocess_dir])
+        self.processed_train_path = os.path.join(preprocess_dir, "train.csv")
+        self.processed_val_path = os.path.join(preprocess_dir, "val.csv")
+        self.processed_sub_path = os.path.join(preprocess_dir, "sub.csv")
+        self.df_sales_train = None
+        self.df_test = None
+        self.df_items = None
+        self.df_shops = None
+        self.df_item_category = None
+        self.label_col = "item_cnt_month"
+        self.main_cols = ["date_block_num", "shop_id", "item_id"]
+
+    def get_train_ds(self) -> pd.DataFrame:
+        # since preprocesing data is expensive, it's better to store preprocessed data
+        # in csv files then load them in later usages. set force_preprocess in config =
+        # true to force rerunning self._preprocess()
+        if self.force_preprocess or not os.path.exists(self.processed_train_path):
+            self._preprocess()
+        return reduce_df_mem_usage(pd.read_csv(self.processed_train_path))
+
+    def get_val_ds(self) -> pd.DataFrame:
+        return reduce_df_mem_usage(pd.read_csv(self.processed_val_path))
+
+    def get_sub_ds(self) -> pd.DataFrame:
+        return reduce_df_mem_usage(pd.read_csv(self.processed_sub_path))
+
+    def _get_or_process(self, csv_path: str, force: bool = False) -> pd.DataFrame:
+        if force or not os.path.exists(csv_path):
+            self._preprocess()
+        return pd.read_csv(csv_path)
+
+    def _preprocess(self):
+        self._preprocess_sales_train_test()
+        self._preprocess_shops()
+        self._preprocess_item_categories()
+        self._preprocess_items()
+        self._engineer_features()
+        self._split_and_save_datasets()
+
+    def _read_csv(self, input_filename: str) -> pd.DataFrame:
+        input_path = os.path.join(self.data_dir, input_filename)
+        return pd.read_csv(input_path)
+
+    def _preprocess_sales_train_test(self):
+        train = self._read_csv(utils.SALES_TRAIN_FILENAME)
+        test = self._read_csv(utils.TESTS_FILENAME)
+        # remove outlier
+        train = train[(train.item_price < 300000) & (train.item_cnt_day < 1000)]
+        # TODO: check if these filters are neccessary
+        train = train[train.item_price > 0].reset_index(drop=True)
+        train.loc[train.item_cnt_day < 1, "item_cnt_day"] = 0
+
+        # Several of the shops look like duplicates of each other. This could be down
+        # to shops re-opening or possibly moving store location on the same street or
+        # shopping centre.
+        # Якутск Орджоникидзе, 56
+        train.loc[train.shop_id == 0, "shop_id"] = 57
+        test.loc[test.shop_id == 0, "shop_id"] = 57
+        # Якутск ТЦ "Центральный"
+        train.loc[train.shop_id == 1, "shop_id"] = 58
+        test.loc[test.shop_id == 1, "shop_id"] = 58
+        # Жуковский ул. Чкалова 39м²
+        train.loc[train.shop_id == 10, "shop_id"] = 11
+        test.loc[test.shop_id == 10, "shop_id"] = 11
+
+        # add revenue to sales_train, will be useful later for creating more feature
+        train["revenue"] = train["item_cnt_day"] * train["item_price"]
+
+        self.df_sales_train = train
+        self.df_test = test
+
+    def _preprocess_shops(self):
+        # Clean up some shop names and add 'city' and 'category' to shops df.
+        shops = self._read_csv(utils.SHOPS_FILENAME)
+        shops.loc[
+            shops.shop_name == 'Сергиев Посад ТЦ "7Я"', "shop_name"
+        ] = 'СергиевПосад ТЦ "7Я"'
+        shops["city"] = shops.shop_name.str.split(" ").map(lambda x: x[0])
+        shops["category"] = shops.shop_name.str.split(" ").map(lambda x: x[1])
+        shops.loc[shops.city == "!Якутск", "city"] = "Якутск"
+
+        # TODO: refactor this an a similar block code in _preprocess_item_category
+        category = []
+        for cat in shops.category.unique():
+            if len(shops[shops.category == cat]) >= 5:
+                category.append(cat)
+        shops.category = shops.category.apply(
+            lambda x: x if (x in category) else "other"
+        )
+        shops["shop_category"] = LabelEncoder().fit_transform(shops.category)
+        shops["shop_city"] = LabelEncoder().fit_transform(shops.city)
+        shops = shops[["shop_id", "shop_category", "shop_city"]]
+        self.df_shops = shops
+
+    def _preprocess_item_categories(self):
+        cats = self._read_csv(utils.ITEM_CATEGORIES_FILENAME)
+        cats["type_code"] = cats.item_category_name.apply(
+            lambda x: x.split(" ")[0]
+        ).astype(str)
+        cats.loc[
+            (cats.type_code == "Игровые") | (cats.type_code == "Аксессуары"), "category"
+        ] = "Игры"
+
+        # TODO: refactor this
+        category = []
+        for cat in cats.type_code.unique():
+            if len(cats[cats.type_code == cat]) >= 5:
+                category.append(cat)
+        cats.type_code = cats.type_code.apply(lambda x: x if (x in category) else "etc")
+        cats.type_code = LabelEncoder().fit_transform(cats.type_code)
+        cats["split"] = cats.item_category_name.apply(lambda x: x.split("-"))
+        cats["subtype"] = cats.split.apply(
+            lambda x: x[1].strip() if len(x) > 1 else x[0].strip()
+        )
+        cats["subtype_code"] = LabelEncoder().fit_transform(cats["subtype"])
+        cats = cats[["item_category_id", "subtype_code", "type_code"]]
+        self.df_item_category = cats
+
+    def _preprocess_items(self):
+        def name_correction(x):
+            x = x.lower()  # all letters lower case
+            x = x.partition("[")[0]  # partition by square brackets
+            x = x.partition("(")[0]  # partition by curly brackets
+            x = re.sub("[^A-Za-z0-9А-Яа-я]+", " ", x)  # remove special characters
+            x = x.replace("  ", " ")  # replace double spaces with single spaces
+            x = x.strip()  # remove leading and trailing white space
+            return x
+
+        items = self._read_csv(utils.ITEMS_FILENAME)
+        items["name1"], items["name2"] = items.item_name.str.split("[", 1).str
+        items["name1"], items["name3"] = items.item_name.str.split("(", 1).str
+
+        # replace special characters and turn to lower case
+        items["name2"] = items.name2.str.replace("[^A-Za-z0-9А-Яа-я]+", " ").str.lower()
+        items["name3"] = items.name3.str.replace("[^A-Za-z0-9А-Яа-я]+", " ").str.lower()
+
+        # fill nulls with '0'
+        items = items.fillna("0")
+
+        items["item_name"] = items["item_name"].apply(lambda x: name_correction(x))
+
+        # return all characters except the last if name 2 is not "0"
+        # - the closing bracket
+        items.name2 = items.name2.apply(lambda x: x[:-1] if x != "0" else "0")
+        items["type"] = items.name2.apply(
+            lambda x: x[0:8] if x.split(" ")[0] == "xbox" else x.split(" ")[0]
+        )
+        items.loc[
+            (items.type == "x360")
+            | (items.type == "xbox360")
+            | (items.type == "xbox 360"),
+            "type",
+        ] = "xbox 360"
+        items.loc[items.type == "", "type"] = "mac"
+        items.type = items.type.apply(lambda x: x.replace(" ", ""))
+        items.loc[
+            (items.type == "pc") | (items.type == "pс") | (items.type == "pc"), "type"
+        ] = "pc"
+        items.loc[items.type == "рs3", "type"] = "ps3"
+
+        group_sum = items.groupby(["type"]).agg({"item_id": "count"})
+        group_sum = group_sum.reset_index()
+        drop_cols = []
+        for cat in group_sum.type.unique():
+            if group_sum.loc[(group_sum.type == cat), "item_id"].values[0] < 40:
+                drop_cols.append(cat)
+        items.name2 = items.name2.apply(lambda x: "other" if (x in drop_cols) else x)
+        items = items.drop(["type"], axis=1)
+        items.name2 = LabelEncoder().fit_transform(items.name2)
+        items.name3 = LabelEncoder().fit_transform(items.name3)
+
+        items.drop(["item_name", "name1"], axis=1, inplace=True)
+        items.head()
+        self.df_items = items
+
+    def _engineer_features(self):
+        self.data = self._initialize_data()
+        self.data = self._add_monthy_count(self.data)
+        self.data = self._concat_test(self.data)
+        self.data = self._add_shop_item_cat_features(self.data)
+        self.data = self._add_count_features(self.data)
+        self.data = self._add_price_features(self.data)
+        self.data = self._add_revenue_features(self.data)
+        self.data = self._add_month_day_features(self.data)
+        self.data = self._add_first_sale_features(self.data)
+        self.data = self._delete_first_months(self.data)
+
+    def _split_and_save_datasets(self):
+        print("Split datas")
+        df_train = self.data[self.data.date_block_num < 33]
+        df_val = self.data[self.data.date_block_num == 33]
+        df_sub = self.data[self.data.date_block_num == 34].drop(
+            ["item_cnt_month"], axis=1
+        )
+        print("Write to dataset")
+        df_train.to_csv(self.processed_train_path, index=False)
+        df_val.to_csv(self.processed_val_path, index=False)
+        df_sub.to_csv(self.processed_sub_path, index=False)
+
+    def _initialize_data(self) -> pd.DataFrame:
+        week_data = []
+
+        # populate data_block_name, shop_id, item_id to all weeks
+        for i in range(34):
+            # filter data for week i
+            sales = self.df_sales_train[self.df_sales_train.date_block_num == i]
+            # get all combinations of shop_id and item_id
+            week = np.array(
+                list(product([i], sales.shop_id.unique(), sales.item_id.unique())),
+                dtype=np.int16,
+            )
+            week_data.append(week)
+
+        # stack all weeks
+        data = pd.DataFrame(np.vstack(week_data), columns=self.main_cols)
+        data = reduce_df_mem_usage(data)
+        # make sure rows are sorted by data_num_block, then shop_id, then item_id
+        data.sort_values(self.main_cols, inplace=True)
+        return data
+
+    def _add_monthy_count(self, data: pd.DataFrame) -> pd.DataFrame:
+        # get total count by shop_id by item id for each month
+        group = self.df_sales_train.groupby(self.main_cols).agg(
+            {"item_cnt_day": ["sum"]}
+        )
+        group.columns = ["item_cnt_month"]
+        group.reset_index(inplace=True)
+
+        # add to main data
+        data = pd.merge(data, group, on=self.main_cols, how="left")
+
+        # if there is no information for an item in a shop at a month, then
+        # item_cnt_month = 0
+        data["item_cnt_month"] = data["item_cnt_month"].fillna(0).astype(np.float16)
+        return data
+
+    def _concat_test(self, data: pd.DataFrame) -> pd.DataFrame:
+        # Create a test set for month 34.
+        self.df_test["date_block_num"] = 34
+
+        return pd.concat(
+            [data, self.df_test.drop(["ID"], axis=1)],
+            ignore_index=True,
+            sort=False,
+            keys=self.main_cols,
+        )
+
+    def _add_shop_item_cat_features(self, data: pd.DataFrame) -> pd.DataFrame:
+        # Add shop, items and categories data onto data df.
+        data = pd.merge(data, self.df_shops, on=["shop_id"], how="left")
+        data = pd.merge(data, self.df_items, on=["item_id"], how="left")
+        data = pd.merge(
+            data, self.df_item_category, on=["item_category_id"], how="left"
+        )
+        shop_cols = ["shop_city", "shop_category"]
+        item_cols = ["item_category_id", "subtype_code", "name2", "name3", "type_code"]
+        data = reduce_df_mem_usage(data, cols=shop_cols + item_cols)
+        return data
+
+    def _add_lag_features(
+        self, data: pd.DataFrame, lags: typing.List[int], cols: typing.List[str]
+    ) -> pd.DataFrame:
+        # Define a lag feature function
+        for col in cols:
+            print(f"Processing {col}")
+            tmp = data[self.main_cols + [col]]
+            for i in lags:
+                shifted = tmp.copy()
+                # rename the col column
+                shifted.columns = self.main_cols + [col + "_lag_" + str(i)]
+                # increase data_block_num by i so that data in a month is actually data
+                # from i month(s) ago
+                shifted.date_block_num = shifted.date_block_num + i
+                # by merging, we creating a lag column in the main data dataframe
+                data = pd.merge(data, shifted, on=self.main_cols, how="left")
+        return data
+
+    def _add_count_features(self, data: pd.DataFrame) -> pd.DataFrame:
+        # Add item_cnt_month lag features.
+        data = self._add_lag_features(data, [1, 2, 3], ["item_cnt_month"])
+        # Add the previous month's average item_cnt for all shops and items
+        group = data.groupby(["date_block_num"]).agg({"item_cnt_month": ["mean"]})
+        group.columns = ["date_avg_item_cnt"]
+        group.reset_index(inplace=True)
+
+        data = pd.merge(data, group, on=["date_block_num"], how="left")
+        data.date_avg_item_cnt = data["date_avg_item_cnt"].astype(np.float16)
+        data = self._add_lag_features(data, [1], ["date_avg_item_cnt"])
+        data.drop(["date_avg_item_cnt"], axis=1, inplace=True)
+
+        # Add lag values of item_cnt_month for month / item_id.
+        group = data.groupby(["date_block_num", "item_id"]).agg(
+            {"item_cnt_month": ["mean"]}
+        )
+        group.columns = ["date_item_avg_item_cnt"]
+        group.reset_index(inplace=True)
+
+        data = pd.merge(data, group, on=["date_block_num", "item_id"], how="left")
+        data.date_item_avg_item_cnt = data["date_item_avg_item_cnt"].astype(np.float16)
+        data = self._add_lag_features(data, [1, 2, 3], ["date_item_avg_item_cnt"])
+        data.drop(["date_item_avg_item_cnt"], axis=1, inplace=True)
+
+        # Add lag values for item_cnt_month for every month / shop combination.
+        group = data.groupby(["date_block_num", "shop_id"]).agg(
+            {"item_cnt_month": ["mean"]}
+        )
+        group.columns = ["date_shop_avg_item_cnt"]
+        group.reset_index(inplace=True)
+
+        data = pd.merge(data, group, on=["date_block_num", "shop_id"], how="left")
+        data.date_avg_item_cnt = data["date_shop_avg_item_cnt"].astype(np.float16)
+        data = self._add_lag_features(data, [1, 2, 3], ["date_shop_avg_item_cnt"])
+        data.drop(["date_shop_avg_item_cnt"], axis=1, inplace=True)
+        # Add lag values for item_cnt_month for month/shop/item.
+        group = data.groupby(["date_block_num", "shop_id", "item_id"]).agg(
+            {"item_cnt_month": ["mean"]}
+        )
+        group.columns = ["date_shop_item_avg_item_cnt"]
+        group.reset_index(inplace=True)
+
+        data = pd.merge(
+            data, group, on=["date_block_num", "shop_id", "item_id"], how="left"
+        )
+        data.date_avg_item_cnt = data["date_shop_item_avg_item_cnt"].astype(np.float16)
+        data = self._add_lag_features(data, [1, 2, 3], ["date_shop_item_avg_item_cnt"])
+        data.drop(["date_shop_item_avg_item_cnt"], axis=1, inplace=True)
+
+        # Add lag values for item_cnt_month for month/shop/item subtype.
+        group = data.groupby(["date_block_num", "shop_id", "subtype_code"]).agg(
+            {"item_cnt_month": ["mean"]}
+        )
+        group.columns = ["date_shop_subtype_avg_item_cnt"]
+        group.reset_index(inplace=True)
+
+        data = pd.merge(
+            data, group, on=["date_block_num", "shop_id", "subtype_code"], how="left"
+        )
+        data.date_shop_subtype_avg_item_cnt = data[
+            "date_shop_subtype_avg_item_cnt"
+        ].astype(np.float16)
+        data = self._add_lag_features(data, [1], ["date_shop_subtype_avg_item_cnt"])
+        data.drop(["date_shop_subtype_avg_item_cnt"], axis=1, inplace=True)
+        # Add lag values for item_cnt_month for month/city.
+
+        group = data.groupby(["date_block_num", "shop_city"]).agg(
+            {"item_cnt_month": ["mean"]}
+        )
+        group.columns = ["date_city_avg_item_cnt"]
+        group.reset_index(inplace=True)
+
+        data = pd.merge(data, group, on=["date_block_num", "shop_city"], how="left")
+        data.date_city_avg_item_cnt = data["date_city_avg_item_cnt"].astype(np.float16)
+        data = self._add_lag_features(data, [1], ["date_city_avg_item_cnt"])
+        data.drop(["date_city_avg_item_cnt"], axis=1, inplace=True)
+
+        # Add lag values for item_cnt_month for month/city/item.
+
+        group = data.groupby(["date_block_num", "item_id", "shop_city"]).agg(
+            {"item_cnt_month": ["mean"]}
+        )
+        group.columns = ["date_item_city_avg_item_cnt"]
+        group.reset_index(inplace=True)
+
+        data = pd.merge(
+            data, group, on=["date_block_num", "item_id", "shop_city"], how="left"
+        )
+        data.date_item_city_avg_item_cnt = data["date_item_city_avg_item_cnt"].astype(
+            np.float16
+        )
+        data = self._add_lag_features(data, [1], ["date_item_city_avg_item_cnt"])
+        data.drop(["date_item_city_avg_item_cnt"], axis=1, inplace=True)
+        return data
+
+    def _add_price_features(self, data: pd.DataFrame) -> pd.DataFrame:
+        # Add average item price on to matix df.
+        # Add lag values of item price per month.
+        # Add delta price values - how current month average pirce relates to global
+        # average.
+        group = self.df_sales_train.groupby(["item_id"]).agg({"item_price": ["mean"]})
+        group.columns = ["item_avg_item_price"]
+        group.reset_index(inplace=True)
+
+        data = data.merge(group, on=["item_id"], how="left")
+        data["item_avg_item_price"] = data.item_avg_item_price.astype(np.float16)
+
+        group = self.df_sales_train.groupby(["date_block_num", "item_id"]).agg(
+            {"item_price": ["mean"]}
+        )
+        group.columns = ["date_item_avg_item_price"]
+        group.reset_index(inplace=True)
+
+        data = data.merge(group, on=["date_block_num", "item_id"], how="left")
+        data["date_item_avg_item_price"] = data.date_item_avg_item_price.astype(
+            np.float16
+        )
+        lags = [1, 2, 3]
+
+        data = self._add_lag_features(data, lags, ["date_item_avg_item_price"])
+        for i in lags:
+            data["delta_price_lag_" + str(i)] = (
+                data["date_item_avg_item_price_lag_" + str(i)]
+                - data["item_avg_item_price"]
+            ) / data["item_avg_item_price"]
+
+        def select_trends(row):
+            """Fillna by 0 in delta_price_lag_{i} columns."""
+            for i in lags:
+                if row["delta_price_lag_" + str(i)]:
+                    return row["delta_price_lag_" + str(i)]
+            return 0
+
+        for i in lags:
+            data[f"delta_price_lag_{i}"].fillna(0, inplace=True)
+        data = reduce_df_mem_usage(data)
+        data["delta_price_lag"] = data[[f"delta_price_lag_{i}" for i in lags]].apply(
+            select_trends, axis=1
+        )
+        data["delta_price_lag"] = data.delta_price_lag.astype(np.float16)
+        data["delta_price_lag"].fillna(0, inplace=True)
+
+        features_to_drop = ["item_avg_item_price", "date_item_avg_item_price"]
+        for i in lags:
+            features_to_drop.append("date_item_avg_item_price_lag_" + str(i))
+            features_to_drop.append("delta_price_lag_" + str(i))
+        data.drop(features_to_drop, axis=1, inplace=True)
+        return data
+
+    def _add_revenue_features(self, data: pd.DataFrame) -> pd.DataFrame:
+        print(
+            """
+        # Add total shop revenue per month to matix df.
+        # Add lag values of revenue per month.
+        # Add delta revenue values - how current month revenue relates to global average
+        """
+        )
+        group = self.df_sales_train.groupby(["date_block_num", "shop_id"]).agg(
+            {"revenue": ["sum"]}
+        )
+        group.columns = ["date_shop_revenue"]
+        group.reset_index(inplace=True)
+
+        data = data.merge(group, on=["date_block_num", "shop_id"], how="left")
+        data["date_shop_revenue"] = data["date_shop_revenue"].astype(np.float32)
+
+        group = group.groupby(["shop_id"]).agg({"date_block_num": ["mean"]})
+        group.columns = ["shop_avg_revenue"]
+        group.reset_index(inplace=True)
+
+        data = data.merge(group, on=["shop_id"], how="left")
+        data["shop_avg_revenue"] = data.shop_avg_revenue.astype(np.float32)
+        data["delta_revenue"] = (
+            data["date_shop_revenue"] - data["shop_avg_revenue"]
+        ) / data["shop_avg_revenue"]
+        data["delta_revenue"] = data["delta_revenue"].astype(np.float32)
+
+        data = self._add_lag_features(data, [1], ["delta_revenue"])
+        data["delta_revenue_lag_1"] = data["delta_revenue_lag_1"].astype(np.float32)
+        data.drop(
+            ["date_shop_revenue", "shop_avg_revenue", "delta_revenue"],
+            axis=1,
+            inplace=True,
+        )
+        return data
+
+    def _add_month_day_features(self, data: pd.DataFrame) -> pd.DataFrame:
+        print(
+            """
+        # Add month and number of days in each month to data df.
+        """
+        )
+
+        data["month"] = data["date_block_num"] % 12
+        days = pd.Series([31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31])
+        data["days"] = data["month"].map(days).astype(np.int8)
+        return data
+
+    def _add_first_sale_features(self, data: pd.DataFrame) -> pd.DataFrame:
+        print(
+            """
+        # Add the month of each shop and item first sale.
+        """
+        )
+        first_sale_in = data.groupby(["item_id", "shop_id"])[
+            "date_block_num"
+        ].transform("min")
+
+        data["item_shop_first_sale"] = data["date_block_num"] - first_sale_in
+        data["item_first_sale"] = data["date_block_num"] - data.groupby(["item_id"])[
+            "date_block_num"
+        ].transform("min")
+        return data
+
+    def _delete_first_months(self, data: pd.DataFrame) -> pd.DataFrame:
+        # Delete first three months from data. They don't have lag values.
+        data = data[data["date_block_num"] > 3]
+        return data

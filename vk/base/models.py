@@ -1,0 +1,112 @@
+from abc import ABC, abstractmethod
+from typing import List, Optional
+
+import numpy as np
+import tensorflow as tf
+from lightgbm import LGBMClassifier
+
+
+class BaseModel(ABC):
+    def __init__(self, config):
+        self.config = config
+        self.model = None
+
+    @abstractmethod
+    def predict_ds(self, dataset):
+        pass
+
+    @abstractmethod
+    def evaluate_ds(self, dataset):
+        pass
+
+    @abstractmethod
+    def load_model(self, model_dir: str):
+        pass
+
+
+class LgbmClassifierModel(BaseModel):
+    def __init__(self, config):
+        super(LgbmClassifierModel, self).__init__(config)
+        self.params = self.config.model.toDict()
+        self.build_model()
+
+    def build_model(self):
+        self.model = LGBMClassifier(
+            boosting_type=self.params.get("bossting_type", "gbdt"),
+            num_leaves=self.params.get("num_leaves", 31),
+            max_depth=self.params.get("max_depth", -1),
+            learning_rate=self.params.get("learning_rate", 0.1),
+            n_estimators=self.params.get("n_estimators", 100),
+        )
+
+    def predict_ds(self, dataset):
+        return self.model.predict(dataset)
+
+    def evaluate_ds(self, dataset):
+        pass
+
+    def load_model(self, model_dir: str):
+        pass
+
+
+class BaseTfModel(BaseModel):
+    def __init__(self, config):
+        super().__init__(config)
+        self.model: Optional[tf.keras.Model, None] = None
+
+    @property
+    @abstractmethod
+    def loss_object(self) -> tf.keras.losses.Loss:
+        pass
+
+    @abstractmethod
+    def metrics(self, name_prefix: str) -> List[tf.keras.metrics.Metric]:
+        pass
+
+    @abstractmethod
+    def post_predict(self, preds):
+        """Convert raw prediction to desired output.
+
+        For metrics computation and creating submission.
+        """
+        pass
+
+    def load_model(self, model_dir: str):
+        self.model.load_weights(model_dir)
+
+    def predict_batch(self, inputs):
+        """Predict a batch."""
+        return self.post_predict(self.model(inputs))
+
+    def predict_ds(self, ds):
+        """Predict whole dataset."""
+        preds = []
+        for batch in ds:
+            preds.append(self.predict_batch(batch).numpy())
+
+        return np.concatenate(preds, axis=0)
+
+    def evaluate_ds(self, dataset) -> List[float]:
+        eval_loss = tf.keras.metrics.Mean(name="eval_loss")
+        eval_metrics = self.metrics(name_prefix="eval")
+
+        eval_loss.reset_states()
+        for i in range(len(eval_metrics)):
+            eval_metrics[i].reset_states()
+
+        for inputs, labels in dataset:
+            predictions = self.model(inputs)
+            loss = self.loss_object(labels, predictions)
+            eval_loss(loss)
+            for i in range(len(eval_metrics)):
+                eval_metrics[i].update_state(labels, self.post_predict(predictions))
+        template = "Eval loss: {:0.4f}"
+        for metric in eval_metrics:
+            template += ", {}: {:0.4f}"  # name, value
+
+        format_list = [eval_loss.result()]
+        for metric in eval_metrics:
+            format_list += [metric.name, metric.result()]
+
+        print(template.format(*format_list))
+        return [metric.result().numpy() for metric in eval_metrics]

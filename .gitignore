@@ -83,7 +83,7 @@ celerybeat-schedule
 .venv/
 venv/
 ENV/
-kfc_env/
+vk_env/
 
 # Spyder project settings
 .spyderproject
@@ -107,8 +107,4 @@ kfc_env/
 **/saved_models
 
 # data
-kfc/avazu/data/
-kfc/fraud_click/data
-kfc/sales/data
-
-.vim/
+vk/sales/data
