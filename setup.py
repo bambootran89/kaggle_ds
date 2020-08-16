@@ -7,13 +7,13 @@ with open("LICENSE") as f:
     license = f.read()
 
 setup(
-    name="kfc",
-    version="0.1.1",
-    description="Data sicence with tf feature columns",
+    name="vk",
+    version="0.1",
+    description="VNPT Kaggle projects",
     long_description=readme,
     author="Tiep Vu",
     author_email="vuhuutiep@gmail.com",
-    url="https://github.com/tiepvupsu/kfc",
+    url="https://gitlab.com/tiepvupsu/vnpt_kaggle"
     license=license,
     packages=find_packages(exclude=("tests", "docs")),
 )
