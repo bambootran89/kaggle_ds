@@ -13,11 +13,11 @@ def test_train_keras():
     run_name = "bbb"
     pipeline.train(exp_name=exp_name, run_name=run_name)
     # make sure the trained model is deleted
-    pipeline.model.model = None
+    pipeline.model_wrapper.model = None
     pipeline.load_model(
         os.path.join(utils.get_model_dir(exp_name, run_name), "epoch_2")
     )
-    metric = pipeline.model.evaluate_ds(pipeline.data_loader.get_val_ds())[0]
+    metric = pipeline.model_wrapper.evaluate_ds(pipeline.data_loader.get_val_ds())[0]
     assert_gt(metric, 0.7)
     pipeline.create_submission()
 

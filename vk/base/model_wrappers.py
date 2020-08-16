@@ -6,7 +6,7 @@ import tensorflow as tf
 from lightgbm import LGBMClassifier
 
 
-class BaseModel(ABC):
+class BaseModelWrapper(ABC):
     def __init__(self, config):
         self.config = config
         self.model = None
@@ -24,9 +24,9 @@ class BaseModel(ABC):
         pass
 
 
-class LgbmClassifierModel(BaseModel):
+class LgbmClassifierModelWrapper(BaseModelWrapper):
     def __init__(self, config):
-        super(LgbmClassifierModel, self).__init__(config)
+        super(LgbmClassifierModelWrapper, self).__init__(config)
         self.params = self.config.model.toDict()
         self.build_model()
 
@@ -49,10 +49,10 @@ class LgbmClassifierModel(BaseModel):
         pass
 
 
-class BaseTfModel(BaseModel):
+class BaseKerasModelWrapper(BaseModelWrapper):
     def __init__(self, config):
         super().__init__(config)
-        self.model: Optional[tf.keras.Model, None] = None
+        self.model: Optional[tf.keras.ModelWrapper, None] = None
 
     @property
     @abstractmethod

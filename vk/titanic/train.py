@@ -8,7 +8,7 @@ from vk.utils import utils
 
 def _create_submission(pipeline, submit_ds):
     print("Creating submission file ...")
-    preds = pipeline.model.predict_ds(submit_ds)
+    preds = pipeline.model_wrapper.predict_ds(submit_ds)
     sample_submission = pd.read_csv(
         os.path.join(pipeline.data_loader.data_dir, "gender_submission.csv")
     )
@@ -34,7 +34,7 @@ def pipeline_train(config_file, exp_name, run_name):
 def pipeline_load_eval_submit(config_file: str, model_dir: str):
     pipeline = Pipeline(config_file)
     pipeline.load_model(os.path.join(model_dir, "epoch_15"))
-    pipeline.model.evaluate_ds(pipeline.data_loader.get_train_ds())
+    pipeline.model_wrapper.evaluate_ds(pipeline.data_loader.get_train_ds())
 
 
 if __name__ == "__main__":

@@ -7,8 +7,8 @@
     "data_dir": "./vk/sales/data_tiny",
     "force_preprocess": true
   },
-  "model": {
-    "name": "vk.sales.models.XGBModel"
+  "model_wrapper": {
+    "name": "vk.sales.model_wrappers.XGBModelWrapper"
   },
   "trainer": {
     "name": "vk.base.trainers.XGBTrainer"
