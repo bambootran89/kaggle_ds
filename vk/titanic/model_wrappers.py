@@ -5,7 +5,7 @@ from tensorflow import keras
 from tensorflow.keras.layers import Dense
 
 from vk.base import preprocessing_layers
-from vk.base.models import BaseTfModel
+from vk.base.model_wrappers import BaseKerasModelWrapper
 
 
 class _Model(keras.Model):
@@ -32,7 +32,7 @@ class _Model(keras.Model):
         return self.d2(x)
 
 
-class KerasModel(BaseTfModel):
+class KerasModelWrapper(BaseKerasModelWrapper):
     def __init__(self, config):
         super().__init__(config)
         self.model = _Model()

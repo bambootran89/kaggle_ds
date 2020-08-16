@@ -6,8 +6,8 @@
         "name": "vk.titanic.data_loaders.TfDataLoader",
         "data_dir": "./vk/titanic/data"
     },
-    "model": {
-        "name": "vk.titanic.models.KerasModel",
+    "model_wrapper": {
+        "name": "vk.titanic.model_wrappers.KerasModelWrapper",
         "learning_rate": 0.001,
         "optimizer": "adam",
         "first_layers_dense": 2,

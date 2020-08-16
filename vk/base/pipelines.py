@@ -12,7 +12,7 @@ class BasePipeline(ABC):
     def __init__(self, path_to_config: str):
         self.config = process_config(path_to_config)
         self.data_loader = self.get_data_loader()
-        self.get_model()
+        self.get_model_wrapper()
 
     def run(self):
         self.train()
@@ -33,12 +33,12 @@ class BasePipeline(ABC):
         pass
 
     def load_model(self, model_dir: str):
-        self.get_model()
-        self.model.load_model(model_dir)
+        self.get_model_wrapper()
+        self.model_wrapper.load_model(model_dir)
 
     def get_trainer(self) -> BaseTrainer:
         return factory.create(self.config.trainer.name)(
-            self.model, self.data_loader, self.config
+            self.model_wrapper, self.data_loader, self.config
         )
 
     def create_submission(self):
@@ -50,8 +50,8 @@ class BasePipeline(ABC):
         print("Get data loader")
         return factory.create(self.config.data_loader.name)(self.config)
 
-    def get_model(self):
-        self.model = factory.create(self.config.model.name)(self.config)
+    def get_model_wrapper(self):
+        self.model_wrapper = factory.create(self.config.model_wrapper.name)(self.config)
 
     def get_sub_ds(self):
         return self.data_loader.get_sub_ds()

@@ -1,11 +1,12 @@
 import numpy as np
 from xgboost import XGBRegressor
 
-from vk.base.models import BaseModel
+from vk.base.model_wrappers import BaseModelWrapper
 
-class XGBModel(BaseModel):
+
+class XGBModelWrapper(BaseModelWrapper):
     def __init__(self, config):
-        super(XGBModel, self).__init__(config)
+        super(XGBModelWrapper, self).__init__(config)
         self.model = XGBRegressor(
             max_depth=10,
             n_estimators=1000,
