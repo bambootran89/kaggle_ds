@@ -1,4 +1,4 @@
-from kfc.sales import train
+from vk.sales import train
 
 
 def test_train():

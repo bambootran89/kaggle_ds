@@ -2,7 +2,7 @@ import random
 
 from qcore.asserts import AssertRaises, assert_eq
 
-from kfc.utils.utils import get_first_k_lines, random_string
+from vk.utils.utils import get_first_k_lines, random_string
 
 
 class TestRandomString:

@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 from qcore.asserts import AssertRaises, assert_eq
 
-from kfc.base import transform
+from vk.base import transform
 
 
 class TestDfCategoryTrimmer:
