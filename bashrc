@@ -1,4 +1,6 @@
-# export KFC=~/w/kaggle_feature_columns
+# add export VK=<path to the project folder> to your bash config file.
+alias titanic_train='2vk; cd $VK/vk/titanic; python3 train.py --submit'
+
 alias sales_train='2vk; cd $KFC/vk/sales; python3 train.py --submit'
 
 function sales_submit() {
