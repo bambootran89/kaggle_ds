@@ -1,0 +1,21 @@
+{
+  "exp": {
+    "name": "titanic"
+  },
+  "data_loader": {
+    "name": "vk.titanic.data_loaders.LgbmDataLoader",
+    "batch_size": 64,
+    "data_dir": "data"
+  },
+  "model": {
+    "name": "vk.base.models.LgbmClassifierModel",
+    "learning_rate": 0.07,
+    "n_estimators": 50
+  },
+  "metrics": [
+    "binary_error"
+  ],
+  "trainer": {
+    "name": "vk.base.trainers.LgbmTrainer"
+  }
+}
