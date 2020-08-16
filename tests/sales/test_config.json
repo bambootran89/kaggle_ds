@@ -3,14 +3,14 @@
     "name": "sales"
   },
   "data_loader": {
-    "name": "kfc.sales.data_loaders.XGBDataLoader",
-    "data_dir": "./kfc/sales/data_tiny",
+    "name": "vk.sales.data_loaders.XGBDataLoader",
+    "data_dir": "./vk/sales/data_tiny",
     "force_preprocess": true
   },
   "model": {
-    "name": "kfc.sales.models.XGBModel"
+    "name": "vk.sales.models.XGBModel"
   },
   "trainer": {
-    "name": "kfc.base.trainers.XGBTrainer"
+    "name": "vk.base.trainers.XGBTrainer"
   }
 }
