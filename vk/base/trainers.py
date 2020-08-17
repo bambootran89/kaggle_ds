@@ -119,7 +119,7 @@ class XGBTrainer(BaseTrainer):
             X=train_data,
             y=train_label,
             eval_set=[(train_data, train_label), (val_data, val_label)],
-            eval_metric="rmse",
+            eval_metric=self.config.metrics,
             verbose=True,
         )
         # TODO: save models during trainining

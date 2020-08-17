@@ -7,14 +7,15 @@ from vk.base.model_wrappers import BaseModelWrapper
 class XGBModelWrapper(BaseModelWrapper):
     def __init__(self, config):
         super(XGBModelWrapper, self).__init__(config)
+        tree_method = "gpu_hist" if self.config.model_wrapper.params.use_gpu else "auto"
         self.model = XGBRegressor(
-            max_depth=10,
+            max_depth=18,
             n_estimators=1000,
             min_child_weight=0.75,
             colsample_bytree=0.8,
-            subsample=0.8,
-            eta=0.1,
-            tree_method='gpu_hist',
+            subsample=.6,
+            eta=0.005,
+            tree_method=tree_method,
             seed=42,
         )
 

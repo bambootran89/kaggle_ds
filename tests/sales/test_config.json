@@ -12,5 +12,6 @@
   },
   "trainer": {
     "name": "vk.base.trainers.XGBTrainer"
-  }
+  },
+  "metrics": ["rmse"]
 }
