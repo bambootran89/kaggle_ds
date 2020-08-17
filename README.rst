@@ -1,10 +1,42 @@
-Sample Module Repository
-========================
+# VNPT Kaggle Projects (VK)
 
-This simple project is an example repo for Python projects.
+A common repo for Kaggle Projects
 
-`Learn more <http://www.kennethreitz.org/essays/repository-structure-and-python>`_.
+## Setup
 
----------------
+### Export to this foler
 
-If you want to learn more about ``setup.py`` files, check out `this repository <https://github.com/kennethreitz/setup.py>`_.
+Add the following lines to your shell config file (`~/.bashrc`, `~/.zshrc`):
+
+```bash
+export VK=<local_path_to_this_git_repo>
+alias 2vk='cd $VK; source bashrc; source vk_env/bin/activate; python3 setup.py install'
+```
+
+### Create the environment
+
+```bash
+cd $VK
+python3 -m venv vk_env
+source vk_env/bin/active 
+pip3 install -r requirements.txt
+```
+
+### Test
+
+Verify that everything is working
+
+```
+2vk
+titanic_train
+titanic_submit submissions/keras_submission.csv
+```
+
+then check your submission at https://www.kaggle.com/c/titanic/submissions.
+
+NOTE: [kaggle-api](https://github.com/Kaggle/kaggle-api) is required to run the last
+command.
+
+## Main components
+
+## Repo structure 
