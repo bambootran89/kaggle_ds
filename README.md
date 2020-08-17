@@ -1,0 +1,53 @@
+# VNPT Kaggle Projects (VK)
+
+A common repo for Kaggle Projects
+
+## Setup
+
+### Add path to this repo
+
+Add the following lines to your shell config file (`~/.bashrc`, `~/.zshrc`):
+
+```bash
+export VK=<local_path_to_this_git_repo>
+alias 2vk='cd $VK; source bashrc; source vk_env/bin/activate; python3 setup.py install'
+```
+
+### Create the environment
+
+```bash
+cd $VK
+python3 -m venv vk_env
+source vk_env/bin/active 
+pip3 install -r requirements.txt
+```
+
+### Test
+
+#### Small test - Titanic
+Verify that everything is working
+
+```
+2vk
+titanic_train
+titanic_submit submissions/keras_submission.csv
+```
+
+then check your submission at https://www.kaggle.com/c/titanic/submissions.
+
+NOTE: [kaggle-api](https://github.com/Kaggle/kaggle-api) is required to run the last
+command.
+
+### Big test - Sales
+
+_TODO: add me*
+
+
+
+## Main components
+
+*TODO: add me*
+
+## Repo structure 
+
+*TODO: add me*
