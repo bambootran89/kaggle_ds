@@ -4,7 +4,7 @@ A common repo for Kaggle Projects
 
 ## Setup
 
-### Export to this foler
+### Add path to this repo
 
 Add the following lines to your shell config file (`~/.bashrc`, `~/.zshrc`):
 
@@ -39,4 +39,8 @@ command.
 
 ## Main components
 
+*TODO: add me*
+
 ## Repo structure 
+
+*TODO: add me*
