@@ -14,7 +14,7 @@ class XGBModelWrapper(BaseModelWrapper):
             colsample_bytree=0.8,
             subsample=0.8,
             eta=0.1,
-            #     tree_method='gpu_hist',
+            tree_method='gpu_hist',
             seed=42,
         )
 
