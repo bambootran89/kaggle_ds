@@ -6,7 +6,8 @@ A common repo for Kaggle Projects
 
 ### Add path to this repo
 
-Add the following lines to your shell config file (`~/.bashrc`, `~/.zshrc`):
+Add the following lines to your shell config file (`~/.bashrc`, `~/.zshrc` or shell of
+your choice):
 
 ```bash
 export VK=<local_path_to_this_git_repo>
@@ -22,7 +23,7 @@ source vk_env/bin/active
 pip3 install -r requirements.txt
 ```
 
-### Test
+### Check that everthing is working
 
 #### Small test - Titanic
 Verify that everything is working
