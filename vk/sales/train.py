@@ -13,7 +13,7 @@ class Pipeline(BasePipeline):
             os.path.join(self.config.data_loader.data_dir, "sample_submission.csv")
         )
         sample_submission["item_cnt_month"] = preds
-        submission_path = f"./submissions/{self.config.model_wrapper.name}.csv"
+        submission_path = f"./submissions/xgboost_submission.csv"
         print(f"Saving submission to {submission_path}")
         sample_submission.to_csv(submission_path, index=False)
         print(f"submission was saved to {submission_path}")
