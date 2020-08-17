@@ -38,11 +38,17 @@ then check your submission at https://www.kaggle.com/c/titanic/submissions.
 NOTE: [kaggle-api](https://github.com/Kaggle/kaggle-api) is required to run the last
 command.
 
-### Big test - Sales
+#### Big test - Sales
 
-_TODO: add me*
+```
+2vk
+cd vk/sales
+bash download_data.sh
+sales_train
+sales_submit submissions/xgboost_submission.csv
+```
 
-
+check submissions at https://www.kaggle.com/c/competitive-data-science-predict-future-sales/submissions
 
 ## Main components
 
