@@ -8,9 +8,9 @@
     "force_preprocess": false
   },
   "model_wrapper": {
-    "name": "vk.sales.model_wrappers.XGBModelWrapper"
+    "name": "vk.sales.model_wrappers.XGBModelWrapper",
     "params": {
-        use_gpu: true
+        "use_gpu": true
     }
   },
   "trainer": {

@@ -26,4 +26,4 @@ def main(path_to_config: str):
 
 
 if __name__ == "__main__":
-    main("configs/tf_config.json")
+    main("configs/xgb_config.json")
