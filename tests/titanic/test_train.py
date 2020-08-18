@@ -24,4 +24,6 @@ def test_train_keras():
 
 def test_train_lgbm():
     path_to_config = "./tests/titanic/test_lgbm_config.json"
-    train.Pipeline(path_to_config).run()
+    pipeline = train.Pipeline(path_to_config)
+    pipeline.run()
+    pipeline.model_wrapper.show_feature_importance()
