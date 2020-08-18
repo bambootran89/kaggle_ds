@@ -37,9 +37,9 @@ class XGBDataLoader(BaseDataLoader):
     def get_train_ds(self) -> pd.DataFrame:
         # since preprocesing data is expensive, it's better to store preprocessed data
         # in csv files then load them in later usages. set force_preprocess in config =
-        # true to force rerunning self._preprocess()
+        # true to force rerunning self.preprocess()
         if self.force_preprocess or not os.path.exists(self.processed_train_path):
-            self._preprocess()
+            self.preprocess()
         return reduce_df_mem_usage(pd.read_csv(self.processed_train_path))
 
     def get_val_ds(self) -> pd.DataFrame:
@@ -50,10 +50,10 @@ class XGBDataLoader(BaseDataLoader):
 
     def _get_or_process(self, csv_path: str, force: bool = False) -> pd.DataFrame:
         if force or not os.path.exists(csv_path):
-            self._preprocess()
+            self.preprocess()
         return pd.read_csv(csv_path)
 
-    def _preprocess(self):
+    def preprocess(self):
         self._preprocess_sales_train_test()
         self._preprocess_shops()
         self._preprocess_item_categories()
