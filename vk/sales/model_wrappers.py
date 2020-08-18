@@ -13,7 +13,7 @@ class XGBModelWrapper(BaseModelWrapper):
             n_estimators=1000,
             min_child_weight=0.75,
             colsample_bytree=0.8,
-            subsample=.6,
+            subsample=0.6,
             eta=0.005,
             tree_method=tree_method,
             seed=42,

@@ -19,8 +19,14 @@ alias 2vk='cd $VK; source bashrc; source vk_env/bin/activate; python3 setup.py i
 ```bash
 cd $VK
 python3 -m venv vk_env
-source vk_env/bin/active 
+source vk_env/bin/active
 pip3 install -r requirements.txt
+```
+
+Setup [pre-commit](https://pre-commit.com/) to auto format code when creating a git
+commit:
+```
+pre-commit install
 ```
 
 ### Check that everthing is working
@@ -55,6 +61,6 @@ check submissions at https://www.kaggle.com/c/competitive-data-science-predict-f
 
 *TODO: add me*
 
-## Repo structure 
+## Repo structure
 
 *TODO: add me*
