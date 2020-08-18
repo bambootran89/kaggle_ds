@@ -57,7 +57,7 @@ class LgbmClassifierModelWrapper(BaseModelWrapper):
 
     def show_feature_importance(self, importance_type: str = "gain") -> None:
         term_visualize.show_feature_importance(
-            self.model.booster_.get_score(importance_type=importance_type)
+            self.model.booster_.feature_importance(importance_type=importance_type)
         )
 
 
