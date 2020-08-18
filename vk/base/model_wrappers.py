@@ -23,6 +23,11 @@ class BaseModelWrapper(ABC):
     def load_model(self, model_dir: str):
         pass
 
+    @abstractmethod
+    def show_feature_importance(self):
+        """Display feature importance after training."""
+        pass
+
 
 class LgbmClassifierModelWrapper(BaseModelWrapper):
     def __init__(self, config):
@@ -48,6 +53,10 @@ class LgbmClassifierModelWrapper(BaseModelWrapper):
     def load_model(self, model_dir: str):
         pass
 
+    def show_feature_importance(self):
+        # TODO
+        pass
+
 
 class BaseKerasModelWrapper(BaseModelWrapper):
     def __init__(self, config):
@@ -68,6 +77,13 @@ class BaseKerasModelWrapper(BaseModelWrapper):
         """Convert raw prediction to desired output.
 
         For metrics computation and creating submission.
+        """
+        pass
+
+    def show_feature_importance(self):
+        """
+        There is currently no easy way to compute feature importance for deep
+        learning models. This empty method is defined here to respect the superclass
         """
         pass
 
