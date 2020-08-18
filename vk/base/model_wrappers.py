@@ -55,10 +55,19 @@ class LgbmClassifierModelWrapper(BaseModelWrapper):
     def load_model(self, model_dir: str):
         pass
 
+    @abstractmethod
+    def get_feature_names(self):
+        pass
+
     def show_feature_importance(self, importance_type: str = "gain") -> None:
-        term_visualize.show_feature_importance(
-            self.model.booster_.feature_importance(importance_type=importance_type)
-        )
+        data = {
+            feature: importance
+            for (feature, importance) in zip(
+                self.get_feature_names(),
+                self.model.booster_.feature_importance(importance_type=importance_type),
+            )
+        }
+        term_visualize.show_feature_importance(data)
 
 
 class BaseKerasModelWrapper(BaseModelWrapper):

@@ -75,6 +75,7 @@ class LgbmTrainer(BaseTrainer):
         config,
     ):
         super(LgbmTrainer, self).__init__(model_wrapper, data_loader, config)
+        self.train_features: List[str] = []
 
     def train(self, model_dir: str):
         assert (
@@ -84,6 +85,7 @@ class LgbmTrainer(BaseTrainer):
         val_data = self.data_loader.get_val_ds().copy()
         train_label = train_data.pop(self.data_loader.label_col)
         val_label = val_data.pop(self.data_loader.label_col)
+        self.feature_names = train_data.columns
 
         self.model_wrapper.model.fit(
             X=train_data,
@@ -94,6 +96,10 @@ class LgbmTrainer(BaseTrainer):
             verbose=True,
         )
         # TODO: save models during trainining
+
+    def get_feature_names(self):
+        assert len(self.feature_names) > 0
+        return self.feature_names
 
 
 class XGBTrainer(BaseTrainer):
