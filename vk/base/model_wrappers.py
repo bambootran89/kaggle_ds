@@ -36,6 +36,7 @@ class LgbmClassifierModelWrapper(BaseModelWrapper):
         super(LgbmClassifierModelWrapper, self).__init__(config)
         self.params = self.config.model.toDict()
         self.build_model()
+        self._feature_names = None
 
     def build_model(self):
         self.model = LGBMClassifier(
@@ -55,15 +56,26 @@ class LgbmClassifierModelWrapper(BaseModelWrapper):
     def load_model(self, model_dir: str):
         pass
 
-    @abstractmethod
-    def get_feature_names(self):
-        pass
+    @property
+    def feature_names(self):
+        assert (
+            self._feature_names is not None
+        ), "self._feature_names has not been set. Please set in first."
+        return self._feature_names
+
+    @feature_names.setter
+    def set_feature_names(self, feature_names):
+        """Set feature names during training. This should be set only once."""
+        assert (
+            self._feature_names is None
+        ), f"feature_names has been set before, feature_names = {self.feature_names}"
+        self._feature_names = feature_names
 
     def show_feature_importance(self, importance_type: str = "gain") -> None:
         data = {
             feature: importance
             for (feature, importance) in zip(
-                self.get_feature_names(),
+                self.feature_names,
                 self.model.booster_.feature_importance(importance_type=importance_type),
             )
         }
