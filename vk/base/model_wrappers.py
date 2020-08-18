@@ -5,6 +5,8 @@ import numpy as np
 import tensorflow as tf
 from lightgbm import LGBMClassifier
 
+from vk.utils import term_visualize
+
 
 class BaseModelWrapper(ABC):
     def __init__(self, config):
@@ -54,8 +56,9 @@ class LgbmClassifierModelWrapper(BaseModelWrapper):
         pass
 
     def show_feature_importance(self, importance_type: str = "gain") -> None:
-        # TODO
-        pass
+        term_visualize.show_feature_importance(
+            self.model.booster_.get_score(importance_type=importance_type)
+        )
 
 
 class BaseKerasModelWrapper(BaseModelWrapper):
