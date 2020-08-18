@@ -7,6 +7,11 @@ class BaseDataLoader(ABC):
         self.label_col = None  # must be decalred in subclasses
 
     @abstractmethod
+    def preprocess(self):
+        """Clean, impute, normalize, engineer features and split datasets."""
+        pass
+
+    @abstractmethod
     def get_train_ds(self):
         pass
 
