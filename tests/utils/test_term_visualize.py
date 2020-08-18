@@ -1,5 +1,3 @@
-from qcore.asserts import AssertRaises, assert_eq
-
 from vk.utils import term_visualize
 
 
