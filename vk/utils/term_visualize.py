@@ -33,9 +33,10 @@ def show_feature_importance(data: typing.Dict[str, float]) -> None:
         key=lambda x: -x[1],
     )
     print(feature_importance_tuples)
-    assert (
-        feature_importance_tuples[-1][-1] >= 0
-    ), f"All feature importances need to be non-negative, got data = {data}"
+    if feature_importance_tuples[-1][-1] < 0:
+        raise ValueError(
+            f"All feature importances need to be non-negative, got data = {data}"
+        )
 
     # write to file
     # TODO: find a way to visualize data directly rather than saving it in an
