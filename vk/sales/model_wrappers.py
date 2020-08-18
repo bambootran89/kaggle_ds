@@ -27,3 +27,7 @@ class XGBModelWrapper(BaseModelWrapper):
 
     def predict_ds(self, dataset):
         return np.clip(self.model.predict(dataset), 0, 20)
+
+    def show_feature_importance(self):
+        # TODO: create a BaseXGBModelWrapper
+        pass
