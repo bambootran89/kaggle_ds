@@ -85,7 +85,9 @@ class LgbmTrainer(BaseTrainer):
         val_data = self.data_loader.get_val_ds().copy()
         train_label = train_data.pop(self.data_loader.label_col)
         val_label = val_data.pop(self.data_loader.label_col)
-        self.feature_names = train_data.columns
+
+        # set model wrapper feature names
+        self.model_wrapper.feature_names = train_data.columns
 
         self.model_wrapper.model.fit(
             X=train_data,
