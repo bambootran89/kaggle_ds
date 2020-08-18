@@ -29,7 +29,8 @@ class XGBModelWrapper(BaseModelWrapper):
     def predict_ds(self, dataset):
         return np.clip(self.model.predict(dataset), 0, 20)
 
-    def show_feature_importance(self):
+    def show_feature_importance(self, importance_type: str = "gain"):
         # TODO: create a BaseXGBModelWrapper
-        feature_importance = self.model.get_booster().get_score(importance_type="gain")
-        term_visualize.show_feature_importance(feature_importance)
+        term_visualize.show_feature_importance(
+            self.model.get_booster().get_score(importance_type=importance_type)
+        )

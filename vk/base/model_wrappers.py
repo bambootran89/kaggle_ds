@@ -24,7 +24,7 @@ class BaseModelWrapper(ABC):
         pass
 
     @abstractmethod
-    def show_feature_importance(self):
+    def show_feature_importance(self, importance_type: str = "gain") -> None:
         """Display feature importance after training."""
         pass
 
@@ -53,7 +53,7 @@ class LgbmClassifierModelWrapper(BaseModelWrapper):
     def load_model(self, model_dir: str):
         pass
 
-    def show_feature_importance(self):
+    def show_feature_importance(self, importance_type: str = "gain") -> None:
         # TODO
         pass
 
@@ -80,7 +80,7 @@ class BaseKerasModelWrapper(BaseModelWrapper):
         """
         pass
 
-    def show_feature_importance(self):
+    def show_feature_importance(self, importance_type: str = "gain") -> None:
         """
         There is currently no easy way to compute feature importance for deep
         learning models. This empty method is defined here to respect the superclass
