@@ -12,6 +12,6 @@ stages:
 flake8_mypy_pytest:
   stage: flake8_mypy_pytest
   script:
-    - flake8 . --count --exit-zero --max-complexity=10 --max-line-length=88 --statistics
+    - flake8 .  # see configs in /.flake8
     - mypy . --ignore-missing-imports
     - pytest .
