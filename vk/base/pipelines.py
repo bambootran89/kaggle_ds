@@ -14,6 +14,7 @@ class BasePipeline(ABC):
         self.data_loader = self.get_data_loader()
         assert self.data_loader.label_col is not None, "label_col must be specified"
         self.get_model_wrapper()
+        self.trainer = self.get_trainer()
 
     def run(self):
         self.train()
@@ -25,9 +26,12 @@ class BasePipeline(ABC):
         if run_name is None:
             run_name = utils.random_string(3)
         model_dir = utils.get_model_dir(exp_name, run_name)
-        self.trainer = self.get_trainer()
         print("Start training the model.")
         self.trainer.train(model_dir)
+
+    def hyperparam_tuning(self):
+        print("Start hyperparameter tuning")
+        self.trainer.hyperparam_tuning()
 
     @abstractmethod
     def _create_submission(self):

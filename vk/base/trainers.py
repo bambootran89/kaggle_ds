@@ -3,10 +3,13 @@ import os
 from abc import ABC, abstractmethod
 from typing import List
 
+import pandas as pd
 import tensorflow as tf
+from sklearn.model_selection import KFold
 
 from vk.base import data_loaders, model_wrappers
 from vk.utils.utils import save_as_pickle
+from vk.utils import factory
 
 
 class BaseTrainer(ABC):
@@ -24,6 +27,9 @@ class BaseTrainer(ABC):
     def train(self, model_dir: str):
         pass
 
+    def hyperparam_tuning(self):
+        pass
+
 
 class _KerasSaveModelCallback(tf.keras.callbacks.Callback):
     def __init__(self, model_dir):
@@ -31,7 +37,7 @@ class _KerasSaveModelCallback(tf.keras.callbacks.Callback):
 
     def on_epoch_end(self, epoch, logs):
         print("\nval/train: {:2f}".format(logs["val_loss"] / logs["loss"]))
-        save_path = os.path.join(self.model_dir, f"epoch_{epoch+1}")
+        save_path = os.path.join(self.model_dir, f"epoch_{epoch + 1}")
         print(f"Saving model to {save_path}")
         self.model.save_weights(save_path)
 
@@ -137,6 +143,36 @@ class XGBTrainer(BaseTrainer):
 
         self.model_wrapper.show_feature_importance()
         save_as_pickle(self.model_wrapper.model, model_dir, 'final')
+
+    def hyperparam_tuning(self):
+        # split data and label
+        train_data = self.data_loader.get_train_ds().copy()
+        train_label = train_data.pop(self.data_loader.label_col)
+
+        k_fold = KFold(n_splits=self.config.tuning.num_folds)
+        search_cls = factory.create(self.config.tuning.search)
+        search = search_cls(
+            self.model_wrapper.model,
+            self.config.tuning.param,
+            cv=k_fold,
+            scoring=self.config.tuning.score,
+            verbose=1,
+            return_train_score=True,
+        )
+        search.fit(train_data, train_label)
+        model = search.best_estimator_
+        best_idx = search.best_index_
+
+        # create report
+        grid_results = pd.DataFrame(search.cv_results_)
+        cv_mean = abs(grid_results.loc[best_idx, "mean_test_score"])
+        cv_std = grid_results.loc[best_idx, "std_test_score"]
+        print("----------------------")
+        print(model)
+        print("----------------------")
+        print("best params: ", search.best_params_)
+        print("----------------------")
+        print("cross_val: mean=", cv_mean, ", std=", cv_std)
 
 
 def _convert_second(seconds):
