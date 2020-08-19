@@ -2,6 +2,7 @@ import numpy as np
 from xgboost import XGBRegressor
 
 from vk.base.model_wrappers import BaseModelWrapper
+from vk.utils import term_visualize
 
 
 class XGBModelWrapper(BaseModelWrapper):
@@ -27,3 +28,9 @@ class XGBModelWrapper(BaseModelWrapper):
 
     def predict_ds(self, dataset):
         return np.clip(self.model.predict(dataset), 0, 20)
+
+    def show_feature_importance(self, importance_type: str = "gain"):
+        # TODO: create a BaseXGBModelWrapper
+        term_visualize.show_feature_importance(
+            self.model.get_booster().get_score(importance_type=importance_type)
+        )

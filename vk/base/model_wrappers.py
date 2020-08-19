@@ -5,11 +5,14 @@ import numpy as np
 import tensorflow as tf
 from lightgbm import LGBMClassifier
 
+from vk.utils import term_visualize
+
 
 class BaseModelWrapper(ABC):
     def __init__(self, config):
         self.config = config
         self.model = None
+        self._feature_names = None
 
     @abstractmethod
     def predict_ds(self, dataset):
@@ -22,6 +25,26 @@ class BaseModelWrapper(ABC):
     @abstractmethod
     def load_model(self, model_dir: str):
         pass
+
+    @abstractmethod
+    def show_feature_importance(self, importance_type: str = "gain") -> None:
+        """Display feature importance after training."""
+        pass
+
+    @property
+    def feature_names(self):
+        assert (
+            self._feature_names is not None
+        ), "self._feature_names has not been set. Please set it first."
+        return self._feature_names
+
+    @feature_names.setter
+    def feature_names(self, names):
+        """Set feature names during training. This should be set only once."""
+        assert (
+            self._feature_names is None
+        ), f"feature_names has been set before, feature_names = {self.feature_names}"
+        self._feature_names = names
 
 
 class LgbmClassifierModelWrapper(BaseModelWrapper):
@@ -48,6 +71,16 @@ class LgbmClassifierModelWrapper(BaseModelWrapper):
     def load_model(self, model_dir: str):
         pass
 
+    def show_feature_importance(self, importance_type: str = "gain") -> None:
+        data = {
+            feature: importance
+            for (feature, importance) in zip(
+                self.feature_names,
+                self.model.booster_.feature_importance(importance_type=importance_type),
+            )
+        }
+        term_visualize.show_feature_importance(data)
+
 
 class BaseKerasModelWrapper(BaseModelWrapper):
     def __init__(self, config):
@@ -68,6 +101,13 @@ class BaseKerasModelWrapper(BaseModelWrapper):
         """Convert raw prediction to desired output.
 
         For metrics computation and creating submission.
+        """
+        pass
+
+    def show_feature_importance(self, importance_type: str = "gain") -> None:
+        """
+        There is currently no easy way to compute feature importance for deep
+        learning models. This empty method is defined here to respect the superclass
         """
         pass
 
