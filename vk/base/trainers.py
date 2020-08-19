@@ -97,6 +97,7 @@ class LgbmTrainer(BaseTrainer):
             eval_metric=self.config.metrics,
             verbose=True,
         )
+        self.model_wrapper.show_feature_importance()
         # TODO: save models during trainining
 
     def get_feature_names(self):
@@ -129,6 +130,7 @@ class XGBTrainer(BaseTrainer):
             eval_metric=self.config.metrics,
             verbose=True,
         )
+        self.model_wrapper.show_feature_importance()
         # TODO: save models during trainining
 
 
