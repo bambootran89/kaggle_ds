@@ -11,6 +11,8 @@ ITEM_CATEGORIES_FILENAME = "item_categories.csv"
 SHOPS_FILENAME = "shops.csv"
 TESTS_FILENAME = "test.csv"
 SAMPLE_SUBMISSION_FILENAME = "sample_submission.csv"
+STOP_SHOPS = "stop_shops.csv"
+STOP_ITEMS = "stop_items.csv"
 
 
 class TinyDataset:
@@ -32,6 +34,8 @@ class TinyDataset:
         self._process_shops()
         self._process_tests()
         self._process_sample_submission()
+        self._process_stop_items()
+        self._process_stop_shops()
 
     @staticmethod
     def _read_csv(csv_path):
@@ -77,6 +81,24 @@ class TinyDataset:
         output_path = os.path.join(self.output_dir, SHOPS_FILENAME)
         df = self._read_csv(input_path)
         item_filter = df["shop_id"].isin(self.shop_ids)
+        df = df[item_filter]
+        self._write_csv(df, output_path)
+        preview(output_path)
+
+    def _process_stop_shops(self):
+        input_path = os.path.join(self.input_dir, STOP_SHOPS)
+        output_path = os.path.join(self.output_dir, STOP_SHOPS)
+        df = self._read_csv(input_path)
+        shop_filter = df["shop_id"].isin(self.shop_ids)
+        df = df[shop_filter]
+        self._write_csv(df, output_path)
+        preview(output_path)
+
+    def _process_stop_items(self):
+        input_path = os.path.join(self.input_dir, STOP_ITEMS)
+        output_path = os.path.join(self.output_dir, STOP_ITEMS)
+        df = self._read_csv(input_path)
+        item_filter = df["item_id"].isin(self.item_ids)
         df = df[item_filter]
         self._write_csv(df, output_path)
         preview(output_path)
