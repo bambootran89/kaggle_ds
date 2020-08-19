@@ -1,4 +1,11 @@
-# add export VK=<path to the project folder> to your bash config file.
+# add these two lines to your shell config file
+# export VK=<path to the project folder>
+# alias 2vk='cd $VK; source bashrc; source vk_env/bin/activate; python3 setup.py install'
+
+alias vk_flake8='2vk; flake8 vk/ tests/; cd -'
+alias vk_mypy='2vk; mypy vk --ignore-missing-imports; cd -'
+alias vk_test='2vk; python3 -m pytest -s tests/; cd -'
+
 alias titanic_train='2vk; cd $VK/vk/titanic; python3 train.py --submit'
 
 function titanic_submit() {
