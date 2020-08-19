@@ -1,4 +1,4 @@
 mkdir data
 cd data
 kaggle competitions download -c competitive-data-science-predict-future-sales
-unzip ompetitive-data-science-predict-future-sales.zip
+unzip competitive-data-science-predict-future-sales.zip

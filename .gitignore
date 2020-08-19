@@ -108,3 +108,6 @@ vk_env/
 
 # data
 vk/sales/data
+
+# Pycharm
+.idea/

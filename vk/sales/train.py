@@ -19,10 +19,16 @@ class Pipeline(BasePipeline):
         print(f"submission was saved to {submission_path}")
 
 
-def main(path_to_config: str):
+def pipeline_train_submit(path_to_config: str, exp_name: str, run_name: str):
     pipeline = Pipeline(path_to_config)
-    pipeline.train()
+    pipeline.train(exp_name=exp_name, run_name=run_name)
     pipeline.create_submission()
+
+
+def main(path_to_config: str):
+    exp_name = "xgboost"
+    run_name = "default"
+    pipeline_train_submit(path_to_config, exp_name, run_name)
 
 
 if __name__ == "__main__":

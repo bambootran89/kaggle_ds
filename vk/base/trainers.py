@@ -6,6 +6,7 @@ from typing import List
 import tensorflow as tf
 
 from vk.base import data_loaders, model_wrappers
+from vk.utils.utils import save_as_pickle
 
 
 class BaseTrainer(ABC):
@@ -96,8 +97,9 @@ class LgbmTrainer(BaseTrainer):
             eval_metric=self.config.metrics,
             verbose=True,
         )
+
         self.model_wrapper.show_feature_importance()
-        # TODO: save models during trainining
+        save_as_pickle(self.model_wrapper.model, model_dir, 'final')
 
     def get_feature_names(self):
         assert len(self.feature_names) > 0
@@ -129,8 +131,9 @@ class XGBTrainer(BaseTrainer):
             eval_metric=self.config.metrics,
             verbose=True,
         )
+
         self.model_wrapper.show_feature_importance()
-        # TODO: save models during trainining
+        save_as_pickle(self.model_wrapper.model, model_dir, 'final')
 
 
 def _convert_second(seconds):
