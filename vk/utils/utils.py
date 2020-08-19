@@ -60,6 +60,8 @@ def save_as_pickle(a, path, filename):
         :param path: The path where to save.
         :param filename: The filename
         """
+    if not os.path.exists(path):
+        os.makedirs(path)
     with open(os.path.join(path, filename), "wb") as handle:
         pickle.dump(a, handle)
     print("Save " + filename + " successfully.")

@@ -19,7 +19,7 @@ alias 2vk='cd $VK; source bashrc; source vk_env/bin/activate; python3 setup.py i
 ```bash
 cd $VK
 python3 -m venv vk_env
-source vk_env/bin/active
+source vk_env/bin/activate 
 pip3 install -r requirements.txt
 ```
 
