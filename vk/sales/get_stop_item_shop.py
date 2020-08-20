@@ -1,6 +1,3 @@
-import os
-import typing
-
 import pandas as pd
 
 if __name__ == "__main__":
