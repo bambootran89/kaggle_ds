@@ -3,13 +3,15 @@ import os
 from abc import ABC, abstractmethod
 from typing import List
 
+import numpy as np
 import pandas as pd
 import tensorflow as tf
-from sklearn.model_selection import KFold
+from sklearn.model_selection import PredefinedSplit
 
 from vk.base import data_loaders, model_wrappers
-from vk.utils.utils import save_as_pickle
 from vk.utils import factory
+from vk.utils.config import get_config_from_json
+from vk.utils.utils import save_as_pickle
 
 
 class BaseTrainer(ABC):
@@ -27,7 +29,7 @@ class BaseTrainer(ABC):
     def train(self, model_dir: str):
         pass
 
-    def hyperparam_tuning(self):
+    def hyperparam_tuning(self, path_to_tuning_config: str, model_dir: str, phase: str):
         pass
 
 
@@ -105,7 +107,7 @@ class LgbmTrainer(BaseTrainer):
         )
 
         self.model_wrapper.show_feature_importance()
-        save_as_pickle(self.model_wrapper.model, model_dir, 'final')
+        save_as_pickle(self.model_wrapper.model, model_dir, "final")
 
     def get_feature_names(self):
         assert len(self.feature_names) > 0
@@ -121,14 +123,20 @@ class XGBTrainer(BaseTrainer):
     ):
         super(XGBTrainer, self).__init__(model_wrapper, data_loader, config)
 
+    def split_data(self, dataset: pd.DataFrame):
+        """
+        chia dataset thành features và labels
+        """
+        features = dataset.copy()
+        labels = features.pop(self.data_loader.label_col)
+        return tuple([features, labels])
+
     def train(self, model_dir: str):
         assert (
             self.data_loader.label_col is not None
         ), "self.data_loader.label_col must be declared in BaseDataLoader subclasses."
-        train_data = self.data_loader.get_train_ds().copy()
-        val_data = self.data_loader.get_val_ds().copy()
-        train_label = train_data.pop(self.data_loader.label_col)
-        val_label = val_data.pop(self.data_loader.label_col)
+        train_data, train_label = self.split_data(self.data_loader.get_train_ds())
+        val_data, val_label = self.split_data(self.data_loader.get_val_ds())
 
         self.model_wrapper.model.fit(
             X=train_data,
@@ -142,37 +150,54 @@ class XGBTrainer(BaseTrainer):
         )
 
         self.model_wrapper.show_feature_importance()
-        save_as_pickle(self.model_wrapper.model, model_dir, 'final')
+        save_as_pickle(self.model_wrapper.model, model_dir, "final")
 
-    def hyperparam_tuning(self):
-        # split data and label
-        train_data = self.data_loader.get_train_ds().copy()
-        train_label = train_data.pop(self.data_loader.label_col)
+    def hyperparam_tuning(self, path_to_tuning_config: str, model_dir: str, phase: str):
+        # tách data thành features và label tương ứng
+        assert (
+            self.data_loader.label_col is not None
+        ), "self.data_loader.label_col must be declared in BaseDataLoader subclasses."
+        train_feature, train_label = self.split_data(self.data_loader.get_train_ds())
+        val_feature, val_label = self.split_data(self.data_loader.get_val_ds())
 
-        k_fold = KFold(n_splits=self.config.tuning.num_folds)
-        search_cls = factory.create(self.config.tuning.search)
+        tuning_config, _, _ = get_config_from_json(path_to_tuning_config)
+
+        # kêt hợp train và val data thành một
+        # Các hàm search của sklearn chỉ nhận 1 dataset duy nhất
+        # và index tương ứng với với tập train và val (val_fold)
+        cv_feature = pd.concat([train_feature, val_feature], ignore_index=True)
+        cv_label = pd.concat([train_label, val_label], ignore_index=True)
+        # val_fold[i] = 0 nếu cv_data[i] thuộc tập validation
+        # val_fold[i] = -1 nếu cv_data[i] thuộc tập train
+        val_fold = np.zeros(len(cv_label), dtype=int)
+        val_fold[train_label.index] = -1
+
+        ps = PredefinedSplit(val_fold)
+
+        search_cls = factory.create(tuning_config.search.cls)
         search = search_cls(
             self.model_wrapper.model,
-            self.config.tuning.param,
-            cv=k_fold,
-            scoring=self.config.tuning.score,
-            verbose=1,
-            return_train_score=True,
+            tuning_config.params,
+            cv=ps,
+            scoring=tuning_config.score,
+            **tuning_config.search.kargs,
         )
-        search.fit(train_data, train_label)
+        search.fit(cv_feature, cv_label)
         model = search.best_estimator_
         best_idx = search.best_index_
 
         # create report
-        grid_results = pd.DataFrame(search.cv_results_)
-        cv_mean = abs(grid_results.loc[best_idx, "mean_test_score"])
-        cv_std = grid_results.loc[best_idx, "std_test_score"]
+        cv_results = pd.DataFrame(search.cv_results_)
+        cv_mean = abs(cv_results.loc[best_idx, "mean_test_score"])
+        cv_std = cv_results.loc[best_idx, "std_test_score"]
         print("----------------------")
         print(model)
         print("----------------------")
         print("best params: ", search.best_params_)
         print("----------------------")
         print("cross_val: mean=", cv_mean, ", std=", cv_std)
+
+        save_as_pickle(model, model_dir, phase)
 
 
 def _convert_second(seconds):

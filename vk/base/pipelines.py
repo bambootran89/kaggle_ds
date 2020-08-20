@@ -29,9 +29,12 @@ class BasePipeline(ABC):
         print("Start training the model.")
         self.trainer.train(model_dir)
 
-    def hyperparam_tuning(self):
+    def hyperparam_tuning(
+        self, path_to_tuning_config: str, exp_name: str, run_name: str, phase: str
+    ):
+        model_dir = utils.get_model_dir(exp_name, run_name)
         print("Start hyperparameter tuning")
-        self.trainer.hyperparam_tuning()
+        self.trainer.hyperparam_tuning(path_to_tuning_config, model_dir, phase)
 
     @abstractmethod
     def _create_submission(self):
@@ -40,6 +43,7 @@ class BasePipeline(ABC):
     def load_model(self, model_dir: str):
         self.get_model_wrapper()
         self.model_wrapper.load_model(model_dir)
+        self.trainer = self.get_trainer()
 
     def get_trainer(self) -> BaseTrainer:
         return factory.create(self.config.trainer.name)(
