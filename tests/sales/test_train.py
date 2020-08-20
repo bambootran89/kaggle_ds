@@ -7,7 +7,7 @@ from vk.utils import utils
 
 
 def test_train_load_xgboost():
-    path_to_config = "./tests/sales/test_config.json"
+    path_to_config = "./tests/sales/config/test_config.json"
     pipeline = train.Pipeline(path_to_config)
     exp_name = "xgb"
     run_name = "test"
