@@ -7,14 +7,15 @@ from xgboost import XGBRegressor
 from vk.base.model_wrappers import BaseModelWrapper
 from vk.utils import term_visualize
 from vk.utils import factory
-from vk.utils.utils import load_pickle
+
+from vk.utils.utils import is_gpu_available, load_pickle
 
 
 class XGBModelWrapper(BaseModelWrapper):
     def __init__(self, config):
         super(XGBModelWrapper, self).__init__(config)
         self.params = self.config.model_wrapper.params.toDict()
-        tree_method = "gpu_hist" if self.config.model_wrapper.params.use_gpu else "auto"
+        tree_method = "gpu_hist" if is_gpu_available() else "auto"
         self.model = XGBRegressor(
             max_depth=self.params.get("max_depth", 18),
             n_estimators=self.params.get("n_estimators", 1000),
