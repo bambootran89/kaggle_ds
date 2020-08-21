@@ -1,4 +1,4 @@
-shop_id,item_id,last_sold_day,last_date_block_num
+shop_id,item_id,last_sell_day,last_date_block_num
 2,5401,26.07.2014,18
 2,6093,20.12.2013,11
 2,7893,05.09.2015,32
