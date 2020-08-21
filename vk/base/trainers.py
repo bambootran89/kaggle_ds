@@ -126,7 +126,7 @@ class XGBTrainer(BaseTrainer):
     ):
         super(XGBTrainer, self).__init__(model_wrapper, data_loader, config)
 
-    def train(self, model_dir: str):
+    def train(self, model_dir: str) -> None:
         assert (
             self.data_loader.label_col is not None
         ), "self.data_loader.label_col must be declared in BaseDataLoader subclasses."
@@ -148,7 +148,9 @@ class XGBTrainer(BaseTrainer):
         self.model_wrapper.show_feature_importance()
         save_as_pickle(self.model_wrapper.model, model_dir, "final")
 
-    def hyperparam_tuning(self, path_to_tuning_config: str, model_dir: str, phase: str):
+    def hyperparam_tuning(
+        self, path_to_tuning_config: str, model_dir: str, phase: str
+    ) -> None:
         assert (
             self.data_loader.label_col is not None
         ), "self.data_loader.label_col must be declared in BaseDataLoader subclasses."
