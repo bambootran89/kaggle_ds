@@ -10,13 +10,15 @@
   "model_wrapper": {
     "name": "vk.sales.model_wrappers.XGBModelWrapper",
     "params": {
-        "n_estimators": 50
+        "max_depth": 10,
+        "n_estimators": 500,
+        "use_gpu": true
     }
   },
   "trainer": {
     "name": "vk.base.trainers.XGBTrainer",
     "params": {
-        "verbose": true
+        "early_stopping_rounds": 20
     }
   },
   "metrics": ["rmse"]
