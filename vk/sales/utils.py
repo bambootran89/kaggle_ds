@@ -29,12 +29,12 @@ class TinyDataset:
         self.test_ids: typing.List[int] = []
 
     def run(self):
-        # self._procress_sales_train()
-        # self._process_items()
-        # self._process_item_categories()
-        # self._process_shops()
-        # self._process_tests()
-        # self._process_sample_submission()
+        self._procress_sales_train()
+        self._process_items()
+        self._process_item_categories()
+        self._process_shops()
+        self._process_tests()
+        self._process_sample_submission()
         self._process_stop_items()
         self._process_stop_shops()
         self._process_last_sold_shop_item()
