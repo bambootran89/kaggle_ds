@@ -106,7 +106,7 @@ class LgbmTrainer(BaseTrainer):
             eval_set=[(train_feature, train_label), (val_feature, val_label)],
             eval_names=["train", "val"],
             eval_metric=self.config.metrics,
-            verbose=True,
+            **self.config.trainer.params,
         )
 
         self.model_wrapper.show_feature_importance()
@@ -142,10 +142,7 @@ class XGBTrainer(BaseTrainer):
             y=train_label,
             eval_set=[(train_data, train_label), (val_data, val_label)],
             eval_metric=self.config.metrics,
-            verbose=True,
-            early_stopping_rounds=self.config.trainer.params.get(
-                "early_stopping_rounds", 20
-            ),
+            **self.config.trainer.params,
         )
 
         self.model_wrapper.show_feature_importance()

@@ -16,6 +16,7 @@
   "trainer": {
     "name": "vk.base.trainers.XGBTrainer",
     "params": {
+        "verbose": true,
         "early_stopping_rounds": 20
     }
   },
