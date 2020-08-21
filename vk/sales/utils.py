@@ -11,9 +11,9 @@ ITEM_CATEGORIES_FILENAME = "item_categories.csv"
 SHOPS_FILENAME = "shops.csv"
 TESTS_FILENAME = "test.csv"
 SAMPLE_SUBMISSION_FILENAME = "sample_submission.csv"
-STOP_SHOPS = "stop_shops.csv"
-STOP_ITEMS = "stop_items.csv"
-LAST_SOLD_SHOP_ITEM = "last_sold_shop_item.csv"
+LAST_SELL_SHOPS_FILENAME = "last_sell_shops.csv"
+LAST_SELL_ITMES_FILENAME = "last_sell_items.csv"
+LAST_SELL_SHOP_ITEM_FILENAME = "last_sell_shop_item.csv"
 
 
 class TinyDataset:
@@ -37,7 +37,7 @@ class TinyDataset:
         self._process_sample_submission()
         self._process_stop_items()
         self._process_stop_shops()
-        self._process_last_sold_shop_item()
+        self._process_last_sell_shop_item()
 
     @staticmethod
     def _read_csv(csv_path):
@@ -88,8 +88,8 @@ class TinyDataset:
         preview(output_path)
 
     def _process_stop_shops(self):
-        input_path = os.path.join(self.input_dir, STOP_SHOPS)
-        output_path = os.path.join(self.output_dir, STOP_SHOPS)
+        input_path = os.path.join(self.input_dir, LAST_SELL_SHOPS_FILENAME)
+        output_path = os.path.join(self.output_dir, LAST_SELL_SHOPS_FILENAME)
         df = self._read_csv(input_path)
         shop_filter = df["shop_id"].isin(self.shop_ids)
         df = df[shop_filter]
@@ -97,17 +97,17 @@ class TinyDataset:
         preview(output_path)
 
     def _process_stop_items(self):
-        input_path = os.path.join(self.input_dir, STOP_ITEMS)
-        output_path = os.path.join(self.output_dir, STOP_ITEMS)
+        input_path = os.path.join(self.input_dir, LAST_SELL_ITMES_FILENAME)
+        output_path = os.path.join(self.output_dir, LAST_SELL_ITMES_FILENAME)
         df = self._read_csv(input_path)
         item_filter = df["item_id"].isin(self.item_ids)
         df = df[item_filter]
         self._write_csv(df, output_path)
         preview(output_path)
 
-    def _process_last_sold_shop_item(self):
-        input_path = os.path.join(self.input_dir, LAST_SOLD_SHOP_ITEM)
-        output_path = os.path.join(self.output_dir, LAST_SOLD_SHOP_ITEM)
+    def _process_last_sell_shop_item(self):
+        input_path = os.path.join(self.input_dir, LAST_SELL_SHOP_ITEM_FILENAME)
+        output_path = os.path.join(self.output_dir, LAST_SELL_SHOP_ITEM_FILENAME)
         df = self._read_csv(input_path)
         item_filter = df["item_id"].isin(self.item_ids)
         df = df[item_filter]
@@ -138,13 +138,59 @@ class TinyDataset:
         preview(output_path)
 
 
+def gen_last_sell_shops_items():
+    data_dir = "./data"
+    sales_train = pd.read_csv(os.path.join(data_dir, SALES_TRAIN_FILENAME))
+    sales_train["datetime"] = pd.to_datetime(sales_train["date"], dayfirst=True)
+
+    # get stop shop
+    last_action_shop = sales_train.sort_values(["shop_id", "datetime"]).drop_duplicates(
+        subset="shop_id", keep="last"
+    )
+    last_action_shop = last_action_shop[
+        ["shop_id", "date", "date_block_num"]
+    ].reset_index(drop=True)
+    last_action_shop.columns = ["shop_id", "last_sell_day", "last_date_block_num"]
+    last_sell_shop_path = os.path.join(data_dir, LAST_SELL_SHOPS_FILENAME)
+    last_action_shop.to_csv(last_sell_shop_path, index=False)
+    preview(last_sell_shop_path)
+
+    # get stop items
+    items_outdate = sales_train.sort_values(["item_id", "datetime"]).drop_duplicates(
+        subset="item_id", keep="last"
+    )
+    items_outdate = items_outdate[["item_id", "date", "date_block_num"]].reset_index(
+        drop=True
+    )
+    items_outdate.columns = ["item_id", "last_sell_day", "last_date_block_num"]
+    last_sell_item_path = os.path.join(data_dir, LAST_SELL_ITMES_FILENAME)
+    items_outdate.to_csv(last_sell_item_path, index=False)
+    preview(last_sell_item_path)
+
+    last_sell_shop_item = sales_train.sort_values(
+        ["shop_id", "item_id", "datetime"]
+    ).drop_duplicates(subset=["shop_id", "item_id"], keep="last")
+    last_sell_shop_item = last_sell_shop_item[
+        ["shop_id", "item_id", "date", "date_block_num"]
+    ].reset_index(drop=True)
+    last_sell_shop_item.columns = [
+        "shop_id",
+        "item_id",
+        "last_sell_day",
+        "last_date_block_num",
+    ]
+    last_sell_shop_item_path = os.path.join(data_dir, LAST_SELL_SHOP_ITEM_FILENAME)
+    last_sell_shop_item.to_csv(last_sell_shop_item_path, index=False)
+    preview(last_sell_shop_item_path)
+
+
 def preview(output_path):
     print("\nFirst 10 lines of {}:".format(output_path))
-    os.system(f"cat {output_path} | head -10")
+    os.system(f"head -10 {output_path}")
     print("Num lines:")
-    os.system(f"cat {output_path} | wc -l")
+    os.system(f"wc -l {output_path}")
 
 
 if __name__ == "__main__":
+    gen_last_sell_shops_items()
     TinyDataset().run()
-    output_path = os.path.join("./data_tiny", SALES_TRAIN_FILENAME)
