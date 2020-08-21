@@ -13,6 +13,7 @@ TESTS_FILENAME = "test.csv"
 SAMPLE_SUBMISSION_FILENAME = "sample_submission.csv"
 STOP_SHOPS = "stop_shops.csv"
 STOP_ITEMS = "stop_items.csv"
+LAST_SOLD_SHOP_ITEM = "last_sold_shop_item.csv"
 
 
 class TinyDataset:
@@ -28,14 +29,15 @@ class TinyDataset:
         self.test_ids: typing.List[int] = []
 
     def run(self):
-        self._procress_sales_train()
-        self._process_items()
-        self._process_item_categories()
-        self._process_shops()
-        self._process_tests()
-        self._process_sample_submission()
+        # self._procress_sales_train()
+        # self._process_items()
+        # self._process_item_categories()
+        # self._process_shops()
+        # self._process_tests()
+        # self._process_sample_submission()
         self._process_stop_items()
         self._process_stop_shops()
+        self._process_last_sold_shop_item()
 
     @staticmethod
     def _read_csv(csv_path):
@@ -100,6 +102,17 @@ class TinyDataset:
         df = self._read_csv(input_path)
         item_filter = df["item_id"].isin(self.item_ids)
         df = df[item_filter]
+        self._write_csv(df, output_path)
+        preview(output_path)
+
+    def _process_last_sold_shop_item(self):
+        input_path = os.path.join(self.input_dir, LAST_SOLD_SHOP_ITEM)
+        output_path = os.path.join(self.output_dir, LAST_SOLD_SHOP_ITEM)
+        df = self._read_csv(input_path)
+        item_filter = df["item_id"].isin(self.item_ids)
+        df = df[item_filter]
+        shop_filter = df["shop_id"].isin(self.shop_ids)
+        df = df[shop_filter]
         self._write_csv(df, output_path)
         preview(output_path)
 

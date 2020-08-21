@@ -110,6 +110,7 @@ vk_env/
 vk/sales/data
 !vk/sales/data/stop_shops.csv
 !vk/sales/data/stop_items.csv
+!vk/sales/data/last_sold_shop_item.csv
 
 # Pycharm
 .idea/
