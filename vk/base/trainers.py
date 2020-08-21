@@ -130,6 +130,9 @@ class XGBTrainer(BaseTrainer):
             eval_set=[(train_data, train_label), (val_data, val_label)],
             eval_metric=self.config.metrics,
             verbose=True,
+            early_stopping_rounds=self.config.trainer.params.get(
+                "early_stopping_rounds", 20
+            ),
         )
 
         self.model_wrapper.show_feature_importance()
