@@ -16,10 +16,10 @@ def get_args():
     argparser = argparse.ArgumentParser(description=__doc__)
     argparser.add_argument(
         "-cd",
-        "--config-dir",
+        "--config_dir",
         dest="config",
         metavar="C",
-        default="None",
+        default=None,
         help="The Configuration file",
     )
 
@@ -28,7 +28,7 @@ def get_args():
         "--evaluate",
         dest="evaluate",
         metavar="C",
-        default="false",
+        default=False,
         help="Option to evaluate on test data",
     )
 
@@ -45,8 +45,20 @@ def get_args():
         "--testing",
         dest="testing",
         metavar="C",
-        default="true",
+        default=False,
         help="Option to test with tiny data first",
+    )
+
+    argparser.add_argument(
+        "-sn", "--save_name", dest="save_name", default="final", help="Save model name"
+    )
+
+    argparser.add_argument(
+        "-td", "--tuning_dir", dest="tuning", default=None, help="Tuning config file"
+    )
+
+    argparser.add_argument(
+        "-ln", "--load_name", dest="load_name", default=None, help="Load model name"
     )
 
     args = argparser.parse_args()
@@ -103,6 +115,10 @@ def current_time_str() -> str:
 
 def get_model_dir(exp_name: str, run_name: str):
     return os.path.join(MODEL_DIR_ROOT, exp_name, run_name)
+
+
+def get_model_path(exp_name, run_name, file_name):
+    return os.path.join(get_model_dir(exp_name, run_name), file_name)
 
 
 def get_first_k_lines(file_path: str, k: int = -1) -> typing.List[str]:

@@ -15,7 +15,11 @@
     }
   },
   "trainer": {
-    "name": "vk.base.trainers.XGBTrainer"
+    "name": "vk.base.trainers.XGBTrainer",
+    "params": {
+        "verbose": 10,
+        "early_stopping_rounds": 20
+    }
   },
   "metrics": ["rmse"]
 }

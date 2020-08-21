@@ -1,4 +1,4 @@
-from typing import Union
+from typing import Tuple, Union
 
 import pandas as pd
 import tensorflow as tf
@@ -29,3 +29,11 @@ def df_to_tf_dataset(
         ds = ds.shuffle(buffer_size=buffer_size)
     ds = ds.batch(batch_size)
     return ds
+
+
+def extract_feature_label(
+    dataset: pd.DataFrame, label_col: str
+) -> Tuple[pd.DataFrame, pd.Series]:
+    feature = dataset.copy()
+    label = feature.pop(label_col)
+    return (feature, label)

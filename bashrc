@@ -29,3 +29,5 @@ function sales_submit() {
     echo ''
     echo 'check submissions at https://www.kaggle.com/c/competitive-data-science-predict-future-sales/submissions'
 }
+
+alias sales_tune='2vk; cd $VK/vk/sales; python3 tuning.py --config_dir configs/xgb_config.json --save_name phase_1 --tuning_dir configs/xgb_tuning/config_1.json; cd -'
