@@ -6,6 +6,7 @@ import string
 import typing
 from datetime import datetime
 
+import GPUtil
 import numpy as np
 import pandas as pd
 
@@ -184,3 +185,20 @@ def reduce_df_mem_usage(
             )
         )
     return df
+
+
+def is_gpu_available():
+    return (
+        len(
+            GPUtil.getAvailable(
+                order="first",
+                limit=1,
+                maxLoad=0.5,
+                maxMemory=0.5,
+                includeNan=False,
+                excludeID=[],
+                excludeUUID=[],
+            )
+        )
+        > 0
+    )
