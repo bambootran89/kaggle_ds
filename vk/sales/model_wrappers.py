@@ -7,7 +7,6 @@ from xgboost import XGBRegressor
 from vk.base.model_wrappers import BaseModelWrapper
 from vk.utils import term_visualize
 from vk.utils import factory
-
 from vk.utils.utils import is_gpu_available, load_pickle
 
 
