@@ -207,6 +207,7 @@ class XGBDataLoader(BaseDataLoader):
         self.data = self._add_revenue_features(self.data)
         self.data = self._add_month_day_features(self.data)
         self.data = self._add_first_sale_features(self.data)
+        self.data = self._clip_label(self.data)
         self.data = self._delete_first_months(self.data)
 
     def _split_and_save_datasets(self):
@@ -517,4 +518,8 @@ class XGBDataLoader(BaseDataLoader):
     def _delete_first_months(self, data: pd.DataFrame) -> pd.DataFrame:
         # Delete first three months from data. They don't have lag values.
         data = data[data["date_block_num"] > 3]
+        return data
+
+    def _clip_label(self, data: pd.DataFrame) -> pd.DataFrame:
+        data[self.label_col] = np.clip(data[self.label_col], 0, 20)
         return data
