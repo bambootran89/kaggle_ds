@@ -1,6 +1,5 @@
 from vk.base.pipelines import BasePipeline
 from vk.utils import utils
-from vk.utils.utils import get_args
 
 
 class TuningPipeline(BasePipeline):
@@ -19,5 +18,5 @@ def main(args):
 
 
 if __name__ == "__main__":
-    args = get_args()
+    args = utils.get_args()
     main(args)
