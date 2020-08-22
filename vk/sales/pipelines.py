@@ -6,19 +6,19 @@ from vk.base.pipelines import BasePipeline
 
 
 class Pipeline(BasePipeline):
-    def _create_submission(self):
+    def _create_submission(self, name):
         print("Creating submission file ...")
         preds = self.model_wrapper.predict_ds(self.get_sub_ds())
         sample_submission = pd.read_csv(
             os.path.join(self.config.data_loader.data_dir, "sample_submission.csv")
         )
         sample_submission["item_cnt_month"] = preds
-        submission_path = f"./submissions/xgboost_submission.csv"
+        submission_path = f"./submissions/{name}.csv"
         print(f"Saving submission to {submission_path}")
         sample_submission.to_csv(submission_path, index=False)
         print(f"submission was saved to {submission_path}")
 
 
 class TuningPipeline(BasePipeline):
-    def _create_submission(self):
+    def _create_submission(self, name):
         pass

@@ -118,8 +118,8 @@ def get_model_dir(exp_name: str, run_name: str):
     return os.path.join(MODEL_DIR_ROOT, exp_name, run_name)
 
 
-def get_model_path(exp_name, run_name, file_name):
-    return os.path.join(get_model_dir(exp_name, run_name), file_name)
+def get_model_path(model_dir: str, file_name: str):
+    return os.path.join(model_dir, file_name)
 
 
 def get_first_k_lines(file_path: str, k: int = -1) -> typing.List[str]:

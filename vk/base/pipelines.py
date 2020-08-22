@@ -1,6 +1,5 @@
 import os
 from abc import ABC, abstractmethod
-from typing import Optional
 
 from vk.base.data_loaders import BaseDataLoader
 from vk.base.trainers import BaseTrainer
@@ -15,29 +14,32 @@ class BasePipeline(ABC):
         assert self.data_loader.label_col is not None, "label_col must be specified"
         self.get_model_wrapper()
         self.trainer = self.get_trainer()
+        exp_name = (
+            self.config.save.exp_name
+            if self.config.save.exp_name
+            else utils.random_string(3)
+        )
+        run_name = (
+            self.config.save.run_name
+            if self.config.save.run_name
+            else utils.random_string(3)
+        )
+        self.model_dir = utils.get_model_dir(exp_name, run_name)
 
     def run(self):
         self.train()
         self.create_submission()
 
-    def train(self, exp_name: Optional[str] = None, run_name: Optional[str] = None):
-        if exp_name is None:
-            exp_name = utils.random_string(3)
-        if run_name is None:
-            run_name = utils.random_string(3)
-        model_dir = utils.get_model_dir(exp_name, run_name)
+    def train(self):
         print("Start training the model.")
-        self.trainer.train(model_dir)
+        self.trainer.train(self.model_dir)
 
-    def hyperparam_tuning(
-        self, path_to_tuning_config: str, exp_name: str, run_name: str, phase: str
-    ):
-        model_dir = utils.get_model_dir(exp_name, run_name)
-        print("Start hyperparameter tuning")
-        self.trainer.hyperparam_tuning(path_to_tuning_config, model_dir, phase)
+    def hyperparam_tuning(self, path_to_tuning_config: str, phase: str):
+        print(f"Start hyperparameter tuning with {path_to_tuning_config}")
+        self.trainer.hyperparam_tuning(path_to_tuning_config, self.model_dir, phase)
 
     @abstractmethod
-    def _create_submission(self):
+    def _create_submission(self, name):
         pass
 
     def load_model(self, model_dir: str):
@@ -51,9 +53,14 @@ class BasePipeline(ABC):
         )
 
     def create_submission(self):
+        submission_name = (
+            self.config.save.submission_name
+            if self.config.save.submission_name
+            else utils.random_string(3)
+        )
         submission_dir = os.path.join("./", "submissions")
         dirs.create_dirs([submission_dir])
-        self._create_submission()
+        self._create_submission(submission_name)
 
     def get_data_loader(self) -> BaseDataLoader:
         print("Get data loader")
