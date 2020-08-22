@@ -1,6 +1,8 @@
 {
-  "exp": {
-    "name": "titanic"
+  "save": {
+    "exp_name": "lgbm",
+    "run_name": "default",
+    "submission_name": "lgbm_submission"
   },
   "data_loader": {
     "name": "vk.titanic.data_loaders.LgbmDataLoader",
