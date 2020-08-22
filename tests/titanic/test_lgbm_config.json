@@ -1,7 +1,4 @@
 {
-  "exp": {
-    "name": "titanic"
-  },
   "data_loader": {
     "name": "vk.titanic.data_loaders.LgbmDataLoader",
     "batch_size": 64,

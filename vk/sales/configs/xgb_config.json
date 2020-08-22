@@ -6,7 +6,7 @@
   },
   "data_loader": {
     "name": "vk.sales.data_loaders.XGBDataLoader",
-    "data_dir": "data_tiny",
+    "data_dir": "data",
     "force_preprocess": false
   },
   "model_wrapper": {
