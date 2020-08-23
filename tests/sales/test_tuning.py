@@ -1,10 +1,10 @@
-from vk.sales import train
+from vk.sales.pipelines import TuningPipeline
 from vk.utils import utils
 
 
 def test_tuning():
     path_to_config = "./tests/sales/configs/test_config.json"
-    pipeline = train.Pipeline(path_to_config)
+    pipeline = TuningPipeline(path_to_config)
     exp_name = "xgboost"
     run_name = "tuning_test"
 

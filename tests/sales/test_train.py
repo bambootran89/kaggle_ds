@@ -1,12 +1,12 @@
 from qcore.asserts import assert_lt
 
-from vk.sales import train
+from vk.sales.pipelines import Pipeline
 from vk.utils import utils
 
 
 def test_train_load_xgboost():
     path_to_config = "./tests/sales/configs/test_config.json"
-    pipeline = train.Pipeline(path_to_config)
+    pipeline = Pipeline(path_to_config)
     exp_name = "xgb"
     run_name = "test"
     # train and save model
