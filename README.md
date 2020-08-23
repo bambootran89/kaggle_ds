@@ -148,11 +148,13 @@ for Keras/Tf models, these methods return `tf.data.Dataset`.
 │   ├── __init__.py
 │   ├── configs
 │   │   └── model_config.json
-│   ├── data  # full data
-│   ├── data_tiny  # tiny data, good for debugging and testing
+│   ├── data/  # full data
+│   ├── data_tiny/  # tiny data, good for debugging and testing
 │   ├── model_wrappers.py  # custom model_wrappers (optional if BaseModelWrapper is ok)
 │   ├── data_loaders.py  # custom data loader
-│   ├── train.py  # main file containing pipelines
+│   ├── pipelines.py  # project-specific pipeline
+│   ├── official_trainings.py  # official trainings
 │   └── ...
 └── <project 2> ...
+└── <developer_name>_exp  # a free-style folder for each developer
 ```
