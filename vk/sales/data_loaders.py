@@ -12,15 +12,16 @@ from vk.sales import utils
 from vk.utils.utils import reduce_df_mem_usage
 
 
-class XGBDataLoader(BaseDataLoader):
+class Top3pDataLoader(BaseDataLoader):
     """Follow top 3% Kaggle
     https://www.kaggle.com/gordotron85/future-sales-xgboost-top-3.
     """
 
     def __init__(self, config):
-        super(XGBDataLoader, self).__init__(config)
+        super(Top3pDataLoader, self).__init__(config)
         self.data_dir = self.config.data_loader.data_dir
         self.force_preprocess = self.config.data_loader.force_preprocess
+        self.ignore_return = False
         preprocess_dir = os.path.join(self.data_dir, "preprocessed")
         utils.create_dirs([preprocess_dir])
         self.processed_train_path = os.path.join(preprocess_dir, "train.csv")
@@ -72,7 +73,8 @@ class XGBDataLoader(BaseDataLoader):
         train = train[(train.item_price < 300000) & (train.item_cnt_day < 1000)]
         # TODO: check if these filters are neccessary
         train = train[train.item_price > 0].reset_index(drop=True)
-        train.loc[train.item_cnt_day < 1, "item_cnt_day"] = 0
+        if self.ignore_return:
+            train.loc[train.item_cnt_day < 1, "item_cnt_day"] = 0
 
         # Several of the shops look like duplicates of each other. This could be down
         # to shops re-opening or possibly moving store location on the same street or

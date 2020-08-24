@@ -77,76 +77,14 @@ class KerasTrainer(BaseTrainer):
         )
 
 
-class LgbmTrainer(BaseTrainer):
+class BaseBoostingTrainer(BaseTrainer):
     def __init__(
         self,
         model_wrapper: model_wrappers.BaseModelWrapper,
         data_loader: data_loaders.BaseDataLoader,
         config,
     ):
-        super(LgbmTrainer, self).__init__(model_wrapper, data_loader, config)
-        self.train_features: List[str] = []
-
-    def train(self, model_dir: str):
-        assert (
-            self.data_loader.label_col is not None
-        ), "self.data_loader.label_col must be declared in BaseDataLoader subclasses."
-        train_feature, train_label = extract_feature_label(
-            self.data_loader.get_train_ds(), self.data_loader.label_col
-        )
-        val_feature, val_label = extract_feature_label(
-            self.data_loader.get_val_ds(), self.data_loader.label_col
-        )
-
-        self.model_wrapper.feature_names = train_feature.columns
-
-        self.model_wrapper.model.fit(
-            X=train_feature,
-            y=train_label,
-            eval_set=[(train_feature, train_label), (val_feature, val_label)],
-            eval_names=["train", "val"],
-            eval_metric=self.config.metrics,
-            **self.config.trainer.params,
-        )
-
-        self.model_wrapper.show_feature_importance()
-        save_as_pickle(self.model_wrapper.model, model_dir, "final")
-
-    def get_feature_names(self):
-        assert len(self.feature_names) > 0
-        return self.feature_names
-
-
-class XGBTrainer(BaseTrainer):
-    def __init__(
-        self,
-        model_wrapper: model_wrappers.BaseModelWrapper,
-        data_loader: data_loaders.BaseDataLoader,
-        config,
-    ):
-        super(XGBTrainer, self).__init__(model_wrapper, data_loader, config)
-
-    def train(self, model_dir: str) -> None:
-        assert (
-            self.data_loader.label_col is not None
-        ), "self.data_loader.label_col must be declared in BaseDataLoader subclasses."
-        train_data, train_label = extract_feature_label(
-            self.data_loader.get_train_ds(), self.data_loader.label_col
-        )
-        val_data, val_label = extract_feature_label(
-            self.data_loader.get_val_ds(), self.data_loader.label_col
-        )
-
-        self.model_wrapper.model.fit(
-            X=train_data,
-            y=train_label,
-            eval_set=[(train_data, train_label), (val_data, val_label)],
-            eval_metric=self.config.metrics,
-            **self.config.trainer.params,
-        )
-
-        self.model_wrapper.show_feature_importance()
-        save_as_pickle(self.model_wrapper.model, model_dir, "final")
+        super(BaseBoostingTrainer, self).__init__(model_wrapper, data_loader, config)
 
     def hyperparam_tuning(
         self, path_to_tuning_config: str, model_dir: str, phase: str
@@ -195,6 +133,78 @@ class XGBTrainer(BaseTrainer):
         print("cross_val: mean=", cv_mean, ", std=", cv_std)
 
         save_as_pickle(model, model_dir, phase)
+
+
+class LgbmTrainer(BaseBoostingTrainer):
+    def __init__(
+        self,
+        model_wrapper: model_wrappers.BaseModelWrapper,
+        data_loader: data_loaders.BaseDataLoader,
+        config,
+    ):
+        super(LgbmTrainer, self).__init__(model_wrapper, data_loader, config)
+        self.train_features: List[str] = []
+
+    def train(self, model_dir: str):
+        assert (
+            self.data_loader.label_col is not None
+        ), "self.data_loader.label_col must be declared in BaseDataLoader subclasses."
+        train_feature, train_label = extract_feature_label(
+            self.data_loader.get_train_ds(), self.data_loader.label_col
+        )
+        val_feature, val_label = extract_feature_label(
+            self.data_loader.get_val_ds(), self.data_loader.label_col
+        )
+
+        self.model_wrapper.feature_names = train_feature.columns
+
+        self.model_wrapper.model.fit(
+            X=train_feature,
+            y=train_label,
+            eval_set=[(train_feature, train_label), (val_feature, val_label)],
+            eval_names=["train", "val"],
+            eval_metric=self.config.metrics,
+            **self.config.trainer.params,
+        )
+
+        self.model_wrapper.show_feature_importance()
+        save_as_pickle(self.model_wrapper.model, model_dir, "final")
+
+    def get_feature_names(self):
+        assert len(self.feature_names) > 0
+        return self.feature_names
+
+
+class XGBTrainer(BaseBoostingTrainer):
+    def __init__(
+        self,
+        model_wrapper: model_wrappers.BaseModelWrapper,
+        data_loader: data_loaders.BaseDataLoader,
+        config,
+    ):
+        super(XGBTrainer, self).__init__(model_wrapper, data_loader, config)
+
+    def train(self, model_dir: str) -> None:
+        assert (
+            self.data_loader.label_col is not None
+        ), "self.data_loader.label_col must be declared in BaseDataLoader subclasses."
+        train_data, train_label = extract_feature_label(
+            self.data_loader.get_train_ds(), self.data_loader.label_col
+        )
+        val_data, val_label = extract_feature_label(
+            self.data_loader.get_val_ds(), self.data_loader.label_col
+        )
+
+        self.model_wrapper.model.fit(
+            X=train_data,
+            y=train_label,
+            eval_set=[(train_data, train_label), (val_data, val_label)],
+            eval_metric=self.config.metrics,
+            **self.config.trainer.params,
+        )
+
+        self.model_wrapper.show_feature_importance()
+        save_as_pickle(self.model_wrapper.model, model_dir, "final")
 
 
 def _convert_second(seconds):

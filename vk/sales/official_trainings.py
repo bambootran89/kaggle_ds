@@ -29,5 +29,26 @@ def tune_xgb(load_name):
     pipeline.hyperparam_tuning(tuning_config_file, exp_name=exp_name, phase=save_name)
 
 
-if __name__ == '__main__':
+def train_lgbm():
+    path_to_config = "configs/lgbm_config.json"
+    exp_name = "exp_1"
+    pipeline = Pipeline(path_to_config)
+    pipeline.train(exp_name=exp_name)
+    pipeline.create_submission()
+
+
+def tune_lgbm(load_name):
+    config_file = "./configs/lgbm_config.json"
+    tuning_config_file = "./configs/lgbm_tuning/config_1.json"
+    save_name = "phase_1"
+    exp_name = "tuning"
+    pipeline = TuningPipeline(config_file)
+
+    if load_name:
+        pipeline.load_model(utils.get_model_path(exp_name, load_name))
+    pipeline.hyperparam_tuning(tuning_config_file, exp_name, save_name)
+
+
+if __name__ == "__main__":
     train_xgb()
+    # train_lgbm()

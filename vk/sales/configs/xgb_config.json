@@ -4,7 +4,7 @@
     "submission_name": "xgboost_submission"
   },
   "data_loader": {
-    "name": "vk.sales.data_loaders.XGBDataLoader",
+    "name": "vk.sales.data_loaders.Top3pDataLoader",
     "data_dir": "data",
     "force_preprocess": false
   },
@@ -23,5 +23,4 @@
         "early_stopping_rounds": 20
     }
   },
-  "metrics": ["rmse"]
-}
+  "metrics": ["rmse"]}
