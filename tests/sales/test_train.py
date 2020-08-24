@@ -1,18 +1,21 @@
 from qcore.asserts import assert_lt
 
+from vk.sales.pipelines import Pipeline
 from vk.utils import utils
 from vk.utils.dataset import extract_feature_label
-from vk.sales.pipelines import Pipeline
 
 
 def test_train_load_xgboost():
     path_to_config = "./tests/sales/configs/test_config.json"
+    exp_name = "xgb"
     pipeline = Pipeline(path_to_config)
     # train and save model
-    pipeline.train()
+    pipeline.train(exp_name)
     # load model
     pipeline.model_wrapper.model = None
-    pipeline.load_model(utils.get_model_path(pipeline.model_dir, "final"))
+    pipeline.load_model(
+        utils.get_model_path(pipeline.model_wrapper.name, pipeline.run_name, "final")
+    )
     print("Loaded model")
     # split data and evaluate
     feature, label = extract_feature_label(
