@@ -13,6 +13,7 @@ from vk.utils.utils import is_gpu_available, load_pickle
 class XGBModelWrapper(BaseModelWrapper):
     def __init__(self, config):
         super(XGBModelWrapper, self).__init__(config)
+        self.name = 'xgboost'
         self.params = self.config.model_wrapper.params.toDict()
         tree_method = "gpu_hist" if is_gpu_available() else "auto"
         self.model = XGBRegressor(

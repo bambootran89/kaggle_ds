@@ -14,29 +14,26 @@ class BasePipeline(ABC):
         assert self.data_loader.label_col is not None, "label_col must be specified"
         self.get_model_wrapper()
         self.trainer = self.get_trainer()
-        self.run_name = (
-            self.config.save.run_name
-            if self.config.save.run_name
-            else utils.random_string(3)
-        )
 
     def run(self, exp_name):
         self.train(exp_name)
         self.create_submission()
 
     def train(self, exp_name: str):
-        model_dir = self._set_model_dir(exp_name)
+        model_dir = self._get_model_dir(exp_name)
         print("Start training the model.")
         self.trainer.train(model_dir)
 
     def hyperparam_tuning(self, path_to_tuning_config: str, exp_name: str, phase: str):
-        model_dir = self._set_model_dir(exp_name)
+        model_dir = self._get_model_dir(exp_name)
         print(f"Start hyperparameter tuning with {path_to_tuning_config}")
         self.trainer.hyperparam_tuning(path_to_tuning_config, model_dir, phase)
 
-    def _set_model_dir(self, exp_name: str) -> str:
-        self.model_wrapper.name = exp_name
-        return utils.get_model_dir(self.model_wrapper.name, self.run_name)
+    def _get_model_dir(self, exp_name: str) -> str:
+        assert self.model_wrapper.name is not None, (
+            "self.model_wrapper.name must be defined"
+        )
+        return utils.get_model_dir(self.model_wrapper.name, exp_name)
 
     @abstractmethod
     def _create_submission(self, name):

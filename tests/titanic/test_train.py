@@ -12,7 +12,7 @@ def test_train_keras():
     # make sure the trained model is deleted
     pipeline.model_wrapper.model = None
     pipeline.load_model(
-        utils.get_model_path(pipeline.model_wrapper.name, pipeline.run_name, "epoch_2")
+        utils.get_model_path(pipeline.model_wrapper.name, exp_name, "epoch_2")
     )
     metric = pipeline.model_wrapper.evaluate_ds(pipeline.data_loader.get_val_ds())[0]
     assert_gt(metric, 0.7)

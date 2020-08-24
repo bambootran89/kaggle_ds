@@ -42,6 +42,7 @@ class KerasModelWrapper(BaseKerasModelWrapper):
             run_eagerly=True,
             optimizer=tf.keras.optimizers.Adam(),
         )
+        self.name = 'keras'
 
     @property
     def loss_object(self):

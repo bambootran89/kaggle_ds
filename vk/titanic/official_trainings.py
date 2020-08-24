@@ -15,3 +15,7 @@ def train_lgbm():
     exp_name = "lgbm"
     pipeline = Pipeline(path_to_config)
     pipeline.train(exp_name)
+
+
+if __name__ == '__main__':
+    train_keras()

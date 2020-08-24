@@ -14,7 +14,7 @@ def test_train_load_xgboost():
     # load model
     pipeline.model_wrapper.model = None
     pipeline.load_model(
-        utils.get_model_path(pipeline.model_wrapper.name, pipeline.run_name, "final")
+        utils.get_model_path(pipeline.model_wrapper.name, exp_name, "final")
     )
     print("Loaded model")
     # split data and evaluate

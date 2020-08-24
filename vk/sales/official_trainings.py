@@ -21,7 +21,7 @@ def tune_xgb(load_name):
 
     if load_name:
         model_path = utils.get_model_path(
-            pipeline.model_wrapper.name, pipeline.run_name, save_name
+            pipeline.model_wrapper.name, exp_name, save_name
         )
         pipeline.load_model(model_path)
         print(f"Load model successfully at {model_path}.")

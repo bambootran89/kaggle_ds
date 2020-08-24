@@ -13,7 +13,7 @@ def test_tuning():
     # Load model
     pipeline.model_wrapper.model = None
     pipeline.load_model(
-        utils.get_model_path(pipeline.model_wrapper.name, pipeline.run_name, "phase_1")
+        utils.get_model_path(pipeline.model_wrapper.name, exp_name, "phase_1")
     )
     print("-" * 100)
     # Tuning phase 2
