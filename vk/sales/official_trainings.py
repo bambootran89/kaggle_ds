@@ -27,3 +27,7 @@ def tune_xgb(load_name):
         print(f"Load model successfully at {model_path}.")
 
     pipeline.hyperparam_tuning(tuning_config_file, exp_name=exp_name, phase=save_name)
+
+
+if __name__ == '__main__':
+    train_xgb()
