@@ -1,6 +1,5 @@
 {
   "save": {
-    "run_name": "test",
     "submission_name": "xgboost_submission"
   },
   "data_loader": {

@@ -4,7 +4,7 @@ from vk.utils import utils
 
 def test_tuning():
     path_to_config = "./tests/sales/configs/test_config.json"
-    exp_name = "xgb"
+    exp_name = "test_tuning"
     pipeline = TuningPipeline(path_to_config)
 
     # Tuning phase 1
