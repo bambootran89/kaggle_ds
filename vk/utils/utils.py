@@ -115,8 +115,8 @@ def current_time_str() -> str:
     return now.strftime("%y%m%d_%H%M%S")
 
 
-def get_model_dir(exp_name: str, run_name: str) -> str:
-    return os.path.join(MODEL_DIR_ROOT, exp_name, run_name)
+def get_model_dir(model_name: str, exp_name: str) -> str:
+    return os.path.join(MODEL_DIR_ROOT, model_name, exp_name)
 
 
 def get_model_path(exp_name: str, run_name: str, file_name: str) -> str:
