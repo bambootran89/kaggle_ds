@@ -32,7 +32,7 @@ def show_feature_importance(data: typing.Dict[str, float]) -> None:
         [(feature, importance) for feature, importance in data.items()],
         key=lambda x: -x[1],
     )
-    # print(feature_importance_tuples)
+
     if feature_importance_tuples[-1][-1] < 0:
         raise ValueError(
             f"All feature importances need to be non-negative, got data = {data}"
