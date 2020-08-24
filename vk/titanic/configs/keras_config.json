@@ -1,6 +1,5 @@
 {
   "save": {
-    "exp_name": "keras",
     "run_name": "default",
     "submission_name": "keras_submission"
   },
