@@ -14,17 +14,12 @@ class BasePipeline(ABC):
         assert self.data_loader.label_col is not None, "label_col must be specified"
         self.get_model_wrapper()
         self.trainer = self.get_trainer()
-        exp_name = (
-            self.config.save.exp_name
-            if self.config.save.exp_name
-            else utils.random_string(3)
-        )
         run_name = (
             self.config.save.run_name
             if self.config.save.run_name
             else utils.random_string(3)
         )
-        self.model_dir = utils.get_model_dir(exp_name, run_name)
+        self.model_dir = utils.get_model_dir(self.model_wrapper.exp_name, run_name)
 
     def run(self):
         self.train()

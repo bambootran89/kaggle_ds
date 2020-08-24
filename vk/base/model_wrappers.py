@@ -13,6 +13,7 @@ class BaseModelWrapper(ABC):
         self.config = config
         self.model = None
         self._feature_names = None
+        self.exp_name = self.__class__.__name__.lower()
 
     @abstractmethod
     def predict_ds(self, dataset):
