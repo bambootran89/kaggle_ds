@@ -1,6 +1,7 @@
 {
-  "exp": {
-    "name": "sales"
+  "save": {
+    "run_name": "default",
+    "submission_name": "xgboost_submission"
   },
   "data_loader": {
     "name": "vk.sales.data_loaders.XGBDataLoader",

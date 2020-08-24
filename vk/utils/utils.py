@@ -69,15 +69,16 @@ def get_args():
 def save_as_pickle(a, path, filename):
     """
         Save an object as a pickle file
-        :param object: The python object. Can be list, dict etc.
+        :param a: The python object. Can be list, dict etc.
         :param path: The path where to save.
         :param filename: The filename
         """
     if not os.path.exists(path):
         os.makedirs(path)
-    with open(os.path.join(path, filename), "wb") as handle:
+    file_path = os.path.join(path, filename)
+    with open(file_path, "wb") as handle:
         pickle.dump(a, handle)
-    print("Save " + filename + " successfully.")
+    print(f"Save successfully at {file_path}.")
 
 
 def load_pickle(path_to_obj):
@@ -114,12 +115,12 @@ def current_time_str() -> str:
     return now.strftime("%y%m%d_%H%M%S")
 
 
-def get_model_dir(exp_name: str, run_name: str):
-    return os.path.join(MODEL_DIR_ROOT, exp_name, run_name)
+def get_model_dir(model_name: str, exp_name: str) -> str:
+    return os.path.join(MODEL_DIR_ROOT, model_name, exp_name)
 
 
-def get_model_path(exp_name, run_name, file_name):
-    return os.path.join(get_model_dir(exp_name, run_name), file_name)
+def get_model_path(model_name: str, exp_name: str, file_name: str) -> str:
+    return os.path.join(get_model_dir(model_name, exp_name), file_name)
 
 
 def get_first_k_lines(file_path: str, k: int = -1) -> typing.List[str]:

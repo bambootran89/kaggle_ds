@@ -114,3 +114,6 @@ vk/sales/data
 
 # Pycharm
 .idea/
+
+# MacOS
+.DS_Store

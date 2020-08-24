@@ -1,0 +1,31 @@
+{
+  "exp": {
+    "name": "sales"
+  },
+  "data_loader": {
+    "name": "vk.sales.data_loaders.XGBDataLoader",
+    "data_dir": "/content/gdrive/My Drive/kaggle/sales_data",
+    "force_preprocess": false
+  },
+  "model_wrapper": {
+    "name": "vk.sales.model_wrappers.XGBModelWrapper",
+    "params": {
+        "n_estimators": 500,
+        "reg_alpha": 100,
+        "colsample_bytree": 0.5,
+        "subsample": 0.6,
+        "gamma": 0.5,
+        "max_depth": 8,
+        "min_child_weight": 4,
+        "use_gpu": true,
+        "gpu_id": 0
+    }
+  },
+  "trainer": {
+    "name": "vk.base.trainers.XGBTrainer",
+    "params": {
+        "verbose": true
+    }
+  },
+  "metrics": ["rmse"]
+}

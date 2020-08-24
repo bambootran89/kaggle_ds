@@ -1,0 +1,14 @@
+{
+  "search": {
+        "cls": "sklearn.model_selection.GridSearchCV",
+        "kargs": {
+            "verbose": 1,
+            "return_train_score": true
+        }
+      },
+  "params": {
+          "max_depth":[3,5,7,9,11],
+          "min_child_weight": [1,3,5,7]
+      },
+  "score": "neg_root_mean_squared_error"
+}
