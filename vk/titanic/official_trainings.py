@@ -5,11 +5,13 @@ from vk.titanic.pipelines import Pipeline
 
 def train_keras():
     config_file = "./tests/titanic/keras_config.json"
+    exp_name = "keras"
     pipeline = Pipeline(config_file)
-    pipeline.train()
+    pipeline.train(exp_name)
 
 
 def train_lgbm():
     path_to_config = "./tests/titanic/test_lgbm_config.json"
+    exp_name = "lgbm"
     pipeline = Pipeline(path_to_config)
-    pipeline.train()
+    pipeline.train(exp_name)

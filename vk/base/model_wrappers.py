@@ -13,7 +13,7 @@ class BaseModelWrapper(ABC):
         self.config = config
         self.model = None
         self._feature_names = None
-        self.exp_name = self.__class__.__name__.lower()
+        self._name = None
 
     @abstractmethod
     def predict_ds(self, dataset):
@@ -46,6 +46,14 @@ class BaseModelWrapper(ABC):
             self._feature_names is None
         ), f"feature_names has been set before, feature_names = {self.feature_names}"
         self._feature_names = names
+
+    @property
+    def name(self):
+        return self._name
+
+    @name.setter
+    def name(self, name):
+        self._name = name
 
 
 class LgbmClassifierModelWrapper(BaseModelWrapper):
