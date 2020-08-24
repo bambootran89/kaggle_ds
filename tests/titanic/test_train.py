@@ -1,4 +1,3 @@
-from vk.sales.pipelines import Pipeline
 from qcore.asserts import assert_gt
 
 from vk.titanic.pipelines import Pipeline
