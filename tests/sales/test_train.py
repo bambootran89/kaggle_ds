@@ -26,3 +26,10 @@ def test_train_load_xgboost():
     assert_lt(eval_results["rmse"], 1.0)
 
     pipeline.create_submission()
+
+
+def test_train_lgbm():
+    path_to_config = "./tests/sales/test_lgbm_config.json"
+    exp_name = "test"
+    pipeline = Pipeline(path_to_config)
+    pipeline.train(exp_name=exp_name)
