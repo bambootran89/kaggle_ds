@@ -10,8 +10,10 @@
   },
   "model_wrapper": {
     "name": "vk.sales.model_wrappers.LGBMModelWrapper",
-    "learning_rate": 0.01,
-    "n_estimators": 50
+    "param": {
+      "learning_rate": 0.01,
+      "n_estimators": 50
+    }
   },
   "metrics": [
     "rmse"

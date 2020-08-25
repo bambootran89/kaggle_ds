@@ -1,7 +1,7 @@
 import datetime
 import os
 from abc import ABC, abstractmethod
-from typing import List
+from typing import List, Tuple
 
 import numpy as np
 import pandas as pd
@@ -86,6 +86,28 @@ class BaseBoostingTrainer(BaseTrainer):
     ):
         super(BaseBoostingTrainer, self).__init__(model_wrapper, data_loader, config)
 
+    @abstractmethod
+    def _fit(
+        self,
+        train_data: Tuple[pd.DataFrame, pd.Series],
+        val_data: Tuple[pd.DataFrame, pd.Series],
+    ):
+        pass
+
+    def train(self, model_dir: str) -> None:
+        assert (
+            self.data_loader.label_col is not None
+        ), "self.data_loader.label_col must be declared in BaseDataLoader subclasses."
+        train_data = extract_feature_label(
+            self.data_loader.get_train_ds(), self.data_loader.label_col
+        )
+        val_data = extract_feature_label(
+            self.data_loader.get_val_ds(), self.data_loader.label_col
+        )
+        self._fit(train_data, val_data)
+        self.model_wrapper.show_feature_importance()
+        save_as_pickle(self.model_wrapper.model, model_dir, "final")
+
     def hyperparam_tuning(
         self, path_to_tuning_config: str, model_dir: str, phase: str
     ) -> None:
@@ -145,17 +167,13 @@ class LgbmTrainer(BaseBoostingTrainer):
         super(LgbmTrainer, self).__init__(model_wrapper, data_loader, config)
         self.train_features: List[str] = []
 
-    def train(self, model_dir: str):
-        assert (
-            self.data_loader.label_col is not None
-        ), "self.data_loader.label_col must be declared in BaseDataLoader subclasses."
-        train_feature, train_label = extract_feature_label(
-            self.data_loader.get_train_ds(), self.data_loader.label_col
-        )
-        val_feature, val_label = extract_feature_label(
-            self.data_loader.get_val_ds(), self.data_loader.label_col
-        )
-
+    def _fit(
+        self,
+        train_data: Tuple[pd.DataFrame, pd.Series],
+        val_data: Tuple[pd.DataFrame, pd.Series],
+    ):
+        train_feature, train_label = train_data
+        val_feature, val_label = val_data
         self.model_wrapper.feature_names = train_feature.columns
 
         self.model_wrapper.model.fit(
@@ -167,13 +185,6 @@ class LgbmTrainer(BaseBoostingTrainer):
             **self.config.trainer.params,
         )
 
-        self.model_wrapper.show_feature_importance()
-        save_as_pickle(self.model_wrapper.model, model_dir, "final")
-
-    def get_feature_names(self):
-        assert len(self.feature_names) > 0
-        return self.feature_names
-
 
 class XGBTrainer(BaseBoostingTrainer):
     def __init__(
@@ -184,27 +195,21 @@ class XGBTrainer(BaseBoostingTrainer):
     ):
         super(XGBTrainer, self).__init__(model_wrapper, data_loader, config)
 
-    def train(self, model_dir: str) -> None:
-        assert (
-            self.data_loader.label_col is not None
-        ), "self.data_loader.label_col must be declared in BaseDataLoader subclasses."
-        train_data, train_label = extract_feature_label(
-            self.data_loader.get_train_ds(), self.data_loader.label_col
-        )
-        val_data, val_label = extract_feature_label(
-            self.data_loader.get_val_ds(), self.data_loader.label_col
-        )
+    def _fit(
+        self,
+        train_data: Tuple[pd.DataFrame, pd.Series],
+        val_data: Tuple[pd.DataFrame, pd.Series],
+    ):
+        train_feature, train_label = train_data
+        val_feature, val_label = val_data
 
         self.model_wrapper.model.fit(
-            X=train_data,
+            X=train_feature,
             y=train_label,
-            eval_set=[(train_data, train_label), (val_data, val_label)],
+            eval_set=[(train_feature, train_label), (val_feature, val_label)],
             eval_metric=self.config.metrics,
             **self.config.trainer.params,
         )
-
-        self.model_wrapper.show_feature_importance()
-        save_as_pickle(self.model_wrapper.model, model_dir, "final")
 
 
 def _convert_second(seconds):
