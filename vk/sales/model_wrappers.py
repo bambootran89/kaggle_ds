@@ -1,14 +1,13 @@
-from typing import Dict, Tuple
 from abc import abstractmethod
+from typing import Dict, Tuple
 
 import numpy as np
 import pandas as pd
-from xgboost import XGBRegressor
 from lightgbm import LGBMRegressor
+from xgboost import XGBRegressor
 
 from vk.base.model_wrappers import BaseModelWrapper
-from vk.utils import term_visualize
-from vk.utils import factory
+from vk.utils import factory, term_visualize
 from vk.utils.utils import is_gpu_available, load_pickle
 
 
@@ -16,6 +15,7 @@ class ModelWrapper(BaseModelWrapper):
     def __init__(self, config):
         super(ModelWrapper, self).__init__(config)
         self.metrics = self.config.metrics
+        self.params = self.config.model_wrapper.params.toDict()
 
     def evaluate_ds(self, dataset: Tuple[pd.DataFrame, pd.Series]) -> Dict[str, float]:
         eval_metrics = {}
@@ -44,7 +44,6 @@ class ModelWrapper(BaseModelWrapper):
 class XGBModelWrapper(ModelWrapper):
     def __init__(self, config):
         super(XGBModelWrapper, self).__init__(config)
-        self.params = self.config.model_wrapper.params.toDict()
         tree_method = "gpu_hist" if is_gpu_available() else "auto"
         self.model = XGBRegressor(
             max_depth=self.params.get("max_depth", 18),
@@ -56,7 +55,7 @@ class XGBModelWrapper(ModelWrapper):
             tree_method=tree_method,
             seed=self.params.get("seed", 42),
         )
-        self.name = 'xgboost'
+        self.name = "xgboost"
 
     def show_feature_importance(self, importance_type: str = "gain"):
         # TODO: create a BaseXGBModelWrapper
@@ -68,16 +67,15 @@ class XGBModelWrapper(ModelWrapper):
 class LGBMModelWrapper(ModelWrapper):
     def __init__(self, config):
         super(LGBMModelWrapper, self).__init__(config)
-        self.params = self.config.model_wrapper.params.toDict()
         self.model = LGBMRegressor(
             boosting_type=self.params.get("boosting_type", "gbdt"),
             num_leaves=self.params.get("num_leaves", 3),
             min_child_weight=self.params.get("min_child_weight", 0.001),
             max_depth=self.params.get("max_depth", -1),
             learning_rate=self.params.get("learning_rate", 0.1),
-            n_estimators=self.params.get("n_estimators", 500)
+            n_estimators=self.params.get("n_estimators", 500),
         )
-        self.name = 'lgbm'
+        self.name = "lgbm"
 
     def show_feature_importance(self, importance_type: str = "gain"):
         data = {
