@@ -19,6 +19,10 @@
     "rmse"
   ],
   "trainer": {
-    "name": "vk.base.trainers.LgbmTrainer"
+    "name": "vk.base.trainers.LgbmTrainer",
+    "params": {
+        "verbose": true,
+        "early_stopping_rounds": 100
+    }
   }
 }
