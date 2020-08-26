@@ -3,6 +3,9 @@ import os
 import time
 
 from dotmap import DotMap
+from google.protobuf import text_format
+
+from vk.utils import config_pb2
 
 
 def get_config_from_json(json_file):
@@ -22,6 +25,7 @@ def get_config_from_json(json_file):
 
 
 def process_config(json_file):
+    # TODO: deprecate this in favor of process_config_pb
     config, _, json_file = get_config_from_json(json_file)
     json_string_name = json_file.rsplit("_", 1)[1].rsplit(".", 1)[0]  # e.g. mid-01
     dataloader_string_name = (
@@ -42,3 +46,8 @@ def process_config(json_file):
         ),
     )
     return config
+
+
+def process_config_pb(config_pb_file: str):
+    with open(config_pb_file, "r") as f:
+        return text_format.MergeLines(f, config_pb2.Config())
