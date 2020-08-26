@@ -21,7 +21,7 @@ class Top3pDataLoader(BaseDataLoader):
         super(Top3pDataLoader, self).__init__(config)
         self.data_dir = self.config.data_loader.data_dir
         self.force_preprocess = self.config.data_loader.force_preprocess
-        self.ignore_return = False
+        self.ignore_return = True
         preprocess_dir = os.path.join(self.data_dir, "preprocessed")
         utils.create_dirs([preprocess_dir])
         self.processed_train_path = os.path.join(preprocess_dir, "train.csv")
