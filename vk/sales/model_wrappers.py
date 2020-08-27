@@ -82,7 +82,7 @@ class LGBMModelWrapper(ModelWrapper):
             subsample_for_bin=self.params.get("subsample_for_bin", 200000),
             learning_rate=self.params.get("learning_rate", 0.1),
             n_estimators=self.params.get("n_estimators", 5000),
-            random_state=self.params.get("random_state", 42)
+            random_state=self.params.get("random_state", 42),
         )
         self.name = "lgbm"
 

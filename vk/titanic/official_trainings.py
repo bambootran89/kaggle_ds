@@ -17,5 +17,5 @@ def train_lgbm():
     pipeline.train(exp_name)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     train_keras()
