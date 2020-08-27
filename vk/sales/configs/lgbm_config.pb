@@ -1,0 +1,19 @@
+data_loader {
+    name: "vk.sales.data_loaders.Top3pDataLoader"
+    data_dir: "data"
+    force_preprocess: false
+}
+model_wrapper {
+    name: "vk.sales.model_wrappers.LGBMModelWrapper"
+    lgbm_params {
+        learning_rate: 0.1
+        n_estimators: 500
+    }
+}
+trainer {
+    name: "vk.base.trainers.LgbmTrainer"
+}
+metrics: "rmse"
+saver {
+    submission_name: "lgbm_submission"
+}

@@ -4,12 +4,15 @@ from abc import ABC, abstractmethod
 from vk.base.data_loaders import BaseDataLoader
 from vk.base.trainers import BaseTrainer
 from vk.utils import dirs, factory, utils
-from vk.utils.config import process_config_pb, process_config
+from vk.utils.config import process_config, process_config_pb
 from vk.utils.dataset import extract_feature_label
 
 
 class BasePipeline(ABC):
     def __init__(self, path_to_config: str):
+        print("=" * 80)
+        print(f"Running with config {path_to_config}")
+        print("=" * 80)
         ext = path_to_config.split(".")[-1]
         assert ext in (
             "pb",
@@ -75,8 +78,8 @@ class BasePipeline(ABC):
 
     def create_submission(self):
         submission_name = (
-            self.config.save.submission_name
-            if self.config.save.submission_name
+            self.config.saver.submission_name
+            if self.config.saver.submission_name
             else utils.random_string(3)
         )
         submission_dir = os.path.join("./", "submissions")
@@ -84,7 +87,6 @@ class BasePipeline(ABC):
         self._create_submission(submission_name)
 
     def get_data_loader(self) -> BaseDataLoader:
-        print("Get data loader")
         return factory.create(self.config.data_loader.name)(self.config)
 
     def get_model_wrapper(self):

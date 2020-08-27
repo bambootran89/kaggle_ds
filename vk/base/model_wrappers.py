@@ -51,7 +51,7 @@ class BaseModelWrapper(ABC):
 class LgbmClassifierModelWrapper(BaseModelWrapper):
     def __init__(self, config):
         super(LgbmClassifierModelWrapper, self).__init__(config)
-        self.params = self.config.model_wrapper.toDict()
+        self.params = self.config.model_wrapper.lgbm_params.toDict()
         self.build_model()
         self.name = "lgbm"
 

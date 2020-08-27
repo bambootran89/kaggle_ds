@@ -15,7 +15,6 @@ class ModelWrapper(BaseModelWrapper):
     def __init__(self, config):
         super(ModelWrapper, self).__init__(config)
         self.metrics = self.config.metrics
-        self.params = self.config.model_wrapper.params.toDict()
 
     def evaluate_ds(self, dataset: Tuple[pd.DataFrame, pd.Series]) -> Dict[str, float]:
         eval_metrics = {}
@@ -44,6 +43,7 @@ class ModelWrapper(BaseModelWrapper):
 class XGBModelWrapper(ModelWrapper):
     def __init__(self, config):
         super(XGBModelWrapper, self).__init__(config)
+        self.params = self.config.model_wrapper.xgb_params.toDict()
         tree_method = "gpu_hist" if is_gpu_available() else "auto"
         self.model = XGBRegressor(
             max_depth=self.params.get("max_depth", 18),
@@ -67,6 +67,7 @@ class XGBModelWrapper(ModelWrapper):
 class LGBMModelWrapper(ModelWrapper):
     def __init__(self, config):
         super(LGBMModelWrapper, self).__init__(config)
+        self.params = self.config.model_wrapper.lgbm_params.toDict()
         self.model = LGBMRegressor(
             boosting_type=self.params.get("boosting_type", "gbdt"),
             num_leaves=self.params.get("num_leaves", 13),
