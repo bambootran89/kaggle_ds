@@ -3,7 +3,7 @@ import os
 import time
 
 from dotmap import DotMap
-from google.protobuf import text_format
+from google.protobuf import text_format, json_format
 
 from vk.utils import config_pb2
 
@@ -50,4 +50,6 @@ def process_config(json_file):
 
 def process_config_pb(config_pb_file: str):
     with open(config_pb_file, "r") as f:
-        return text_format.MergeLines(f, config_pb2.Config())
+       pb = text_format.MergeLines(f, config_pb2.Config())
+
+    return DotMap(json_format.MessageToDict(pb, preserving_proto_field_name=True))
