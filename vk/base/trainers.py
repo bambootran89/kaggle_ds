@@ -69,9 +69,9 @@ class KerasTrainer(BaseTrainer):
             steps_per_epoch = self.config.trainer.steps_per_epoch
         self.model_wrapper.model.fit(
             self.data_loader.get_train_ds(),
-            epochs=self.config.trainer.num_epochs,
+            epochs=self.config.trainer.keras_params.num_epochs,
             steps_per_epoch=steps_per_epoch,
-            verbose=self.config.trainer.verbose_training,
+            verbose=self.config.trainer.keras_params.verbose_training,
             validation_data=self.data_loader.get_val_ds(),
             callbacks=callbacks,
         )

@@ -5,7 +5,7 @@ from vk.utils import utils
 
 
 def test_train_keras():
-    path_to_config = "./tests/titanic/test_keras_config.json"
+    path_to_config = "./tests/titanic/test_keras_config.pb"
     exp_name = "test"
     pipeline = Pipeline(path_to_config)
     pipeline.train(exp_name)
@@ -20,7 +20,7 @@ def test_train_keras():
 
 
 def test_train_lgbm():
-    path_to_config = "./tests/titanic/test_lgbm_config.json"
+    path_to_config = "./tests/titanic/test_lgbm_config.pb"
     exp_name = "test"
     pipeline = Pipeline(path_to_config)
     pipeline.train(exp_name)

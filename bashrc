@@ -5,6 +5,8 @@
 alias vk_flake8='2vk; flake8 vk/ tests/; cd -'
 alias vk_mypy='2vk; mypy vk --ignore-missing-imports; cd -'
 alias vk_test='2vk; python3 -m pytest -s tests/; cd -'
+alias vk_build_proto='2vk; cd vk/utils/; protoc -I=./ --python_out=./ config.proto; cd ../../'
+
 
 # TODO (tiep): fix aliases in https://gitlab.com/vnpt_kaggle_competitions/vnpt_kaggle_ds/-/merge_requests/22
 alias titanic_train='2vk; cd $VK/vk/titanic; python3 official_trainings.py --submit'

@@ -1,0 +1,57 @@
+syntax = "proto2";
+
+package config;
+
+
+message DataLoader {
+    required string name = 1; // name of DataLoader class
+    required string data_dir = 2;
+}
+
+message ModelWrapperKerasParams {
+}
+
+message ModelWrapperLgbmParams {
+    optional float learning_rate = 1;
+    optional int32 n_estimators = 2;
+}
+
+message ModelWrapperXgbParams {
+}
+
+message ModelWrapper {
+    required string name = 1;
+
+    oneof params {
+        ModelWrapperKerasParams keras_params = 2;
+        ModelWrapperLgbmParams lgbm_params = 3;
+        ModelWrapperXgbParams xgb_params = 4;
+    }
+}
+
+message TrainerKerasParams{
+    optional int32 num_epochs = 1;
+    optional bool verbose_training = 2;
+}
+
+message TrainerLgbmParams{
+}
+
+message TrainerXgbParams{
+}
+
+message Trainer {
+    required string name = 1;
+    oneof params {
+        TrainerKerasParams keras_params = 2;
+        TrainerLgbmParams lgbm_params = 3;
+        TrainerXgbParams xgb_params = 4;
+    }
+}
+
+message Config {
+    required DataLoader data_loader = 1;
+    required ModelWrapper model_wrapper = 2;
+    required Trainer trainer = 3;
+    repeated string metrics = 4;
+}
