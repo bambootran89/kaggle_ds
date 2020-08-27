@@ -87,7 +87,6 @@ class BasePipeline(ABC):
         self._create_submission(submission_name)
 
     def get_data_loader(self) -> BaseDataLoader:
-        print("Get data loader")
         return factory.create(self.config.data_loader.name)(self.config)
 
     def get_model_wrapper(self):
