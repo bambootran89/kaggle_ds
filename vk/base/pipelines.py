@@ -4,13 +4,13 @@ from abc import ABC, abstractmethod
 from vk.base.data_loaders import BaseDataLoader
 from vk.base.trainers import BaseTrainer
 from vk.utils import dirs, factory, utils
-from vk.utils.config import process_config
+from vk.utils.config import process_config_pb
 from vk.utils.dataset import extract_feature_label
 
 
 class BasePipeline(ABC):
     def __init__(self, path_to_config: str):
-        self.config = process_config(path_to_config)
+        self.config = process_config_pb(path_to_config)
         self.data_loader = self.get_data_loader()
         assert self.data_loader.label_col is not None, "label_col must be specified"
         self.get_model_wrapper()
