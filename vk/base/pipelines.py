@@ -5,6 +5,7 @@ from vk.base.data_loaders import BaseDataLoader
 from vk.base.trainers import BaseTrainer
 from vk.utils import dirs, factory, utils
 from vk.utils.config import process_config
+from vk.utils.dataset import extract_feature_label
 
 
 class BasePipeline(ABC):
@@ -43,6 +44,16 @@ class BasePipeline(ABC):
         self.get_model_wrapper()
         self.model_wrapper.load_model(model_dir)
         self.trainer = self.get_trainer()
+
+    def feature_val_ds(self, exp_name, file_name):
+        model_path = utils.get_model_path(self.model_wrapper.name, exp_name, file_name)
+        self.load_model(model_path)
+        print(f"Load model successfully at {model_path}")
+        val_ds = self.data_loader.get_val_ds()
+        val_label = self.data_loader.label_col
+        feature, true_labels = extract_feature_label(val_ds, val_label)
+        pred_labels = self.model_wrapper.predict_ds(feature)
+        return feature, true_labels, pred_labels
 
     def get_trainer(self) -> BaseTrainer:
         return factory.create(self.config.trainer.name)(
