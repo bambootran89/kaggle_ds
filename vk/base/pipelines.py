@@ -78,7 +78,7 @@ class BasePipeline(ABC):
 
     def create_submission(self):
         submission_name = (
-            self.config.save.submission_name
+            self.config.saver.submission_name
             if self.config.saver.submission_name
             else utils.random_string(3)
         )
