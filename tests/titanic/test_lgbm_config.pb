@@ -1,0 +1,15 @@
+data_loader {
+    name: 'vk.titanic.data_loaders.LgbmDataLoader'
+    data_dir: './vk/titanic/data'
+}
+model_wrapper {
+    name: 'vk.base.model_wrappers.LgbmClassifierModelWrapper'
+    lgbm_params {
+        learning_rate: 0.07
+        n_estimators: 50
+    }
+}
+metrics: 'acc'
+trainer: {
+    name: 'vk.base.trainers.LgbmTrainer'
+}
