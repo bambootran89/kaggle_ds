@@ -30,7 +30,7 @@ def tune_xgb(load_name):
 
 
 def train_lgbm():
-    path_to_config = "configs/lgbm_config.json"
+    path_to_config = "configs/lgbm_config.pb"
     exp_name = "exp_1"
     pipeline = Pipeline(path_to_config)
     pipeline.train(exp_name=exp_name)
