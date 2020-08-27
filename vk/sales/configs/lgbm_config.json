@@ -1,5 +1,5 @@
 {
-  "save": {
+  "saver": {
     "submission_name": "lgbm_submission"
   },
   "data_loader": {

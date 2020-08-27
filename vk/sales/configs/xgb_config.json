@@ -1,5 +1,5 @@
 {
-  "save": {
+  "saver": {
     "run_name": "default",
     "submission_name": "xgboost_submission"
   },
