@@ -10,13 +10,16 @@ from vk.utils.dataset import extract_feature_label
 
 class BasePipeline(ABC):
     def __init__(self, path_to_config: str):
-        ext = path_to_config.split('.')[-1]
-        assert ext in ('pb', 'json'), f'config file with extension {ext} is not supported'
+        ext = path_to_config.split(".")[-1]
+        assert ext in (
+            "pb",
+            "json",
+        ), f"config file with extension {ext} is not supported"
 
-        if path_to_config.endswith('.json'):
+        if path_to_config.endswith(".json"):
             print(
-                'json config files will be deprecated in near future, use protobuf '
-                'config instead'
+                "json config files will be deprecated in near future, use protobuf "
+                "config instead"
             )
             self.config = process_config(path_to_config)
         else:

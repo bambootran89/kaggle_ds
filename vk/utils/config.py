@@ -50,6 +50,6 @@ def process_config(json_file):
 
 def process_config_pb(config_pb_file: str):
     with open(config_pb_file, "r") as f:
-       pb = text_format.MergeLines(f, config_pb2.Config())
+        pb = text_format.MergeLines(f, config_pb2.Config())
 
     return DotMap(json_format.MessageToDict(pb, preserving_proto_field_name=True))
