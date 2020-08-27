@@ -53,7 +53,7 @@ class LgbmClassifierModelWrapper(BaseModelWrapper):
         super(LgbmClassifierModelWrapper, self).__init__(config)
         self.params = self.config.model.toDict()
         self.build_model()
-        self.name = 'lgbm'
+        self.name = "lgbm"
 
     def build_model(self):
         self.model = LGBMClassifier(

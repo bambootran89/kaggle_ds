@@ -13,5 +13,5 @@ flake8_mypy_pytest:
   stage: flake8_mypy_pytest
   script:
     - flake8 ./vk ./tests  # see configs in /.flake8
-    - mypy . --ignore-missing-imports
+    - mypy . # see configs in /mypy.ini
     - pytest -s .

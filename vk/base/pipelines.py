@@ -30,9 +30,9 @@ class BasePipeline(ABC):
         self.trainer.hyperparam_tuning(path_to_tuning_config, model_dir, phase)
 
     def _get_model_dir(self, exp_name: str) -> str:
-        assert self.model_wrapper.name is not None, (
-            "self.model_wrapper.name must be defined"
-        )
+        assert (
+            self.model_wrapper.name is not None
+        ), "self.model_wrapper.name must be defined"
         return utils.get_model_dir(self.model_wrapper.name, exp_name)
 
     @abstractmethod
