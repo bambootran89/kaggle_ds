@@ -49,9 +49,14 @@ message Trainer {
     }
 }
 
+message Saver {
+    optional string submission_name = 1;
+}
+
 message Config {
     required DataLoader data_loader = 1;
     required ModelWrapper model_wrapper = 2;
     required Trainer trainer = 3;
     repeated string metrics = 4;
+    optional Saver saver = 5;
 }
