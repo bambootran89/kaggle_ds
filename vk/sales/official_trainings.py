@@ -3,7 +3,7 @@ from vk.utils import utils
 
 
 def train_xgb():
-    path_to_config = "configs/xgb_config.json"
+    path_to_config = "configs/xgb_config.pb"
     exp_name = "default"
     pipeline = Pipeline(path_to_config)
     # TODO: use pipeline.run()
