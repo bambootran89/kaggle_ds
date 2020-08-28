@@ -25,6 +25,7 @@ class BaseTrainer(ABC):
         self.model_wrapper = model_wrapper
         self.data_loader = data_loader
         self.config = config
+        self.train_full: bool = self.config.trainer.train_full
 
     @abstractmethod
     def train(self, model_dir: str):
@@ -61,14 +62,12 @@ class KerasTrainer(BaseTrainer):
 
     def train(self, model_dir: str):
         callbacks = [_KerasSaveModelCallback(model_dir)]
-        self.train_x = self.data_loader.get_train_ds()
-        self.val_x = self.data_loader.get_val_ds()
 
         steps_per_epoch = None
         if isinstance(self.config.trainer.steps_per_epoch, int):
             steps_per_epoch = self.config.trainer.steps_per_epoch
         self.model_wrapper.model.fit(
-            self.data_loader.get_train_ds(),
+            self.data_loader.get_train_ds(self.train_full),
             epochs=self.config.trainer.keras_params.num_epochs,
             steps_per_epoch=steps_per_epoch,
             verbose=self.config.trainer.keras_params.verbose_training,
@@ -99,7 +98,7 @@ class BaseBoostingTrainer(BaseTrainer):
             self.data_loader.label_col is not None
         ), "self.data_loader.label_col must be declared in BaseDataLoader subclasses."
         train_data = extract_feature_label(
-            self.data_loader.get_train_ds(), self.data_loader.label_col
+            self.data_loader.get_train_ds(self.train_full), self.data_loader.label_col
         )
         val_data = extract_feature_label(
             self.data_loader.get_val_ds(), self.data_loader.label_col
@@ -115,7 +114,7 @@ class BaseBoostingTrainer(BaseTrainer):
             self.data_loader.label_col is not None
         ), "self.data_loader.label_col must be declared in BaseDataLoader subclasses."
         train_feature, train_label = extract_feature_label(
-            self.data_loader.get_train_ds(), self.data_loader.label_col
+            self.data_loader.get_train_ds(self.train_full), self.data_loader.label_col
         )
         val_feature, val_label = extract_feature_label(
             self.data_loader.get_val_ds(), self.data_loader.label_col
