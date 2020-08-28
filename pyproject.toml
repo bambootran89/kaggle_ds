@@ -12,6 +12,5 @@ exclude = '''
   | buck-out
   | build
   | dist
-  | vk/utils/config_pb2\.py
 )/
 '''

@@ -12,7 +12,7 @@ class BaseDataLoader(ABC):
         pass
 
     @abstractmethod
-    def get_train_ds(self):
+    def get_train_ds(self, train_full: bool = False):
         pass
 
     @abstractmethod

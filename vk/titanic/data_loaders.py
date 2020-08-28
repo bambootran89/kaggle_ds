@@ -36,8 +36,12 @@ class TfDataLoader(BaseDataLoader):
         self.val = val
         self.sub = df_test
 
-    def get_train_ds(self):
-        return df_to_tf_dataset(self.train, self.label_col)
+    def get_train_ds(self, train_full: bool = False):
+        if not train_full:
+            return df_to_tf_dataset(self.train, self.label_col)
+        else:
+            # TODO: merge to datasets here
+            raise NotImplementedError
 
     def get_val_ds(self):
         return df_to_tf_dataset(self.val, self.label_col)
@@ -159,8 +163,12 @@ class LgbmDataLoader(BaseDataLoader):
         self.sub = df_test
         self.feature_names = self.sub.columns.tolist()
 
-    def get_train_ds(self):
-        return self.train
+    def get_train_ds(self, train_full: bool = False):
+        if not train_full:
+            return self.train
+        else:
+            # TODO: merge to datasets here
+            raise NotImplementedError
 
     def get_val_ds(self):
         return self.val

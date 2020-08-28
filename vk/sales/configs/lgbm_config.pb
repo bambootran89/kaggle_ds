@@ -12,6 +12,8 @@ model_wrapper {
 }
 trainer {
     name: "vk.base.trainers.LgbmTrainer"
+    # uncomment the next line to train on full dataset
+    # train_full: true
 }
 metrics: "rmse"
 saver {

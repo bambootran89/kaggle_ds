@@ -6,7 +6,7 @@ package config;
 message DataLoader {
     required string name = 1; // name of DataLoader class
     required string data_dir = 2;
-    optional bool force_preprocess = 3;
+    optional bool force_preprocess = 3 [default = false];
 }
 
 message ModelWrapperKerasParams {
@@ -48,6 +48,8 @@ message TrainerXgbParams{
 
 message Trainer {
     required string name = 1;
+    // train on full dataset or not (full = train + val)
+    optional bool train_full = 5 [default = false];
     oneof params {
         TrainerKerasParams keras_params = 2;
         TrainerLgbmParams lgbm_params = 3;

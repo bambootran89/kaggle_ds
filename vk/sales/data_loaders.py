@@ -35,13 +35,17 @@ class Top3pDataLoader(BaseDataLoader):
         self.label_col = "item_cnt_month"
         self.main_cols = ["date_block_num", "shop_id", "item_id"]
 
-    def get_train_ds(self) -> pd.DataFrame:
+    def get_train_ds(self, train_full: bool = False) -> pd.DataFrame:
         # since preprocesing data is expensive, it's better to store preprocessed data
         # in csv files then load them in later usages. set force_preprocess in config =
         # true to force rerunning self.preprocess()
         if self.force_preprocess or not os.path.exists(self.processed_train_path):
             self.preprocess()
-        return reduce_df_mem_usage(pd.read_csv(self.processed_train_path))
+        train_ds = reduce_df_mem_usage(pd.read_csv(self.processed_train_path))
+        if not train_full:
+            return train_ds
+        val_ds = self.get_val_ds()
+        return pd.concat([train_ds, val_ds])
 
     def get_val_ds(self) -> pd.DataFrame:
         return reduce_df_mem_usage(pd.read_csv(self.processed_val_path))
