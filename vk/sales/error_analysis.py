@@ -1,6 +1,7 @@
+import os
+
 import numpy as np
 import pandas as pd
-import os
 
 from vk.sales.pipelines import Pipeline
 
@@ -21,7 +22,7 @@ def error_analysis(config_file, exp_name, file_name):
     df["pred_labels"] = pred_labels
     # Save rmse of shop_item
     df["rmse"] = np.abs(df["true_labels"] - df["pred_labels"])
-    rmse = df.sort_values(by='rmse', ascending=False)
+    rmse = df.sort_values(by="rmse", ascending=False)
     csv_file = os.path.join(rmse_dir, "shop_item_rmse.csv")
     rmse.to_csv(csv_file, index=False)
 
