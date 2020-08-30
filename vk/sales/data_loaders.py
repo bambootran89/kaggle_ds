@@ -28,12 +28,24 @@ class Top3pDataLoader(BaseDataLoader):
         self.processed_val_path = os.path.join(preprocess_dir, "val.csv")
         self.processed_sub_path = os.path.join(preprocess_dir, "sub.csv")
         self.df_sales_train = None
-        self.df_test = None
+        self.df_test = self._read_csv(utils.TESTS_FILENAME)
         self.df_items = None
         self.df_shops = None
         self.df_item_category = None
         self.label_col = "item_cnt_month"
         self.main_cols = ["date_block_num", "shop_id", "item_id"]
+        self.shops_to_train = self._get_shops_to_train()
+
+    def _get_shops_to_train(self):
+        # NOTE: some training shops are not in test shops. We might want to experiment
+        # with training the shops that are not in test or not.
+        all_shops = self.df_test["shop_id"].tolist()
+        if self.config.sales_config.shops_to_train:
+            shops = pd.read_csv(self.config.sales_config.shops_to_train)[
+                "shop_id"
+            ].tolist()
+            return [shop for shop in all_shops if shop in shops]
+        return all_shops
 
     def get_train_ds(self, train_full: bool = False) -> pd.DataFrame:
         # since preprocesing data is expensive, it's better to store preprocessed data
@@ -42,16 +54,23 @@ class Top3pDataLoader(BaseDataLoader):
         if self.force_preprocess or not os.path.exists(self.processed_train_path):
             self.preprocess()
         train_ds = reduce_df_mem_usage(pd.read_csv(self.processed_train_path))
-        if not train_full:
-            return train_ds
-        val_ds = self.get_val_ds()
-        return pd.concat([train_ds, val_ds])
+        if train_full:
+            val_ds = self.get_val_ds()
+            train_ds = pd.concat([train_ds, val_ds])
+        return self.filter_shops(train_ds)
 
     def get_val_ds(self) -> pd.DataFrame:
-        return reduce_df_mem_usage(pd.read_csv(self.processed_val_path))
+        return self.filter_shops(
+            reduce_df_mem_usage(pd.read_csv(self.processed_val_path))
+        )
 
     def get_sub_ds(self) -> pd.DataFrame:
-        return reduce_df_mem_usage(pd.read_csv(self.processed_sub_path))
+        return self.filter_shops(
+            reduce_df_mem_usage(pd.read_csv(self.processed_sub_path))
+        )
+
+    def filter_shops(self, df: pd.DataFrame) -> pd.DataFrame:
+        return df[df["shop_id"].isin(self.shops_to_train)]
 
     def _get_or_process(self, csv_path: str, force: bool = False) -> pd.DataFrame:
         if force or not os.path.exists(csv_path):
@@ -90,8 +109,8 @@ class Top3pDataLoader(BaseDataLoader):
         train.loc[train.shop_id == 1, "shop_id"] = 58
         test.loc[test.shop_id == 1, "shop_id"] = 58
         # Жуковский ул. Чкалова 39м²
-        train.loc[train.shop_id == 10, "shop_id"] = 11
-        test.loc[test.shop_id == 10, "shop_id"] = 11
+        train.loc[train.shop_id == 11, "shop_id"] = 10
+        test.loc[test.shop_id == 11, "shop_id"] = 10
 
         # add revenue to sales_train, will be useful later for creating more feature
         train["revenue"] = train["item_cnt_day"] * train["item_price"]
