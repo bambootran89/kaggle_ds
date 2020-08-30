@@ -12,1122 +12,693 @@ from google.protobuf import symbol_database as _symbol_database
 _sym_db = _symbol_database.Default()
 
 
+
+
 DESCRIPTOR = _descriptor.FileDescriptor(
-    name="config.proto",
-    package="config",
-    syntax="proto2",
-    serialized_options=None,
-    create_key=_descriptor._internal_create_key,
-    serialized_pb=b'\n\x0c\x63onfig.proto\x12\x06\x63onfig"g\n\nDataLoader\x12\x0c\n\x04name\x18\x01 \x02(\t\x12\x10\n\x08\x64\x61ta_dir\x18\x02 \x02(\t\x12\x1f\n\x10\x66orce_preprocess\x18\x03 \x01(\x08:\x05\x66\x61lse\x12\x18\n\x10\x66\x65\x61tures_to_drop\x18\x04 \x03(\t"\x19\n\x17ModelWrapperKerasParams"\x8b\x01\n\x16ModelWrapperLgbmParams\x12\x15\n\rlearning_rate\x18\x01 \x01(\x02\x12\x14\n\x0cn_estimators\x18\x02 \x01(\x05\x12\x12\n\nnum_leaves\x18\x03 \x01(\x05\x12\x11\n\tmax_depth\x18\x04 \x01(\x05\x12\x1d\n\tobjective\x18\x05 \x01(\t:\nregression"Q\n\x15ModelWrapperXgbParams\x12\x0f\n\x07use_gpu\x18\x01 \x01(\x08\x12\x11\n\tmax_depth\x18\x02 \x01(\x05\x12\x14\n\x0cn_estimators\x18\x03 \x01(\x05"\xcb\x01\n\x0cModelWrapper\x12\x0c\n\x04name\x18\x01 \x02(\t\x12\x37\n\x0ckeras_params\x18\x02 \x01(\x0b\x32\x1f.config.ModelWrapperKerasParamsH\x00\x12\x35\n\x0blgbm_params\x18\x03 \x01(\x0b\x32\x1e.config.ModelWrapperLgbmParamsH\x00\x12\x33\n\nxgb_params\x18\x04 \x01(\x0b\x32\x1d.config.ModelWrapperXgbParamsH\x00\x42\x08\n\x06params"B\n\x12TrainerKerasParams\x12\x12\n\nnum_epochs\x18\x01 \x01(\x05\x12\x18\n\x10verbose_training\x18\x02 \x01(\x08"\x13\n\x11TrainerLgbmParams"B\n\x10TrainerXgbParams\x12\x0f\n\x07verbose\x18\x01 \x01(\x08\x12\x1d\n\x15\x65\x61rly_stopping_rounds\x18\x02 \x01(\x05"\xd2\x01\n\x07Trainer\x12\x0c\n\x04name\x18\x01 \x02(\t\x12\x19\n\ntrain_full\x18\x05 \x01(\x08:\x05\x66\x61lse\x12\x32\n\x0ckeras_params\x18\x02 \x01(\x0b\x32\x1a.config.TrainerKerasParamsH\x00\x12\x30\n\x0blgbm_params\x18\x03 \x01(\x0b\x32\x19.config.TrainerLgbmParamsH\x00\x12.\n\nxgb_params\x18\x04 \x01(\x0b\x32\x18.config.TrainerXgbParamsH\x00\x42\x08\n\x06params" \n\x05Saver\x12\x17\n\x0fsubmission_name\x18\x01 \x01(\t"\xf7\x01\n\x06\x43onfig\x12\'\n\x0b\x64\x61ta_loader\x18\x01 \x02(\x0b\x32\x12.config.DataLoader\x12+\n\rmodel_wrapper\x18\x02 \x02(\x0b\x32\x14.config.ModelWrapper\x12 \n\x07trainer\x18\x03 \x02(\x0b\x32\x0f.config.Trainer\x12\x0f\n\x07metrics\x18\x04 \x03(\t\x12\x1c\n\x05saver\x18\x05 \x01(\x0b\x32\r.config.Saver\x12+\n\x0csales_config\x18\x06 \x01(\x0b\x32\x13.config.SalesConfigH\x00\x42\x19\n\x17project_specific_params"%\n\x0bSalesConfig\x12\x16\n\x0eshops_to_train\x18\x01 \x01(\t',
+  name='config.proto',
+  package='config',
+  syntax='proto2',
+  serialized_options=None,
+  create_key=_descriptor._internal_create_key,
+  serialized_pb=b'\n\x0c\x63onfig.proto\x12\x06\x63onfig\"g\n\nDataLoader\x12\x0c\n\x04name\x18\x01 \x02(\t\x12\x10\n\x08\x64\x61ta_dir\x18\x02 \x02(\t\x12\x1f\n\x10\x66orce_preprocess\x18\x03 \x01(\x08:\x05\x66\x61lse\x12\x18\n\x10\x66\x65\x61tures_to_drop\x18\x04 \x03(\t\"\x19\n\x17ModelWrapperKerasParams\"\x8b\x01\n\x16ModelWrapperLgbmParams\x12\x15\n\rlearning_rate\x18\x01 \x01(\x02\x12\x14\n\x0cn_estimators\x18\x02 \x01(\x05\x12\x12\n\nnum_leaves\x18\x03 \x01(\x05\x12\x11\n\tmax_depth\x18\x04 \x01(\x05\x12\x1d\n\tobjective\x18\x05 \x01(\t:\nregression\"Q\n\x15ModelWrapperXgbParams\x12\x0f\n\x07use_gpu\x18\x01 \x01(\x08\x12\x11\n\tmax_depth\x18\x02 \x01(\x05\x12\x14\n\x0cn_estimators\x18\x03 \x01(\x05\"\xcb\x01\n\x0cModelWrapper\x12\x0c\n\x04name\x18\x01 \x02(\t\x12\x37\n\x0ckeras_params\x18\x02 \x01(\x0b\x32\x1f.config.ModelWrapperKerasParamsH\x00\x12\x35\n\x0blgbm_params\x18\x03 \x01(\x0b\x32\x1e.config.ModelWrapperLgbmParamsH\x00\x12\x33\n\nxgb_params\x18\x04 \x01(\x0b\x32\x1d.config.ModelWrapperXgbParamsH\x00\x42\x08\n\x06params\"B\n\x12TrainerKerasParams\x12\x12\n\nnum_epochs\x18\x01 \x01(\x05\x12\x18\n\x10verbose_training\x18\x02 \x01(\x08\"\x13\n\x11TrainerLgbmParams\"B\n\x10TrainerXgbParams\x12\x0f\n\x07verbose\x18\x01 \x01(\x08\x12\x1d\n\x15\x65\x61rly_stopping_rounds\x18\x02 \x01(\x05\"\xd2\x01\n\x07Trainer\x12\x0c\n\x04name\x18\x01 \x02(\t\x12\x19\n\ntrain_full\x18\x05 \x01(\x08:\x05\x66\x61lse\x12\x32\n\x0ckeras_params\x18\x02 \x01(\x0b\x32\x1a.config.TrainerKerasParamsH\x00\x12\x30\n\x0blgbm_params\x18\x03 \x01(\x0b\x32\x19.config.TrainerLgbmParamsH\x00\x12.\n\nxgb_params\x18\x04 \x01(\x0b\x32\x18.config.TrainerXgbParamsH\x00\x42\x08\n\x06params\" \n\x05Saver\x12\x17\n\x0fsubmission_name\x18\x01 \x01(\t\"\xf7\x01\n\x06\x43onfig\x12\'\n\x0b\x64\x61ta_loader\x18\x01 \x02(\x0b\x32\x12.config.DataLoader\x12+\n\rmodel_wrapper\x18\x02 \x02(\x0b\x32\x14.config.ModelWrapper\x12 \n\x07trainer\x18\x03 \x02(\x0b\x32\x0f.config.Trainer\x12\x0f\n\x07metrics\x18\x04 \x03(\t\x12\x1c\n\x05saver\x18\x05 \x01(\x0b\x32\r.config.Saver\x12+\n\x0csales_config\x18\x06 \x01(\x0b\x32\x13.config.SalesConfigH\x00\x42\x19\n\x17project_specific_params\"%\n\x0bSalesConfig\x12\x16\n\x0eshops_to_train\x18\x01 \x01(\t'
 )
 
 
+
+
 _DATALOADER = _descriptor.Descriptor(
-    name="DataLoader",
-    full_name="config.DataLoader",
-    filename=None,
-    file=DESCRIPTOR,
-    containing_type=None,
-    create_key=_descriptor._internal_create_key,
-    fields=[
-        _descriptor.FieldDescriptor(
-            name="name",
-            full_name="config.DataLoader.name",
-            index=0,
-            number=1,
-            type=9,
-            cpp_type=9,
-            label=2,
-            has_default_value=False,
-            default_value=b"".decode("utf-8"),
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="data_dir",
-            full_name="config.DataLoader.data_dir",
-            index=1,
-            number=2,
-            type=9,
-            cpp_type=9,
-            label=2,
-            has_default_value=False,
-            default_value=b"".decode("utf-8"),
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="force_preprocess",
-            full_name="config.DataLoader.force_preprocess",
-            index=2,
-            number=3,
-            type=8,
-            cpp_type=7,
-            label=1,
-            has_default_value=True,
-            default_value=False,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="features_to_drop",
-            full_name="config.DataLoader.features_to_drop",
-            index=3,
-            number=4,
-            type=9,
-            cpp_type=9,
-            label=3,
-            has_default_value=False,
-            default_value=[],
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-    ],
-    extensions=[],
-    nested_types=[],
-    enum_types=[],
-    serialized_options=None,
-    is_extendable=False,
-    syntax="proto2",
-    extension_ranges=[],
-    oneofs=[],
-    serialized_start=24,
-    serialized_end=127,
+  name='DataLoader',
+  full_name='config.DataLoader',
+  filename=None,
+  file=DESCRIPTOR,
+  containing_type=None,
+  create_key=_descriptor._internal_create_key,
+  fields=[
+    _descriptor.FieldDescriptor(
+      name='name', full_name='config.DataLoader.name', index=0,
+      number=1, type=9, cpp_type=9, label=2,
+      has_default_value=False, default_value=b"".decode('utf-8'),
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='data_dir', full_name='config.DataLoader.data_dir', index=1,
+      number=2, type=9, cpp_type=9, label=2,
+      has_default_value=False, default_value=b"".decode('utf-8'),
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='force_preprocess', full_name='config.DataLoader.force_preprocess', index=2,
+      number=3, type=8, cpp_type=7, label=1,
+      has_default_value=True, default_value=False,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='features_to_drop', full_name='config.DataLoader.features_to_drop', index=3,
+      number=4, type=9, cpp_type=9, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+  ],
+  extensions=[
+  ],
+  nested_types=[],
+  enum_types=[
+  ],
+  serialized_options=None,
+  is_extendable=False,
+  syntax='proto2',
+  extension_ranges=[],
+  oneofs=[
+  ],
+  serialized_start=24,
+  serialized_end=127,
 )
 
 
 _MODELWRAPPERKERASPARAMS = _descriptor.Descriptor(
-    name="ModelWrapperKerasParams",
-    full_name="config.ModelWrapperKerasParams",
-    filename=None,
-    file=DESCRIPTOR,
-    containing_type=None,
-    create_key=_descriptor._internal_create_key,
-    fields=[],
-    extensions=[],
-    nested_types=[],
-    enum_types=[],
-    serialized_options=None,
-    is_extendable=False,
-    syntax="proto2",
-    extension_ranges=[],
-    oneofs=[],
-    serialized_start=129,
-    serialized_end=154,
+  name='ModelWrapperKerasParams',
+  full_name='config.ModelWrapperKerasParams',
+  filename=None,
+  file=DESCRIPTOR,
+  containing_type=None,
+  create_key=_descriptor._internal_create_key,
+  fields=[
+  ],
+  extensions=[
+  ],
+  nested_types=[],
+  enum_types=[
+  ],
+  serialized_options=None,
+  is_extendable=False,
+  syntax='proto2',
+  extension_ranges=[],
+  oneofs=[
+  ],
+  serialized_start=129,
+  serialized_end=154,
 )
 
 
 _MODELWRAPPERLGBMPARAMS = _descriptor.Descriptor(
-    name="ModelWrapperLgbmParams",
-    full_name="config.ModelWrapperLgbmParams",
-    filename=None,
-    file=DESCRIPTOR,
-    containing_type=None,
-    create_key=_descriptor._internal_create_key,
-    fields=[
-        _descriptor.FieldDescriptor(
-            name="learning_rate",
-            full_name="config.ModelWrapperLgbmParams.learning_rate",
-            index=0,
-            number=1,
-            type=2,
-            cpp_type=6,
-            label=1,
-            has_default_value=False,
-            default_value=float(0),
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="n_estimators",
-            full_name="config.ModelWrapperLgbmParams.n_estimators",
-            index=1,
-            number=2,
-            type=5,
-            cpp_type=1,
-            label=1,
-            has_default_value=False,
-            default_value=0,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="num_leaves",
-            full_name="config.ModelWrapperLgbmParams.num_leaves",
-            index=2,
-            number=3,
-            type=5,
-            cpp_type=1,
-            label=1,
-            has_default_value=False,
-            default_value=0,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="max_depth",
-            full_name="config.ModelWrapperLgbmParams.max_depth",
-            index=3,
-            number=4,
-            type=5,
-            cpp_type=1,
-            label=1,
-            has_default_value=False,
-            default_value=0,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="objective",
-            full_name="config.ModelWrapperLgbmParams.objective",
-            index=4,
-            number=5,
-            type=9,
-            cpp_type=9,
-            label=1,
-            has_default_value=True,
-            default_value=b"regression".decode("utf-8"),
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-    ],
-    extensions=[],
-    nested_types=[],
-    enum_types=[],
-    serialized_options=None,
-    is_extendable=False,
-    syntax="proto2",
-    extension_ranges=[],
-    oneofs=[],
-    serialized_start=157,
-    serialized_end=296,
+  name='ModelWrapperLgbmParams',
+  full_name='config.ModelWrapperLgbmParams',
+  filename=None,
+  file=DESCRIPTOR,
+  containing_type=None,
+  create_key=_descriptor._internal_create_key,
+  fields=[
+    _descriptor.FieldDescriptor(
+      name='learning_rate', full_name='config.ModelWrapperLgbmParams.learning_rate', index=0,
+      number=1, type=2, cpp_type=6, label=1,
+      has_default_value=False, default_value=float(0),
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='n_estimators', full_name='config.ModelWrapperLgbmParams.n_estimators', index=1,
+      number=2, type=5, cpp_type=1, label=1,
+      has_default_value=False, default_value=0,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='num_leaves', full_name='config.ModelWrapperLgbmParams.num_leaves', index=2,
+      number=3, type=5, cpp_type=1, label=1,
+      has_default_value=False, default_value=0,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='max_depth', full_name='config.ModelWrapperLgbmParams.max_depth', index=3,
+      number=4, type=5, cpp_type=1, label=1,
+      has_default_value=False, default_value=0,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='objective', full_name='config.ModelWrapperLgbmParams.objective', index=4,
+      number=5, type=9, cpp_type=9, label=1,
+      has_default_value=True, default_value=b"regression".decode('utf-8'),
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+  ],
+  extensions=[
+  ],
+  nested_types=[],
+  enum_types=[
+  ],
+  serialized_options=None,
+  is_extendable=False,
+  syntax='proto2',
+  extension_ranges=[],
+  oneofs=[
+  ],
+  serialized_start=157,
+  serialized_end=296,
 )
 
 
 _MODELWRAPPERXGBPARAMS = _descriptor.Descriptor(
-    name="ModelWrapperXgbParams",
-    full_name="config.ModelWrapperXgbParams",
-    filename=None,
-    file=DESCRIPTOR,
-    containing_type=None,
-    create_key=_descriptor._internal_create_key,
-    fields=[
-        _descriptor.FieldDescriptor(
-            name="use_gpu",
-            full_name="config.ModelWrapperXgbParams.use_gpu",
-            index=0,
-            number=1,
-            type=8,
-            cpp_type=7,
-            label=1,
-            has_default_value=False,
-            default_value=False,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="max_depth",
-            full_name="config.ModelWrapperXgbParams.max_depth",
-            index=1,
-            number=2,
-            type=5,
-            cpp_type=1,
-            label=1,
-            has_default_value=False,
-            default_value=0,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="n_estimators",
-            full_name="config.ModelWrapperXgbParams.n_estimators",
-            index=2,
-            number=3,
-            type=5,
-            cpp_type=1,
-            label=1,
-            has_default_value=False,
-            default_value=0,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-    ],
-    extensions=[],
-    nested_types=[],
-    enum_types=[],
-    serialized_options=None,
-    is_extendable=False,
-    syntax="proto2",
-    extension_ranges=[],
-    oneofs=[],
-    serialized_start=298,
-    serialized_end=379,
+  name='ModelWrapperXgbParams',
+  full_name='config.ModelWrapperXgbParams',
+  filename=None,
+  file=DESCRIPTOR,
+  containing_type=None,
+  create_key=_descriptor._internal_create_key,
+  fields=[
+    _descriptor.FieldDescriptor(
+      name='use_gpu', full_name='config.ModelWrapperXgbParams.use_gpu', index=0,
+      number=1, type=8, cpp_type=7, label=1,
+      has_default_value=False, default_value=False,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='max_depth', full_name='config.ModelWrapperXgbParams.max_depth', index=1,
+      number=2, type=5, cpp_type=1, label=1,
+      has_default_value=False, default_value=0,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='n_estimators', full_name='config.ModelWrapperXgbParams.n_estimators', index=2,
+      number=3, type=5, cpp_type=1, label=1,
+      has_default_value=False, default_value=0,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+  ],
+  extensions=[
+  ],
+  nested_types=[],
+  enum_types=[
+  ],
+  serialized_options=None,
+  is_extendable=False,
+  syntax='proto2',
+  extension_ranges=[],
+  oneofs=[
+  ],
+  serialized_start=298,
+  serialized_end=379,
 )
 
 
 _MODELWRAPPER = _descriptor.Descriptor(
-    name="ModelWrapper",
-    full_name="config.ModelWrapper",
-    filename=None,
-    file=DESCRIPTOR,
-    containing_type=None,
-    create_key=_descriptor._internal_create_key,
-    fields=[
-        _descriptor.FieldDescriptor(
-            name="name",
-            full_name="config.ModelWrapper.name",
-            index=0,
-            number=1,
-            type=9,
-            cpp_type=9,
-            label=2,
-            has_default_value=False,
-            default_value=b"".decode("utf-8"),
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="keras_params",
-            full_name="config.ModelWrapper.keras_params",
-            index=1,
-            number=2,
-            type=11,
-            cpp_type=10,
-            label=1,
-            has_default_value=False,
-            default_value=None,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="lgbm_params",
-            full_name="config.ModelWrapper.lgbm_params",
-            index=2,
-            number=3,
-            type=11,
-            cpp_type=10,
-            label=1,
-            has_default_value=False,
-            default_value=None,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="xgb_params",
-            full_name="config.ModelWrapper.xgb_params",
-            index=3,
-            number=4,
-            type=11,
-            cpp_type=10,
-            label=1,
-            has_default_value=False,
-            default_value=None,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-    ],
-    extensions=[],
-    nested_types=[],
-    enum_types=[],
-    serialized_options=None,
-    is_extendable=False,
-    syntax="proto2",
-    extension_ranges=[],
-    oneofs=[
-        _descriptor.OneofDescriptor(
-            name="params",
-            full_name="config.ModelWrapper.params",
-            index=0,
-            containing_type=None,
-            create_key=_descriptor._internal_create_key,
-            fields=[],
-        ),
-    ],
-    serialized_start=382,
-    serialized_end=585,
+  name='ModelWrapper',
+  full_name='config.ModelWrapper',
+  filename=None,
+  file=DESCRIPTOR,
+  containing_type=None,
+  create_key=_descriptor._internal_create_key,
+  fields=[
+    _descriptor.FieldDescriptor(
+      name='name', full_name='config.ModelWrapper.name', index=0,
+      number=1, type=9, cpp_type=9, label=2,
+      has_default_value=False, default_value=b"".decode('utf-8'),
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='keras_params', full_name='config.ModelWrapper.keras_params', index=1,
+      number=2, type=11, cpp_type=10, label=1,
+      has_default_value=False, default_value=None,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='lgbm_params', full_name='config.ModelWrapper.lgbm_params', index=2,
+      number=3, type=11, cpp_type=10, label=1,
+      has_default_value=False, default_value=None,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='xgb_params', full_name='config.ModelWrapper.xgb_params', index=3,
+      number=4, type=11, cpp_type=10, label=1,
+      has_default_value=False, default_value=None,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+  ],
+  extensions=[
+  ],
+  nested_types=[],
+  enum_types=[
+  ],
+  serialized_options=None,
+  is_extendable=False,
+  syntax='proto2',
+  extension_ranges=[],
+  oneofs=[
+    _descriptor.OneofDescriptor(
+      name='params', full_name='config.ModelWrapper.params',
+      index=0, containing_type=None,
+      create_key=_descriptor._internal_create_key,
+    fields=[]),
+  ],
+  serialized_start=382,
+  serialized_end=585,
 )
 
 
 _TRAINERKERASPARAMS = _descriptor.Descriptor(
-    name="TrainerKerasParams",
-    full_name="config.TrainerKerasParams",
-    filename=None,
-    file=DESCRIPTOR,
-    containing_type=None,
-    create_key=_descriptor._internal_create_key,
-    fields=[
-        _descriptor.FieldDescriptor(
-            name="num_epochs",
-            full_name="config.TrainerKerasParams.num_epochs",
-            index=0,
-            number=1,
-            type=5,
-            cpp_type=1,
-            label=1,
-            has_default_value=False,
-            default_value=0,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="verbose_training",
-            full_name="config.TrainerKerasParams.verbose_training",
-            index=1,
-            number=2,
-            type=8,
-            cpp_type=7,
-            label=1,
-            has_default_value=False,
-            default_value=False,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-    ],
-    extensions=[],
-    nested_types=[],
-    enum_types=[],
-    serialized_options=None,
-    is_extendable=False,
-    syntax="proto2",
-    extension_ranges=[],
-    oneofs=[],
-    serialized_start=587,
-    serialized_end=653,
+  name='TrainerKerasParams',
+  full_name='config.TrainerKerasParams',
+  filename=None,
+  file=DESCRIPTOR,
+  containing_type=None,
+  create_key=_descriptor._internal_create_key,
+  fields=[
+    _descriptor.FieldDescriptor(
+      name='num_epochs', full_name='config.TrainerKerasParams.num_epochs', index=0,
+      number=1, type=5, cpp_type=1, label=1,
+      has_default_value=False, default_value=0,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='verbose_training', full_name='config.TrainerKerasParams.verbose_training', index=1,
+      number=2, type=8, cpp_type=7, label=1,
+      has_default_value=False, default_value=False,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+  ],
+  extensions=[
+  ],
+  nested_types=[],
+  enum_types=[
+  ],
+  serialized_options=None,
+  is_extendable=False,
+  syntax='proto2',
+  extension_ranges=[],
+  oneofs=[
+  ],
+  serialized_start=587,
+  serialized_end=653,
 )
 
 
 _TRAINERLGBMPARAMS = _descriptor.Descriptor(
-    name="TrainerLgbmParams",
-    full_name="config.TrainerLgbmParams",
-    filename=None,
-    file=DESCRIPTOR,
-    containing_type=None,
-    create_key=_descriptor._internal_create_key,
-    fields=[],
-    extensions=[],
-    nested_types=[],
-    enum_types=[],
-    serialized_options=None,
-    is_extendable=False,
-    syntax="proto2",
-    extension_ranges=[],
-    oneofs=[],
-    serialized_start=655,
-    serialized_end=674,
+  name='TrainerLgbmParams',
+  full_name='config.TrainerLgbmParams',
+  filename=None,
+  file=DESCRIPTOR,
+  containing_type=None,
+  create_key=_descriptor._internal_create_key,
+  fields=[
+  ],
+  extensions=[
+  ],
+  nested_types=[],
+  enum_types=[
+  ],
+  serialized_options=None,
+  is_extendable=False,
+  syntax='proto2',
+  extension_ranges=[],
+  oneofs=[
+  ],
+  serialized_start=655,
+  serialized_end=674,
 )
 
 
 _TRAINERXGBPARAMS = _descriptor.Descriptor(
-    name="TrainerXgbParams",
-    full_name="config.TrainerXgbParams",
-    filename=None,
-    file=DESCRIPTOR,
-    containing_type=None,
-    create_key=_descriptor._internal_create_key,
-    fields=[
-        _descriptor.FieldDescriptor(
-            name="verbose",
-            full_name="config.TrainerXgbParams.verbose",
-            index=0,
-            number=1,
-            type=8,
-            cpp_type=7,
-            label=1,
-            has_default_value=False,
-            default_value=False,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="early_stopping_rounds",
-            full_name="config.TrainerXgbParams.early_stopping_rounds",
-            index=1,
-            number=2,
-            type=5,
-            cpp_type=1,
-            label=1,
-            has_default_value=False,
-            default_value=0,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-    ],
-    extensions=[],
-    nested_types=[],
-    enum_types=[],
-    serialized_options=None,
-    is_extendable=False,
-    syntax="proto2",
-    extension_ranges=[],
-    oneofs=[],
-    serialized_start=676,
-    serialized_end=742,
+  name='TrainerXgbParams',
+  full_name='config.TrainerXgbParams',
+  filename=None,
+  file=DESCRIPTOR,
+  containing_type=None,
+  create_key=_descriptor._internal_create_key,
+  fields=[
+    _descriptor.FieldDescriptor(
+      name='verbose', full_name='config.TrainerXgbParams.verbose', index=0,
+      number=1, type=8, cpp_type=7, label=1,
+      has_default_value=False, default_value=False,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='early_stopping_rounds', full_name='config.TrainerXgbParams.early_stopping_rounds', index=1,
+      number=2, type=5, cpp_type=1, label=1,
+      has_default_value=False, default_value=0,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+  ],
+  extensions=[
+  ],
+  nested_types=[],
+  enum_types=[
+  ],
+  serialized_options=None,
+  is_extendable=False,
+  syntax='proto2',
+  extension_ranges=[],
+  oneofs=[
+  ],
+  serialized_start=676,
+  serialized_end=742,
 )
 
 
 _TRAINER = _descriptor.Descriptor(
-    name="Trainer",
-    full_name="config.Trainer",
-    filename=None,
-    file=DESCRIPTOR,
-    containing_type=None,
-    create_key=_descriptor._internal_create_key,
-    fields=[
-        _descriptor.FieldDescriptor(
-            name="name",
-            full_name="config.Trainer.name",
-            index=0,
-            number=1,
-            type=9,
-            cpp_type=9,
-            label=2,
-            has_default_value=False,
-            default_value=b"".decode("utf-8"),
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="train_full",
-            full_name="config.Trainer.train_full",
-            index=1,
-            number=5,
-            type=8,
-            cpp_type=7,
-            label=1,
-            has_default_value=True,
-            default_value=False,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="keras_params",
-            full_name="config.Trainer.keras_params",
-            index=2,
-            number=2,
-            type=11,
-            cpp_type=10,
-            label=1,
-            has_default_value=False,
-            default_value=None,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="lgbm_params",
-            full_name="config.Trainer.lgbm_params",
-            index=3,
-            number=3,
-            type=11,
-            cpp_type=10,
-            label=1,
-            has_default_value=False,
-            default_value=None,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="xgb_params",
-            full_name="config.Trainer.xgb_params",
-            index=4,
-            number=4,
-            type=11,
-            cpp_type=10,
-            label=1,
-            has_default_value=False,
-            default_value=None,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-    ],
-    extensions=[],
-    nested_types=[],
-    enum_types=[],
-    serialized_options=None,
-    is_extendable=False,
-    syntax="proto2",
-    extension_ranges=[],
-    oneofs=[
-        _descriptor.OneofDescriptor(
-            name="params",
-            full_name="config.Trainer.params",
-            index=0,
-            containing_type=None,
-            create_key=_descriptor._internal_create_key,
-            fields=[],
-        ),
-    ],
-    serialized_start=745,
-    serialized_end=955,
+  name='Trainer',
+  full_name='config.Trainer',
+  filename=None,
+  file=DESCRIPTOR,
+  containing_type=None,
+  create_key=_descriptor._internal_create_key,
+  fields=[
+    _descriptor.FieldDescriptor(
+      name='name', full_name='config.Trainer.name', index=0,
+      number=1, type=9, cpp_type=9, label=2,
+      has_default_value=False, default_value=b"".decode('utf-8'),
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='train_full', full_name='config.Trainer.train_full', index=1,
+      number=5, type=8, cpp_type=7, label=1,
+      has_default_value=True, default_value=False,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='keras_params', full_name='config.Trainer.keras_params', index=2,
+      number=2, type=11, cpp_type=10, label=1,
+      has_default_value=False, default_value=None,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='lgbm_params', full_name='config.Trainer.lgbm_params', index=3,
+      number=3, type=11, cpp_type=10, label=1,
+      has_default_value=False, default_value=None,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='xgb_params', full_name='config.Trainer.xgb_params', index=4,
+      number=4, type=11, cpp_type=10, label=1,
+      has_default_value=False, default_value=None,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+  ],
+  extensions=[
+  ],
+  nested_types=[],
+  enum_types=[
+  ],
+  serialized_options=None,
+  is_extendable=False,
+  syntax='proto2',
+  extension_ranges=[],
+  oneofs=[
+    _descriptor.OneofDescriptor(
+      name='params', full_name='config.Trainer.params',
+      index=0, containing_type=None,
+      create_key=_descriptor._internal_create_key,
+    fields=[]),
+  ],
+  serialized_start=745,
+  serialized_end=955,
 )
 
 
 _SAVER = _descriptor.Descriptor(
-    name="Saver",
-    full_name="config.Saver",
-    filename=None,
-    file=DESCRIPTOR,
-    containing_type=None,
-    create_key=_descriptor._internal_create_key,
-    fields=[
-        _descriptor.FieldDescriptor(
-            name="submission_name",
-            full_name="config.Saver.submission_name",
-            index=0,
-            number=1,
-            type=9,
-            cpp_type=9,
-            label=1,
-            has_default_value=False,
-            default_value=b"".decode("utf-8"),
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-    ],
-    extensions=[],
-    nested_types=[],
-    enum_types=[],
-    serialized_options=None,
-    is_extendable=False,
-    syntax="proto2",
-    extension_ranges=[],
-    oneofs=[],
-    serialized_start=957,
-    serialized_end=989,
+  name='Saver',
+  full_name='config.Saver',
+  filename=None,
+  file=DESCRIPTOR,
+  containing_type=None,
+  create_key=_descriptor._internal_create_key,
+  fields=[
+    _descriptor.FieldDescriptor(
+      name='submission_name', full_name='config.Saver.submission_name', index=0,
+      number=1, type=9, cpp_type=9, label=1,
+      has_default_value=False, default_value=b"".decode('utf-8'),
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+  ],
+  extensions=[
+  ],
+  nested_types=[],
+  enum_types=[
+  ],
+  serialized_options=None,
+  is_extendable=False,
+  syntax='proto2',
+  extension_ranges=[],
+  oneofs=[
+  ],
+  serialized_start=957,
+  serialized_end=989,
 )
 
 
 _CONFIG = _descriptor.Descriptor(
-    name="Config",
-    full_name="config.Config",
-    filename=None,
-    file=DESCRIPTOR,
-    containing_type=None,
-    create_key=_descriptor._internal_create_key,
-    fields=[
-        _descriptor.FieldDescriptor(
-            name="data_loader",
-            full_name="config.Config.data_loader",
-            index=0,
-            number=1,
-            type=11,
-            cpp_type=10,
-            label=2,
-            has_default_value=False,
-            default_value=None,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="model_wrapper",
-            full_name="config.Config.model_wrapper",
-            index=1,
-            number=2,
-            type=11,
-            cpp_type=10,
-            label=2,
-            has_default_value=False,
-            default_value=None,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="trainer",
-            full_name="config.Config.trainer",
-            index=2,
-            number=3,
-            type=11,
-            cpp_type=10,
-            label=2,
-            has_default_value=False,
-            default_value=None,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="metrics",
-            full_name="config.Config.metrics",
-            index=3,
-            number=4,
-            type=9,
-            cpp_type=9,
-            label=3,
-            has_default_value=False,
-            default_value=[],
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="saver",
-            full_name="config.Config.saver",
-            index=4,
-            number=5,
-            type=11,
-            cpp_type=10,
-            label=1,
-            has_default_value=False,
-            default_value=None,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-        _descriptor.FieldDescriptor(
-            name="sales_config",
-            full_name="config.Config.sales_config",
-            index=5,
-            number=6,
-            type=11,
-            cpp_type=10,
-            label=1,
-            has_default_value=False,
-            default_value=None,
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-    ],
-    extensions=[],
-    nested_types=[],
-    enum_types=[],
-    serialized_options=None,
-    is_extendable=False,
-    syntax="proto2",
-    extension_ranges=[],
-    oneofs=[
-        _descriptor.OneofDescriptor(
-            name="project_specific_params",
-            full_name="config.Config.project_specific_params",
-            index=0,
-            containing_type=None,
-            create_key=_descriptor._internal_create_key,
-            fields=[],
-        ),
-    ],
-    serialized_start=992,
-    serialized_end=1239,
+  name='Config',
+  full_name='config.Config',
+  filename=None,
+  file=DESCRIPTOR,
+  containing_type=None,
+  create_key=_descriptor._internal_create_key,
+  fields=[
+    _descriptor.FieldDescriptor(
+      name='data_loader', full_name='config.Config.data_loader', index=0,
+      number=1, type=11, cpp_type=10, label=2,
+      has_default_value=False, default_value=None,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='model_wrapper', full_name='config.Config.model_wrapper', index=1,
+      number=2, type=11, cpp_type=10, label=2,
+      has_default_value=False, default_value=None,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='trainer', full_name='config.Config.trainer', index=2,
+      number=3, type=11, cpp_type=10, label=2,
+      has_default_value=False, default_value=None,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='metrics', full_name='config.Config.metrics', index=3,
+      number=4, type=9, cpp_type=9, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='saver', full_name='config.Config.saver', index=4,
+      number=5, type=11, cpp_type=10, label=1,
+      has_default_value=False, default_value=None,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='sales_config', full_name='config.Config.sales_config', index=5,
+      number=6, type=11, cpp_type=10, label=1,
+      has_default_value=False, default_value=None,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+  ],
+  extensions=[
+  ],
+  nested_types=[],
+  enum_types=[
+  ],
+  serialized_options=None,
+  is_extendable=False,
+  syntax='proto2',
+  extension_ranges=[],
+  oneofs=[
+    _descriptor.OneofDescriptor(
+      name='project_specific_params', full_name='config.Config.project_specific_params',
+      index=0, containing_type=None,
+      create_key=_descriptor._internal_create_key,
+    fields=[]),
+  ],
+  serialized_start=992,
+  serialized_end=1239,
 )
 
 
 _SALESCONFIG = _descriptor.Descriptor(
-    name="SalesConfig",
-    full_name="config.SalesConfig",
-    filename=None,
-    file=DESCRIPTOR,
-    containing_type=None,
-    create_key=_descriptor._internal_create_key,
-    fields=[
-        _descriptor.FieldDescriptor(
-            name="shops_to_train",
-            full_name="config.SalesConfig.shops_to_train",
-            index=0,
-            number=1,
-            type=9,
-            cpp_type=9,
-            label=1,
-            has_default_value=False,
-            default_value=b"".decode("utf-8"),
-            message_type=None,
-            enum_type=None,
-            containing_type=None,
-            is_extension=False,
-            extension_scope=None,
-            serialized_options=None,
-            file=DESCRIPTOR,
-            create_key=_descriptor._internal_create_key,
-        ),
-    ],
-    extensions=[],
-    nested_types=[],
-    enum_types=[],
-    serialized_options=None,
-    is_extendable=False,
-    syntax="proto2",
-    extension_ranges=[],
-    oneofs=[],
-    serialized_start=1241,
-    serialized_end=1278,
+  name='SalesConfig',
+  full_name='config.SalesConfig',
+  filename=None,
+  file=DESCRIPTOR,
+  containing_type=None,
+  create_key=_descriptor._internal_create_key,
+  fields=[
+    _descriptor.FieldDescriptor(
+      name='shops_to_train', full_name='config.SalesConfig.shops_to_train', index=0,
+      number=1, type=9, cpp_type=9, label=1,
+      has_default_value=False, default_value=b"".decode('utf-8'),
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+  ],
+  extensions=[
+  ],
+  nested_types=[],
+  enum_types=[
+  ],
+  serialized_options=None,
+  is_extendable=False,
+  syntax='proto2',
+  extension_ranges=[],
+  oneofs=[
+  ],
+  serialized_start=1241,
+  serialized_end=1278,
 )
 
-_MODELWRAPPER.fields_by_name["keras_params"].message_type = _MODELWRAPPERKERASPARAMS
-_MODELWRAPPER.fields_by_name["lgbm_params"].message_type = _MODELWRAPPERLGBMPARAMS
-_MODELWRAPPER.fields_by_name["xgb_params"].message_type = _MODELWRAPPERXGBPARAMS
-_MODELWRAPPER.oneofs_by_name["params"].fields.append(
-    _MODELWRAPPER.fields_by_name["keras_params"]
-)
-_MODELWRAPPER.fields_by_name[
-    "keras_params"
-].containing_oneof = _MODELWRAPPER.oneofs_by_name["params"]
-_MODELWRAPPER.oneofs_by_name["params"].fields.append(
-    _MODELWRAPPER.fields_by_name["lgbm_params"]
-)
-_MODELWRAPPER.fields_by_name[
-    "lgbm_params"
-].containing_oneof = _MODELWRAPPER.oneofs_by_name["params"]
-_MODELWRAPPER.oneofs_by_name["params"].fields.append(
-    _MODELWRAPPER.fields_by_name["xgb_params"]
-)
-_MODELWRAPPER.fields_by_name[
-    "xgb_params"
-].containing_oneof = _MODELWRAPPER.oneofs_by_name["params"]
-_TRAINER.fields_by_name["keras_params"].message_type = _TRAINERKERASPARAMS
-_TRAINER.fields_by_name["lgbm_params"].message_type = _TRAINERLGBMPARAMS
-_TRAINER.fields_by_name["xgb_params"].message_type = _TRAINERXGBPARAMS
-_TRAINER.oneofs_by_name["params"].fields.append(_TRAINER.fields_by_name["keras_params"])
-_TRAINER.fields_by_name["keras_params"].containing_oneof = _TRAINER.oneofs_by_name[
-    "params"
-]
-_TRAINER.oneofs_by_name["params"].fields.append(_TRAINER.fields_by_name["lgbm_params"])
-_TRAINER.fields_by_name["lgbm_params"].containing_oneof = _TRAINER.oneofs_by_name[
-    "params"
-]
-_TRAINER.oneofs_by_name["params"].fields.append(_TRAINER.fields_by_name["xgb_params"])
-_TRAINER.fields_by_name["xgb_params"].containing_oneof = _TRAINER.oneofs_by_name[
-    "params"
-]
-_CONFIG.fields_by_name["data_loader"].message_type = _DATALOADER
-_CONFIG.fields_by_name["model_wrapper"].message_type = _MODELWRAPPER
-_CONFIG.fields_by_name["trainer"].message_type = _TRAINER
-_CONFIG.fields_by_name["saver"].message_type = _SAVER
-_CONFIG.fields_by_name["sales_config"].message_type = _SALESCONFIG
-_CONFIG.oneofs_by_name["project_specific_params"].fields.append(
-    _CONFIG.fields_by_name["sales_config"]
-)
-_CONFIG.fields_by_name["sales_config"].containing_oneof = _CONFIG.oneofs_by_name[
-    "project_specific_params"
-]
-DESCRIPTOR.message_types_by_name["DataLoader"] = _DATALOADER
-DESCRIPTOR.message_types_by_name["ModelWrapperKerasParams"] = _MODELWRAPPERKERASPARAMS
-DESCRIPTOR.message_types_by_name["ModelWrapperLgbmParams"] = _MODELWRAPPERLGBMPARAMS
-DESCRIPTOR.message_types_by_name["ModelWrapperXgbParams"] = _MODELWRAPPERXGBPARAMS
-DESCRIPTOR.message_types_by_name["ModelWrapper"] = _MODELWRAPPER
-DESCRIPTOR.message_types_by_name["TrainerKerasParams"] = _TRAINERKERASPARAMS
-DESCRIPTOR.message_types_by_name["TrainerLgbmParams"] = _TRAINERLGBMPARAMS
-DESCRIPTOR.message_types_by_name["TrainerXgbParams"] = _TRAINERXGBPARAMS
-DESCRIPTOR.message_types_by_name["Trainer"] = _TRAINER
-DESCRIPTOR.message_types_by_name["Saver"] = _SAVER
-DESCRIPTOR.message_types_by_name["Config"] = _CONFIG
-DESCRIPTOR.message_types_by_name["SalesConfig"] = _SALESCONFIG
+_MODELWRAPPER.fields_by_name['keras_params'].message_type = _MODELWRAPPERKERASPARAMS
+_MODELWRAPPER.fields_by_name['lgbm_params'].message_type = _MODELWRAPPERLGBMPARAMS
+_MODELWRAPPER.fields_by_name['xgb_params'].message_type = _MODELWRAPPERXGBPARAMS
+_MODELWRAPPER.oneofs_by_name['params'].fields.append(
+  _MODELWRAPPER.fields_by_name['keras_params'])
+_MODELWRAPPER.fields_by_name['keras_params'].containing_oneof = _MODELWRAPPER.oneofs_by_name['params']
+_MODELWRAPPER.oneofs_by_name['params'].fields.append(
+  _MODELWRAPPER.fields_by_name['lgbm_params'])
+_MODELWRAPPER.fields_by_name['lgbm_params'].containing_oneof = _MODELWRAPPER.oneofs_by_name['params']
+_MODELWRAPPER.oneofs_by_name['params'].fields.append(
+  _MODELWRAPPER.fields_by_name['xgb_params'])
+_MODELWRAPPER.fields_by_name['xgb_params'].containing_oneof = _MODELWRAPPER.oneofs_by_name['params']
+_TRAINER.fields_by_name['keras_params'].message_type = _TRAINERKERASPARAMS
+_TRAINER.fields_by_name['lgbm_params'].message_type = _TRAINERLGBMPARAMS
+_TRAINER.fields_by_name['xgb_params'].message_type = _TRAINERXGBPARAMS
+_TRAINER.oneofs_by_name['params'].fields.append(
+  _TRAINER.fields_by_name['keras_params'])
+_TRAINER.fields_by_name['keras_params'].containing_oneof = _TRAINER.oneofs_by_name['params']
+_TRAINER.oneofs_by_name['params'].fields.append(
+  _TRAINER.fields_by_name['lgbm_params'])
+_TRAINER.fields_by_name['lgbm_params'].containing_oneof = _TRAINER.oneofs_by_name['params']
+_TRAINER.oneofs_by_name['params'].fields.append(
+  _TRAINER.fields_by_name['xgb_params'])
+_TRAINER.fields_by_name['xgb_params'].containing_oneof = _TRAINER.oneofs_by_name['params']
+_CONFIG.fields_by_name['data_loader'].message_type = _DATALOADER
+_CONFIG.fields_by_name['model_wrapper'].message_type = _MODELWRAPPER
+_CONFIG.fields_by_name['trainer'].message_type = _TRAINER
+_CONFIG.fields_by_name['saver'].message_type = _SAVER
+_CONFIG.fields_by_name['sales_config'].message_type = _SALESCONFIG
+_CONFIG.oneofs_by_name['project_specific_params'].fields.append(
+  _CONFIG.fields_by_name['sales_config'])
+_CONFIG.fields_by_name['sales_config'].containing_oneof = _CONFIG.oneofs_by_name['project_specific_params']
+DESCRIPTOR.message_types_by_name['DataLoader'] = _DATALOADER
+DESCRIPTOR.message_types_by_name['ModelWrapperKerasParams'] = _MODELWRAPPERKERASPARAMS
+DESCRIPTOR.message_types_by_name['ModelWrapperLgbmParams'] = _MODELWRAPPERLGBMPARAMS
+DESCRIPTOR.message_types_by_name['ModelWrapperXgbParams'] = _MODELWRAPPERXGBPARAMS
+DESCRIPTOR.message_types_by_name['ModelWrapper'] = _MODELWRAPPER
+DESCRIPTOR.message_types_by_name['TrainerKerasParams'] = _TRAINERKERASPARAMS
+DESCRIPTOR.message_types_by_name['TrainerLgbmParams'] = _TRAINERLGBMPARAMS
+DESCRIPTOR.message_types_by_name['TrainerXgbParams'] = _TRAINERXGBPARAMS
+DESCRIPTOR.message_types_by_name['Trainer'] = _TRAINER
+DESCRIPTOR.message_types_by_name['Saver'] = _SAVER
+DESCRIPTOR.message_types_by_name['Config'] = _CONFIG
+DESCRIPTOR.message_types_by_name['SalesConfig'] = _SALESCONFIG
 _sym_db.RegisterFileDescriptor(DESCRIPTOR)
 
-DataLoader = _reflection.GeneratedProtocolMessageType(
-    "DataLoader",
-    (_message.Message,),
-    {
-        "DESCRIPTOR": _DATALOADER,
-        "__module__": "config_pb2"
-        # @@protoc_insertion_point(class_scope:config.DataLoader)
-    },
-)
+DataLoader = _reflection.GeneratedProtocolMessageType('DataLoader', (_message.Message,), {
+  'DESCRIPTOR' : _DATALOADER,
+  '__module__' : 'config_pb2'
+  # @@protoc_insertion_point(class_scope:config.DataLoader)
+  })
 _sym_db.RegisterMessage(DataLoader)
 
-ModelWrapperKerasParams = _reflection.GeneratedProtocolMessageType(
-    "ModelWrapperKerasParams",
-    (_message.Message,),
-    {
-        "DESCRIPTOR": _MODELWRAPPERKERASPARAMS,
-        "__module__": "config_pb2"
-        # @@protoc_insertion_point(class_scope:config.ModelWrapperKerasParams)
-    },
-)
+ModelWrapperKerasParams = _reflection.GeneratedProtocolMessageType('ModelWrapperKerasParams', (_message.Message,), {
+  'DESCRIPTOR' : _MODELWRAPPERKERASPARAMS,
+  '__module__' : 'config_pb2'
+  # @@protoc_insertion_point(class_scope:config.ModelWrapperKerasParams)
+  })
 _sym_db.RegisterMessage(ModelWrapperKerasParams)
 
-ModelWrapperLgbmParams = _reflection.GeneratedProtocolMessageType(
-    "ModelWrapperLgbmParams",
-    (_message.Message,),
-    {
-        "DESCRIPTOR": _MODELWRAPPERLGBMPARAMS,
-        "__module__": "config_pb2"
-        # @@protoc_insertion_point(class_scope:config.ModelWrapperLgbmParams)
-    },
-)
+ModelWrapperLgbmParams = _reflection.GeneratedProtocolMessageType('ModelWrapperLgbmParams', (_message.Message,), {
+  'DESCRIPTOR' : _MODELWRAPPERLGBMPARAMS,
+  '__module__' : 'config_pb2'
+  # @@protoc_insertion_point(class_scope:config.ModelWrapperLgbmParams)
+  })
 _sym_db.RegisterMessage(ModelWrapperLgbmParams)
 
-ModelWrapperXgbParams = _reflection.GeneratedProtocolMessageType(
-    "ModelWrapperXgbParams",
-    (_message.Message,),
-    {
-        "DESCRIPTOR": _MODELWRAPPERXGBPARAMS,
-        "__module__": "config_pb2"
-        # @@protoc_insertion_point(class_scope:config.ModelWrapperXgbParams)
-    },
-)
+ModelWrapperXgbParams = _reflection.GeneratedProtocolMessageType('ModelWrapperXgbParams', (_message.Message,), {
+  'DESCRIPTOR' : _MODELWRAPPERXGBPARAMS,
+  '__module__' : 'config_pb2'
+  # @@protoc_insertion_point(class_scope:config.ModelWrapperXgbParams)
+  })
 _sym_db.RegisterMessage(ModelWrapperXgbParams)
 
-ModelWrapper = _reflection.GeneratedProtocolMessageType(
-    "ModelWrapper",
-    (_message.Message,),
-    {
-        "DESCRIPTOR": _MODELWRAPPER,
-        "__module__": "config_pb2"
-        # @@protoc_insertion_point(class_scope:config.ModelWrapper)
-    },
-)
+ModelWrapper = _reflection.GeneratedProtocolMessageType('ModelWrapper', (_message.Message,), {
+  'DESCRIPTOR' : _MODELWRAPPER,
+  '__module__' : 'config_pb2'
+  # @@protoc_insertion_point(class_scope:config.ModelWrapper)
+  })
 _sym_db.RegisterMessage(ModelWrapper)
 
-TrainerKerasParams = _reflection.GeneratedProtocolMessageType(
-    "TrainerKerasParams",
-    (_message.Message,),
-    {
-        "DESCRIPTOR": _TRAINERKERASPARAMS,
-        "__module__": "config_pb2"
-        # @@protoc_insertion_point(class_scope:config.TrainerKerasParams)
-    },
-)
+TrainerKerasParams = _reflection.GeneratedProtocolMessageType('TrainerKerasParams', (_message.Message,), {
+  'DESCRIPTOR' : _TRAINERKERASPARAMS,
+  '__module__' : 'config_pb2'
+  # @@protoc_insertion_point(class_scope:config.TrainerKerasParams)
+  })
 _sym_db.RegisterMessage(TrainerKerasParams)
 
-TrainerLgbmParams = _reflection.GeneratedProtocolMessageType(
-    "TrainerLgbmParams",
-    (_message.Message,),
-    {
-        "DESCRIPTOR": _TRAINERLGBMPARAMS,
-        "__module__": "config_pb2"
-        # @@protoc_insertion_point(class_scope:config.TrainerLgbmParams)
-    },
-)
+TrainerLgbmParams = _reflection.GeneratedProtocolMessageType('TrainerLgbmParams', (_message.Message,), {
+  'DESCRIPTOR' : _TRAINERLGBMPARAMS,
+  '__module__' : 'config_pb2'
+  # @@protoc_insertion_point(class_scope:config.TrainerLgbmParams)
+  })
 _sym_db.RegisterMessage(TrainerLgbmParams)
 
-TrainerXgbParams = _reflection.GeneratedProtocolMessageType(
-    "TrainerXgbParams",
-    (_message.Message,),
-    {
-        "DESCRIPTOR": _TRAINERXGBPARAMS,
-        "__module__": "config_pb2"
-        # @@protoc_insertion_point(class_scope:config.TrainerXgbParams)
-    },
-)
+TrainerXgbParams = _reflection.GeneratedProtocolMessageType('TrainerXgbParams', (_message.Message,), {
+  'DESCRIPTOR' : _TRAINERXGBPARAMS,
+  '__module__' : 'config_pb2'
+  # @@protoc_insertion_point(class_scope:config.TrainerXgbParams)
+  })
 _sym_db.RegisterMessage(TrainerXgbParams)
 
-Trainer = _reflection.GeneratedProtocolMessageType(
-    "Trainer",
-    (_message.Message,),
-    {
-        "DESCRIPTOR": _TRAINER,
-        "__module__": "config_pb2"
-        # @@protoc_insertion_point(class_scope:config.Trainer)
-    },
-)
+Trainer = _reflection.GeneratedProtocolMessageType('Trainer', (_message.Message,), {
+  'DESCRIPTOR' : _TRAINER,
+  '__module__' : 'config_pb2'
+  # @@protoc_insertion_point(class_scope:config.Trainer)
+  })
 _sym_db.RegisterMessage(Trainer)
 
-Saver = _reflection.GeneratedProtocolMessageType(
-    "Saver",
-    (_message.Message,),
-    {
-        "DESCRIPTOR": _SAVER,
-        "__module__": "config_pb2"
-        # @@protoc_insertion_point(class_scope:config.Saver)
-    },
-)
+Saver = _reflection.GeneratedProtocolMessageType('Saver', (_message.Message,), {
+  'DESCRIPTOR' : _SAVER,
+  '__module__' : 'config_pb2'
+  # @@protoc_insertion_point(class_scope:config.Saver)
+  })
 _sym_db.RegisterMessage(Saver)
 
-Config = _reflection.GeneratedProtocolMessageType(
-    "Config",
-    (_message.Message,),
-    {
-        "DESCRIPTOR": _CONFIG,
-        "__module__": "config_pb2"
-        # @@protoc_insertion_point(class_scope:config.Config)
-    },
-)
+Config = _reflection.GeneratedProtocolMessageType('Config', (_message.Message,), {
+  'DESCRIPTOR' : _CONFIG,
+  '__module__' : 'config_pb2'
+  # @@protoc_insertion_point(class_scope:config.Config)
+  })
 _sym_db.RegisterMessage(Config)
 
-SalesConfig = _reflection.GeneratedProtocolMessageType(
-    "SalesConfig",
-    (_message.Message,),
-    {
-        "DESCRIPTOR": _SALESCONFIG,
-        "__module__": "config_pb2"
-        # @@protoc_insertion_point(class_scope:config.SalesConfig)
-    },
-)
+SalesConfig = _reflection.GeneratedProtocolMessageType('SalesConfig', (_message.Message,), {
+  'DESCRIPTOR' : _SALESCONFIG,
+  '__module__' : 'config_pb2'
+  # @@protoc_insertion_point(class_scope:config.SalesConfig)
+  })
 _sym_db.RegisterMessage(SalesConfig)
 
 
