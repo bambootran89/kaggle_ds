@@ -33,3 +33,13 @@ def test_train_lgbm():
     exp_name = "test"
     pipeline = Pipeline(path_to_config)
     pipeline.train(exp_name=exp_name)
+
+
+def test_train_lgbm_high_rmse_shops():
+    path_to_config = (
+        "./tests/sales/configs/test_lgbm_train_full_config_high_rmse_shops.pb"
+    )
+    exp_name = "test"
+    pipeline = Pipeline(path_to_config)
+    pipeline.train(exp_name=exp_name)
+    pipeline.create_submission()
