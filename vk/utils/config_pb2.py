@@ -20,7 +20,7 @@ DESCRIPTOR = _descriptor.FileDescriptor(
   syntax='proto2',
   serialized_options=None,
   create_key=_descriptor._internal_create_key,
-  serialized_pb=b'\n\x0c\x63onfig.proto\x12\x06\x63onfig\"M\n\nDataLoader\x12\x0c\n\x04name\x18\x01 \x02(\t\x12\x10\n\x08\x64\x61ta_dir\x18\x02 \x02(\t\x12\x1f\n\x10\x66orce_preprocess\x18\x03 \x01(\x08:\x05\x66\x61lse\"\x19\n\x17ModelWrapperKerasParams\"l\n\x16ModelWrapperLgbmParams\x12\x15\n\rlearning_rate\x18\x01 \x01(\x02\x12\x14\n\x0cn_estimators\x18\x02 \x01(\x05\x12\x12\n\nnum_leaves\x18\x03 \x01(\x05\x12\x11\n\tmax_depth\x18\x04 \x01(\x05\"Q\n\x15ModelWrapperXgbParams\x12\x0f\n\x07use_gpu\x18\x01 \x01(\x08\x12\x11\n\tmax_depth\x18\x02 \x01(\x05\x12\x14\n\x0cn_estimators\x18\x03 \x01(\x05\"\xcb\x01\n\x0cModelWrapper\x12\x0c\n\x04name\x18\x01 \x02(\t\x12\x37\n\x0ckeras_params\x18\x02 \x01(\x0b\x32\x1f.config.ModelWrapperKerasParamsH\x00\x12\x35\n\x0blgbm_params\x18\x03 \x01(\x0b\x32\x1e.config.ModelWrapperLgbmParamsH\x00\x12\x33\n\nxgb_params\x18\x04 \x01(\x0b\x32\x1d.config.ModelWrapperXgbParamsH\x00\x42\x08\n\x06params\"B\n\x12TrainerKerasParams\x12\x12\n\nnum_epochs\x18\x01 \x01(\x05\x12\x18\n\x10verbose_training\x18\x02 \x01(\x08\"\x13\n\x11TrainerLgbmParams\"B\n\x10TrainerXgbParams\x12\x0f\n\x07verbose\x18\x01 \x01(\x08\x12\x1d\n\x15\x65\x61rly_stopping_rounds\x18\x02 \x01(\x05\"\xd2\x01\n\x07Trainer\x12\x0c\n\x04name\x18\x01 \x02(\t\x12\x19\n\ntrain_full\x18\x05 \x01(\x08:\x05\x66\x61lse\x12\x32\n\x0ckeras_params\x18\x02 \x01(\x0b\x32\x1a.config.TrainerKerasParamsH\x00\x12\x30\n\x0blgbm_params\x18\x03 \x01(\x0b\x32\x19.config.TrainerLgbmParamsH\x00\x12.\n\nxgb_params\x18\x04 \x01(\x0b\x32\x18.config.TrainerXgbParamsH\x00\x42\x08\n\x06params\" \n\x05Saver\x12\x17\n\x0fsubmission_name\x18\x01 \x01(\t\"\xf7\x01\n\x06\x43onfig\x12\'\n\x0b\x64\x61ta_loader\x18\x01 \x02(\x0b\x32\x12.config.DataLoader\x12+\n\rmodel_wrapper\x18\x02 \x02(\x0b\x32\x14.config.ModelWrapper\x12 \n\x07trainer\x18\x03 \x02(\x0b\x32\x0f.config.Trainer\x12\x0f\n\x07metrics\x18\x04 \x03(\t\x12\x1c\n\x05saver\x18\x05 \x01(\x0b\x32\r.config.Saver\x12+\n\x0csales_config\x18\x06 \x01(\x0b\x32\x13.config.SalesConfigH\x00\x42\x19\n\x17project_specific_params\"%\n\x0bSalesConfig\x12\x16\n\x0eshops_to_train\x18\x01 \x01(\t'
+  serialized_pb=b'\n\x0c\x63onfig.proto\x12\x06\x63onfig\"M\n\nDataLoader\x12\x0c\n\x04name\x18\x01 \x02(\t\x12\x10\n\x08\x64\x61ta_dir\x18\x02 \x02(\t\x12\x1f\n\x10\x66orce_preprocess\x18\x03 \x01(\x08:\x05\x66\x61lse\"\x19\n\x17ModelWrapperKerasParams\"\x8b\x01\n\x16ModelWrapperLgbmParams\x12\x15\n\rlearning_rate\x18\x01 \x01(\x02\x12\x14\n\x0cn_estimators\x18\x02 \x01(\x05\x12\x12\n\nnum_leaves\x18\x03 \x01(\x05\x12\x11\n\tmax_depth\x18\x04 \x01(\x05\x12\x1d\n\tobjective\x18\x05 \x01(\t:\nregression\"Q\n\x15ModelWrapperXgbParams\x12\x0f\n\x07use_gpu\x18\x01 \x01(\x08\x12\x11\n\tmax_depth\x18\x02 \x01(\x05\x12\x14\n\x0cn_estimators\x18\x03 \x01(\x05\"\xcb\x01\n\x0cModelWrapper\x12\x0c\n\x04name\x18\x01 \x02(\t\x12\x37\n\x0ckeras_params\x18\x02 \x01(\x0b\x32\x1f.config.ModelWrapperKerasParamsH\x00\x12\x35\n\x0blgbm_params\x18\x03 \x01(\x0b\x32\x1e.config.ModelWrapperLgbmParamsH\x00\x12\x33\n\nxgb_params\x18\x04 \x01(\x0b\x32\x1d.config.ModelWrapperXgbParamsH\x00\x42\x08\n\x06params\"B\n\x12TrainerKerasParams\x12\x12\n\nnum_epochs\x18\x01 \x01(\x05\x12\x18\n\x10verbose_training\x18\x02 \x01(\x08\"\x13\n\x11TrainerLgbmParams\"B\n\x10TrainerXgbParams\x12\x0f\n\x07verbose\x18\x01 \x01(\x08\x12\x1d\n\x15\x65\x61rly_stopping_rounds\x18\x02 \x01(\x05\"\xd2\x01\n\x07Trainer\x12\x0c\n\x04name\x18\x01 \x02(\t\x12\x19\n\ntrain_full\x18\x05 \x01(\x08:\x05\x66\x61lse\x12\x32\n\x0ckeras_params\x18\x02 \x01(\x0b\x32\x1a.config.TrainerKerasParamsH\x00\x12\x30\n\x0blgbm_params\x18\x03 \x01(\x0b\x32\x19.config.TrainerLgbmParamsH\x00\x12.\n\nxgb_params\x18\x04 \x01(\x0b\x32\x18.config.TrainerXgbParamsH\x00\x42\x08\n\x06params\" \n\x05Saver\x12\x17\n\x0fsubmission_name\x18\x01 \x01(\t\"\xf7\x01\n\x06\x43onfig\x12\'\n\x0b\x64\x61ta_loader\x18\x01 \x02(\x0b\x32\x12.config.DataLoader\x12+\n\rmodel_wrapper\x18\x02 \x02(\x0b\x32\x14.config.ModelWrapper\x12 \n\x07trainer\x18\x03 \x02(\x0b\x32\x0f.config.Trainer\x12\x0f\n\x07metrics\x18\x04 \x03(\t\x12\x1c\n\x05saver\x18\x05 \x01(\x0b\x32\r.config.Saver\x12+\n\x0csales_config\x18\x06 \x01(\x0b\x32\x13.config.SalesConfigH\x00\x42\x19\n\x17project_specific_params\"%\n\x0bSalesConfig\x12\x16\n\x0eshops_to_train\x18\x01 \x01(\t'
 )
 
 
@@ -133,6 +133,13 @@ _MODELWRAPPERLGBMPARAMS = _descriptor.Descriptor(
       message_type=None, enum_type=None, containing_type=None,
       is_extension=False, extension_scope=None,
       serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='objective', full_name='config.ModelWrapperLgbmParams.objective', index=4,
+      number=5, type=9, cpp_type=9, label=1,
+      has_default_value=True, default_value=b"regression".decode('utf-8'),
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
   ],
   extensions=[
   ],
@@ -145,8 +152,8 @@ _MODELWRAPPERLGBMPARAMS = _descriptor.Descriptor(
   extension_ranges=[],
   oneofs=[
   ],
-  serialized_start=130,
-  serialized_end=238,
+  serialized_start=131,
+  serialized_end=270,
 )
 
 
@@ -191,8 +198,8 @@ _MODELWRAPPERXGBPARAMS = _descriptor.Descriptor(
   extension_ranges=[],
   oneofs=[
   ],
-  serialized_start=240,
-  serialized_end=321,
+  serialized_start=272,
+  serialized_end=353,
 )
 
 
@@ -249,8 +256,8 @@ _MODELWRAPPER = _descriptor.Descriptor(
       create_key=_descriptor._internal_create_key,
     fields=[]),
   ],
-  serialized_start=324,
-  serialized_end=527,
+  serialized_start=356,
+  serialized_end=559,
 )
 
 
@@ -288,8 +295,8 @@ _TRAINERKERASPARAMS = _descriptor.Descriptor(
   extension_ranges=[],
   oneofs=[
   ],
-  serialized_start=529,
-  serialized_end=595,
+  serialized_start=561,
+  serialized_end=627,
 )
 
 
@@ -313,8 +320,8 @@ _TRAINERLGBMPARAMS = _descriptor.Descriptor(
   extension_ranges=[],
   oneofs=[
   ],
-  serialized_start=597,
-  serialized_end=616,
+  serialized_start=629,
+  serialized_end=648,
 )
 
 
@@ -352,8 +359,8 @@ _TRAINERXGBPARAMS = _descriptor.Descriptor(
   extension_ranges=[],
   oneofs=[
   ],
-  serialized_start=618,
-  serialized_end=684,
+  serialized_start=650,
+  serialized_end=716,
 )
 
 
@@ -417,8 +424,8 @@ _TRAINER = _descriptor.Descriptor(
       create_key=_descriptor._internal_create_key,
     fields=[]),
   ],
-  serialized_start=687,
-  serialized_end=897,
+  serialized_start=719,
+  serialized_end=929,
 )
 
 
@@ -449,8 +456,8 @@ _SAVER = _descriptor.Descriptor(
   extension_ranges=[],
   oneofs=[
   ],
-  serialized_start=899,
-  serialized_end=931,
+  serialized_start=931,
+  serialized_end=963,
 )
 
 
@@ -521,8 +528,8 @@ _CONFIG = _descriptor.Descriptor(
       create_key=_descriptor._internal_create_key,
     fields=[]),
   ],
-  serialized_start=934,
-  serialized_end=1181,
+  serialized_start=966,
+  serialized_end=1213,
 )
 
 
@@ -553,8 +560,8 @@ _SALESCONFIG = _descriptor.Descriptor(
   extension_ranges=[],
   oneofs=[
   ],
-  serialized_start=1183,
-  serialized_end=1220,
+  serialized_start=1215,
+  serialized_end=1252,
 )
 
 _MODELWRAPPER.fields_by_name['keras_params'].message_type = _MODELWRAPPERKERASPARAMS
