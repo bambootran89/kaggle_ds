@@ -109,8 +109,8 @@ class Top3pDataLoader(BaseDataLoader):
         train.loc[train.shop_id == 1, "shop_id"] = 58
         test.loc[test.shop_id == 1, "shop_id"] = 58
         # Жуковский ул. Чкалова 39м²
-        train.loc[train.shop_id == 10, "shop_id"] = 11
-        test.loc[test.shop_id == 10, "shop_id"] = 11
+        train.loc[train.shop_id == 11, "shop_id"] = 10
+        test.loc[test.shop_id == 11, "shop_id"] = 10
 
         # add revenue to sales_train, will be useful later for creating more feature
         train["revenue"] = train["item_cnt_day"] * train["item_price"]
