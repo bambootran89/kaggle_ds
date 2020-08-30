@@ -5,7 +5,6 @@ data_loader {
     features_to_drop: "days"
     features_to_drop: "date_shop_item_avg_item_cnt_lag_2"
     features_to_drop: "shop_city"
-
 }
 model_wrapper {
     name: "vk.sales.model_wrappers.LGBMModelWrapper"
