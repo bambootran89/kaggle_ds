@@ -2,6 +2,9 @@ data_loader {
     name: "vk.sales.data_loaders.Top3pDataLoader"
     data_dir: "data"
     force_preprocess: false
+    features_to_drop: "days"
+    features_to_drop: "date_shop_item_avg_item_cnt_lag_2"
+    features_to_drop: "shop_city"
 }
 model_wrapper {
     name: "vk.sales.model_wrappers.LGBMModelWrapper"
@@ -15,7 +18,7 @@ model_wrapper {
 trainer {
     name: "vk.base.trainers.LgbmTrainer"
     # uncomment the next line to train on full dataset
-    train_full: true
+    # train_full: true
 }
 metrics: "rmse"
 saver {

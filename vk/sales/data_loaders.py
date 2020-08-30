@@ -35,6 +35,7 @@ class Top3pDataLoader(BaseDataLoader):
         self.label_col = "item_cnt_month"
         self.main_cols = ["date_block_num", "shop_id", "item_id"]
         self.shops_to_train = self._get_shops_to_train()
+        self.features_to_drop = self.config.data_loader.features_to_drop
 
     def _get_shops_to_train(self):
         # NOTE: some training shops are not in test shops. We might want to experiment
@@ -53,24 +54,27 @@ class Top3pDataLoader(BaseDataLoader):
         # true to force rerunning self.preprocess()
         if self.force_preprocess or not os.path.exists(self.processed_train_path):
             self.preprocess()
-        train_ds = reduce_df_mem_usage(pd.read_csv(self.processed_train_path))
+        train_ds = pd.read_csv(self.processed_train_path)
         if train_full:
             val_ds = self.get_val_ds()
             train_ds = pd.concat([train_ds, val_ds])
-        return self.filter_shops(train_ds)
+        return reduce_df_mem_usage(self.drop_features(self.filter_shops(train_ds)))
 
     def get_val_ds(self) -> pd.DataFrame:
-        return self.filter_shops(
-            reduce_df_mem_usage(pd.read_csv(self.processed_val_path))
+        return reduce_df_mem_usage(
+            self.drop_features(self.filter_shops(pd.read_csv(self.processed_val_path)))
         )
 
     def get_sub_ds(self) -> pd.DataFrame:
-        return self.filter_shops(
-            reduce_df_mem_usage(pd.read_csv(self.processed_sub_path))
+        return reduce_df_mem_usage(
+            self.drop_features(self.filter_shops(pd.read_csv(self.processed_sub_path)))
         )
 
     def filter_shops(self, df: pd.DataFrame) -> pd.DataFrame:
         return df[df["shop_id"].isin(self.shops_to_train)]
+
+    def drop_features(self, df: pd.DataFrame) -> pd.DataFrame:
+        return df.drop(columns=self.features_to_drop)
 
     def _get_or_process(self, csv_path: str, force: bool = False) -> pd.DataFrame:
         if force or not os.path.exists(csv_path):
