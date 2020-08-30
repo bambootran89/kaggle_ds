@@ -3,7 +3,7 @@ import os
 import time
 
 from dotmap import DotMap
-from google.protobuf import text_format, json_format
+from google.protobuf import json_format, text_format
 
 from vk.utils import config_pb2
 
