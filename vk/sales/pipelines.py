@@ -1,7 +1,3 @@
-import os
-
-import pandas as pd
-
 from vk.base.pipelines import BasePipeline
 
 
