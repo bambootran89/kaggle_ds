@@ -37,7 +37,7 @@ class Top3pDataLoader(BaseDataLoader):
         self.shops_to_train = self._get_shops_to_train()
 
     def _get_shops_to_train(self):
-        # NOTE: some training shops are no tin test shops. We might want to experiment
+        # NOTE: some training shops are not in test shops. We might want to experiment
         # with training the shops that are not in test or not.
         all_shops = self.df_test["shop_id"].tolist()
         if self.config.sales_config.shops_to_train:
