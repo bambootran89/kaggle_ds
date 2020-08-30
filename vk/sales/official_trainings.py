@@ -49,6 +49,14 @@ def tune_lgbm(load_name):
     pipeline.hyperparam_tuning(tuning_config_file, exp_name, save_name)
 
 
+def train_lgbm_high_rmse_shops():
+    path_to_config = "./configs/lgbm_train_full_config_high_rmse_shops.pb"
+    pipeline = Pipeline(path_to_config)
+    pipeline.train(exp_name="lgbm_full_high_rmse_shops")
+    pipeline.create_submission()
+
+
 if __name__ == "__main__":
-    train_xgb()
+    # train_xgb()
     # train_lgbm()
+    train_lgbm_high_rmse_shops()
