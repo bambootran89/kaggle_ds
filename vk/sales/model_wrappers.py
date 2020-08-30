@@ -69,6 +69,7 @@ class LGBMModelWrapper(ModelWrapper):
         super(LGBMModelWrapper, self).__init__(config)
         self.params = self.config.model_wrapper.lgbm_params.toDict()
         self.model = LGBMRegressor(
+            objective=self.params.get("objective"),
             boosting_type=self.params.get("boosting_type", "gbdt"),
             num_leaves=self.params.get("num_leaves", 13),
             colsample_bytree=self.params.get("colsample_bytree", 0.8234),
