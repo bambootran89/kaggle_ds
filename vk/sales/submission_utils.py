@@ -41,6 +41,7 @@ def override_submission(sub_path_src: str, sub_path_dst: str, sub_path_res: str)
     id_col = "ID"
     src_ids = df_src[id_col].tolist()
     df_dst[df_dst[id_col].isin(src_ids)] = df_src
+    df_dst[id_col] = df_dst[id_col].astype(int)
     df_dst.to_csv(sub_path_res, index=False)
 
 
