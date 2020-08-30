@@ -17,6 +17,7 @@ message ModelWrapperLgbmParams {
     optional int32 n_estimators = 2;
     optional int32 num_leaves = 3;
     optional int32 max_depth = 4;
+    optional string objective = 5 [default = 'regression'];
 }
 
 message ModelWrapperXgbParams {
