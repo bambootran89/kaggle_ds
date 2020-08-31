@@ -3,7 +3,6 @@ import os
 from abc import ABC, abstractmethod
 from typing import List, Tuple
 
-import numpy as np
 import pandas as pd
 import tensorflow as tf
 from sklearn.model_selection import PredefinedSplit
@@ -84,6 +83,7 @@ class BaseBoostingTrainer(BaseTrainer):
         config,
     ):
         super(BaseBoostingTrainer, self).__init__(model_wrapper, data_loader, config)
+        self.train_params = None
 
     @abstractmethod
     def _fit(
@@ -94,6 +94,9 @@ class BaseBoostingTrainer(BaseTrainer):
         pass
 
     def train(self, model_dir: str) -> None:
+        assert (
+            self.train_params is not None
+        ), "train_params must be declared in BaseBoostingTrainer subclasses"
         assert (
             self.data_loader.label_col is not None
         ), "self.data_loader.label_col must be declared in BaseDataLoader subclasses."
@@ -111,6 +114,9 @@ class BaseBoostingTrainer(BaseTrainer):
         self, path_to_tuning_config: str, model_dir: str, phase: str
     ) -> None:
         assert (
+            self.train_params is not None
+        ), "train_params must be declared in BaseBoostingTrainer subclasses"
+        assert (
             self.data_loader.label_col is not None
         ), "self.data_loader.label_col must be declared in BaseDataLoader subclasses."
         train_feature, train_label = extract_feature_label(
@@ -126,14 +132,13 @@ class BaseBoostingTrainer(BaseTrainer):
         cv_feature = pd.concat([train_feature, val_feature], ignore_index=True)
         cv_label = pd.concat([train_label, val_label], ignore_index=True)
 
-        val_fold = np.zeros(len(cv_label), dtype=int)
-        val_fold[train_label.index] = -1
+        val_fold = [-1] * len(train_label) + [0] * len(val_label)
 
         ps = PredefinedSplit(val_fold)
         fit_params = {
             "eval_set": [(val_feature, val_label)],
             "eval_metric": self.config.metrics,
-            **self.config.trainer.params,
+            **self.train_params,
         }
 
         search_cls = factory.create(tuning_config.search.cls)
@@ -184,6 +189,7 @@ class LgbmTrainer(BaseBoostingTrainer):
     ):
         super(LgbmTrainer, self).__init__(model_wrapper, data_loader, config)
         self.train_features: List[str] = []
+        self.train_params = self.config.trainer.lgbm_params
 
     def _fit(
         self,
@@ -200,7 +206,7 @@ class LgbmTrainer(BaseBoostingTrainer):
             eval_set=[(train_feature, train_label), (val_feature, val_label)],
             eval_names=["train", "val"],
             eval_metric=self.config.metrics,
-            **self.config.trainer.params,
+            **self.train_params,
         )
 
 
@@ -212,6 +218,7 @@ class XGBTrainer(BaseBoostingTrainer):
         config,
     ):
         super(XGBTrainer, self).__init__(model_wrapper, data_loader, config)
+        self.train_params = self.config.trainer.xgb_params
 
     def _fit(
         self,
@@ -226,7 +233,7 @@ class XGBTrainer(BaseBoostingTrainer):
             y=train_label,
             eval_set=[(train_feature, train_label), (val_feature, val_label)],
             eval_metric=self.config.metrics,
-            **self.config.trainer.params,
+            **self.train_params,
         )
 
 
