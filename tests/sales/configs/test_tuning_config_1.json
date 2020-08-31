@@ -1,14 +1,15 @@
 {
   "search": {
-        "cls": "sklearn.model_selection.GridSearchCV",
+        "cls": "skopt.BayesSearchCV",
         "kargs": {
           "verbose": 1,
-          "return_train_score": true
+          "return_train_score": true,
+          "n_iter": 20
         }
       },
   "params": {
-          "max_depth":[1,2],
-          "min_child_weight": [1,2]
+          "max_depth":[3, 10],
+          "min_child_weight": [3, 6]
       },
   "score": "neg_root_mean_squared_error"
 }

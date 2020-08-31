@@ -121,6 +121,7 @@ class BaseBoostingTrainer(BaseTrainer):
         )
 
         tuning_config, _, _ = get_config_from_json(path_to_tuning_config)
+        params = tuning_config.params
 
         cv_feature = pd.concat([train_feature, val_feature], ignore_index=True)
         cv_label = pd.concat([train_label, val_label], ignore_index=True)
@@ -129,16 +130,34 @@ class BaseBoostingTrainer(BaseTrainer):
         val_fold[train_label.index] = -1
 
         ps = PredefinedSplit(val_fold)
+        fit_params = {
+            "eval_set": [(val_feature, val_label)],
+            "eval_metric": self.config.metrics,
+            **self.config.trainer.params,
+        }
 
         search_cls = factory.create(tuning_config.search.cls)
-        search = search_cls(
-            self.model_wrapper.model,
-            tuning_config.params,
-            cv=ps,
-            scoring=tuning_config.score,
-            **tuning_config.search.kargs,
-        )
-        search.fit(cv_feature, cv_label)
+        if "BayesSearchCV" in tuning_config.search.cls:
+            params = {k: tuple(v) for k, v in params.items()}
+            search = search_cls(
+                self.model_wrapper.model,
+                params,
+                cv=ps,
+                scoring=tuning_config.score,
+                fit_params=fit_params,
+                **tuning_config.search.kargs,
+            )
+            search.fit(cv_feature, cv_label)
+        else:
+            search = search_cls(
+                self.model_wrapper.model,
+                params,
+                cv=ps,
+                scoring=tuning_config.score,
+                **tuning_config.search.kargs,
+            )
+            search.fit(cv_feature, cv_label, **fit_params)
+
         model = search.best_estimator_
         best_idx = search.best_index_
 
