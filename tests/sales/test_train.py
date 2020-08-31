@@ -6,7 +6,7 @@ from vk.utils.dataset import extract_feature_label
 
 
 def test_train_load_xgboost():
-    path_to_config = "./tests/sales/configs/test_config.json"
+    path_to_config = "./tests/sales/configs/test_xgb_config.pb"
     exp_name = "test"
     pipeline = Pipeline(path_to_config)
     # train and save model
@@ -29,7 +29,7 @@ def test_train_load_xgboost():
 
 
 def test_train_lgbm():
-    path_to_config = "./tests/sales/configs/test_lgbm_config.json"
+    path_to_config = "./tests/sales/configs/test_lgbm_config.pb"
     exp_name = "test"
     pipeline = Pipeline(path_to_config)
     pipeline.train(exp_name=exp_name)
