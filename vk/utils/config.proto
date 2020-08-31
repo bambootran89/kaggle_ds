@@ -79,4 +79,5 @@ message Config {
 // configs specified for Sales project
 message SalesConfig {
     optional string shops_to_train = 1;
+    optional string items_to_train = 2;
 }
