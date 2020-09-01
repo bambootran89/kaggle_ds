@@ -22,8 +22,8 @@ message ModelWrapperLgbmParams {
     optional float colsample_bytree = 6;
     optional float subsample = 7;
     optional float reg_alpha = 8;
-    optional float reg_lambda = 9;
-    optional float min_split_gain = 10;
+    optional float min_split_gain = 9;
+    optional float reg_lambda = 10;
     optional float min_child_weight = 11;
     optional float min_child_samples = 12;
 }
