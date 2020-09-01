@@ -9,9 +9,12 @@
   model_wrapper {
     name: "vk.sales.model_wrappers.XGBModelWrapper"
     xgb_params {
-        max_depth: 10
-        n_estimators: 500
+        max_depth: 5
+        n_estimators: 3000
         use_gpu: true
+        objective: "count:poisson"
+        min_child_weight: 9
+        gamma: 0.1
     }
   }
   trainer {
@@ -20,7 +23,7 @@
     # train_full: true
     xgb_params {
         verbose: true
-        early_stopping_rounds: 20
+        early_stopping_rounds: 100
     }
   }
   metrics: 'rmse'
