@@ -22,13 +22,24 @@ message ModelWrapperLgbmParams {
     optional float colsample_bytree = 6;
     optional float subsample = 7;
     optional float reg_alpha = 8;
-    optional float min_split_gain = 9;
+    optional float reg_lambda = 9;
+    optional float min_split_gain = 10;
+    optional float min_child_weight = 11;
+    optional float min_child_samples = 12;
 }
 
 message ModelWrapperXgbParams {
     optional bool use_gpu = 1;
     optional int32 max_depth = 2;
     optional int32 n_estimators = 3;
+    optional float gamma = 4;
+    optional string objective = 5 [default = 'reg:squarederror'];
+    optional float colsample_bytree = 6;
+    optional float subsample = 7;
+    optional float reg_alpha = 8;
+    optional float reg_lambda = 9;
+    optional float learning_rate = 10;
+    optional float min_child_weight = 11;
 }
 
 message ModelWrapper {

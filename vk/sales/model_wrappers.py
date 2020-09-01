@@ -46,12 +46,16 @@ class XGBModelWrapper(ModelWrapper):
         self.params = self.config.model_wrapper.xgb_params.toDict()
         tree_method = "gpu_hist" if is_gpu_available() else "auto"
         self.model = XGBRegressor(
+            objective=self.params.get("objective"),
             max_depth=self.params.get("max_depth", 18),
             n_estimators=self.params.get("n_estimators", 1000),
             min_child_weight=self.params.get("min_child_weight", 0.75),
             colsample_bytree=self.params.get("colsample_bytree", 0.8),
             subsample=self.params.get("subsample", 0.6),
-            eta=self.params.get("eta", 0.005),
+            gamma=self.params.get("gamma", 0.0),
+            reg_alpha=self.params.get("reg_alpha", 0.0),
+            reg_lambda=self.params.get("reg_lambda", 1.0),
+            learning_rate=self.params.get("learning_rate", 0.1),
             tree_method=tree_method,
             seed=self.params.get("seed", 42),
         )
