@@ -5,15 +5,15 @@ data_loader {
 }
 model_wrapper {
     name: "vk.sales.model_wrappers.LGBMModelWrapper"
-    lgbm_params {
-        learning_rate: 0.1
-        n_estimators: 500
-    }
 }
 trainer {
     name: "vk.base.trainers.LgbmTrainer"
     # uncomment the next line to train on full dataset
     # train_full: true
+    lgbm_params {
+        verbose: true
+        early_stopping_rounds: 200
+    }
 }
 metrics: "rmse"
 saver {
