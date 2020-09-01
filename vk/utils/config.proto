@@ -19,6 +19,10 @@ message ModelWrapperLgbmParams {
     optional int32 num_leaves = 3;
     optional int32 max_depth = 4;
     optional string objective = 5 [default = 'regression'];
+    optional float colsample_bytree = 6;
+    optional float subsample = 7;
+    optional float reg_alpha = 8;
+    optional float min_split_gain = 9;
 }
 
 message ModelWrapperXgbParams {
@@ -43,6 +47,8 @@ message TrainerKerasParams{
 }
 
 message TrainerLgbmParams{
+    optional bool verbose = 1;
+    optional int32 early_stopping_rounds = 2;
 }
 
 message TrainerXgbParams{

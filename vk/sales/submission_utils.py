@@ -36,12 +36,12 @@ def erase_stop_shops(submission_path: str, shops_to_erase: typing.List[int]):
 def override_submission(sub_path_src: str, sub_path_dst: str, sub_path_res: str):
     """Override predictions in sub_path_dst by predictions in sub_path_src. Save result
     to sub_path_res."""
-    df_src = pd.read_csv(sub_path_src)
-    df_dst = pd.read_csv(sub_path_dst)
     id_col = "ID"
-    src_ids = df_src[id_col].tolist()
-    df_dst[df_dst[id_col].isin(src_ids)] = df_src
-    df_dst[id_col] = df_dst[id_col].astype(int)
+    df_src = pd.read_csv(sub_path_src).astype({"ID": "int32"})
+    df_dst = pd.read_csv(sub_path_dst).astype({"ID": "int32"})
+    df_dst.set_index(id_col, inplace=True)
+    df_dst.update(df_src.set_index(id_col))
+    df_dst.reset_index(inplace=True)
     df_dst.to_csv(sub_path_res, index=False)
 
 
@@ -64,7 +64,10 @@ def create_weighted_average_submission(
     for submisison_path, weight in zip(list_submission_paths[1:], weights[1:]):
         df_2 = pd.read_csv(submisison_path)
         # TODO: support unordered dataframes
-        assert df[id_col].tolist() == df_2[id_col].tolist()
+        list_1 = df[id_col].tolist()
+        list_2 = df_2[id_col].tolist()
+        assert list_1 == list_2, [(a, b) for a, b in zip(list_1, list_2) if a != b]
+
         df[pred_col] += weight * df_2[pred_col]
     df.to_csv(res_submission_path, index=False)
 
