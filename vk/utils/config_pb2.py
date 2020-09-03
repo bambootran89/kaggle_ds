@@ -20,7 +20,7 @@ DESCRIPTOR = _descriptor.FileDescriptor(
   syntax='proto2',
   serialized_options=None,
   create_key=_descriptor._internal_create_key,
-  serialized_pb=b'\n\x0c\x63onfig.proto\x12\x06\x63onfig\"g\n\nDataLoader\x12\x0c\n\x04name\x18\x01 \x02(\t\x12\x10\n\x08\x64\x61ta_dir\x18\x02 \x02(\t\x12\x1f\n\x10\x66orce_preprocess\x18\x03 \x01(\x08:\x05\x66\x61lse\x12\x18\n\x10\x66\x65\x61tures_to_drop\x18\x04 \x03(\t\"\x19\n\x17ModelWrapperKerasParams\"\xac\x02\n\x16ModelWrapperLgbmParams\x12\x15\n\rlearning_rate\x18\x01 \x01(\x02\x12\x14\n\x0cn_estimators\x18\x02 \x01(\x05\x12\x12\n\nnum_leaves\x18\x03 \x01(\x05\x12\x11\n\tmax_depth\x18\x04 \x01(\x05\x12\x1d\n\tobjective\x18\x05 \x01(\t:\nregression\x12\x18\n\x10\x63olsample_bytree\x18\x06 \x01(\x02\x12\x11\n\tsubsample\x18\x07 \x01(\x02\x12\x11\n\treg_alpha\x18\x08 \x01(\x02\x12\x16\n\x0emin_split_gain\x18\t \x01(\x02\x12\x12\n\nreg_lambda\x18\n \x01(\x02\x12\x18\n\x10min_child_weight\x18\x0b \x01(\x02\x12\x19\n\x11min_child_samples\x18\x0c \x01(\x02\"\x8a\x02\n\x15ModelWrapperXgbParams\x12\x0f\n\x07use_gpu\x18\x01 \x01(\x08\x12\x11\n\tmax_depth\x18\x02 \x01(\x05\x12\x14\n\x0cn_estimators\x18\x03 \x01(\x05\x12\r\n\x05gamma\x18\x04 \x01(\x02\x12#\n\tobjective\x18\x05 \x01(\t:\x10reg:squarederror\x12\x18\n\x10\x63olsample_bytree\x18\x06 \x01(\x02\x12\x11\n\tsubsample\x18\x07 \x01(\x02\x12\x11\n\treg_alpha\x18\x08 \x01(\x02\x12\x12\n\nreg_lambda\x18\t \x01(\x02\x12\x15\n\rlearning_rate\x18\n \x01(\x02\x12\x18\n\x10min_child_weight\x18\x0b \x01(\x02\"\xcb\x01\n\x0cModelWrapper\x12\x0c\n\x04name\x18\x01 \x02(\t\x12\x37\n\x0ckeras_params\x18\x02 \x01(\x0b\x32\x1f.config.ModelWrapperKerasParamsH\x00\x12\x35\n\x0blgbm_params\x18\x03 \x01(\x0b\x32\x1e.config.ModelWrapperLgbmParamsH\x00\x12\x33\n\nxgb_params\x18\x04 \x01(\x0b\x32\x1d.config.ModelWrapperXgbParamsH\x00\x42\x08\n\x06params\"B\n\x12TrainerKerasParams\x12\x12\n\nnum_epochs\x18\x01 \x01(\x05\x12\x18\n\x10verbose_training\x18\x02 \x01(\x08\"C\n\x11TrainerLgbmParams\x12\x0f\n\x07verbose\x18\x01 \x01(\x08\x12\x1d\n\x15\x65\x61rly_stopping_rounds\x18\x02 \x01(\x05\"B\n\x10TrainerXgbParams\x12\x0f\n\x07verbose\x18\x01 \x01(\x08\x12\x1d\n\x15\x65\x61rly_stopping_rounds\x18\x02 \x01(\x05\"\xd2\x01\n\x07Trainer\x12\x0c\n\x04name\x18\x01 \x02(\t\x12\x19\n\ntrain_full\x18\x05 \x01(\x08:\x05\x66\x61lse\x12\x32\n\x0ckeras_params\x18\x02 \x01(\x0b\x32\x1a.config.TrainerKerasParamsH\x00\x12\x30\n\x0blgbm_params\x18\x03 \x01(\x0b\x32\x19.config.TrainerLgbmParamsH\x00\x12.\n\nxgb_params\x18\x04 \x01(\x0b\x32\x18.config.TrainerXgbParamsH\x00\x42\x08\n\x06params\" \n\x05Saver\x12\x17\n\x0fsubmission_name\x18\x01 \x01(\t\"\xf7\x01\n\x06\x43onfig\x12\'\n\x0b\x64\x61ta_loader\x18\x01 \x02(\x0b\x32\x12.config.DataLoader\x12+\n\rmodel_wrapper\x18\x02 \x02(\x0b\x32\x14.config.ModelWrapper\x12 \n\x07trainer\x18\x03 \x02(\x0b\x32\x0f.config.Trainer\x12\x0f\n\x07metrics\x18\x04 \x03(\t\x12\x1c\n\x05saver\x18\x05 \x01(\x0b\x32\r.config.Saver\x12+\n\x0csales_config\x18\x06 \x01(\x0b\x32\x13.config.SalesConfigH\x00\x42\x19\n\x17project_specific_params\"=\n\x0bSalesConfig\x12\x16\n\x0eshops_to_train\x18\x01 \x01(\t\x12\x16\n\x0eitems_to_train\x18\x02 \x01(\t'
+  serialized_pb=b'\n\x0c\x63onfig.proto\x12\x06\x63onfig\"g\n\nDataLoader\x12\x0c\n\x04name\x18\x01 \x02(\t\x12\x10\n\x08\x64\x61ta_dir\x18\x02 \x02(\t\x12\x1f\n\x10\x66orce_preprocess\x18\x03 \x01(\x08:\x05\x66\x61lse\x12\x18\n\x10\x66\x65\x61tures_to_drop\x18\x04 \x03(\t\"\x19\n\x17ModelWrapperKerasParams\"\xac\x02\n\x16ModelWrapperLgbmParams\x12\x15\n\rlearning_rate\x18\x01 \x01(\x02\x12\x14\n\x0cn_estimators\x18\x02 \x01(\x05\x12\x12\n\nnum_leaves\x18\x03 \x01(\x05\x12\x11\n\tmax_depth\x18\x04 \x01(\x05\x12\x1d\n\tobjective\x18\x05 \x01(\t:\nregression\x12\x18\n\x10\x63olsample_bytree\x18\x06 \x01(\x02\x12\x11\n\tsubsample\x18\x07 \x01(\x02\x12\x11\n\treg_alpha\x18\x08 \x01(\x02\x12\x16\n\x0emin_split_gain\x18\t \x01(\x02\x12\x12\n\nreg_lambda\x18\n \x01(\x02\x12\x18\n\x10min_child_weight\x18\x0b \x01(\x02\x12\x19\n\x11min_child_samples\x18\x0c \x01(\x02\"\x8a\x02\n\x15ModelWrapperXgbParams\x12\x0f\n\x07use_gpu\x18\x01 \x01(\x08\x12\x11\n\tmax_depth\x18\x02 \x01(\x05\x12\x14\n\x0cn_estimators\x18\x03 \x01(\x05\x12\r\n\x05gamma\x18\x04 \x01(\x02\x12#\n\tobjective\x18\x05 \x01(\t:\x10reg:squarederror\x12\x18\n\x10\x63olsample_bytree\x18\x06 \x01(\x02\x12\x11\n\tsubsample\x18\x07 \x01(\x02\x12\x11\n\treg_alpha\x18\x08 \x01(\x02\x12\x12\n\nreg_lambda\x18\t \x01(\x02\x12\x15\n\rlearning_rate\x18\n \x01(\x02\x12\x18\n\x10min_child_weight\x18\x0b \x01(\x02\"\xcb\x01\n\x0cModelWrapper\x12\x0c\n\x04name\x18\x01 \x02(\t\x12\x37\n\x0ckeras_params\x18\x02 \x01(\x0b\x32\x1f.config.ModelWrapperKerasParamsH\x00\x12\x35\n\x0blgbm_params\x18\x03 \x01(\x0b\x32\x1e.config.ModelWrapperLgbmParamsH\x00\x12\x33\n\nxgb_params\x18\x04 \x01(\x0b\x32\x1d.config.ModelWrapperXgbParamsH\x00\x42\x08\n\x06params\"B\n\x12TrainerKerasParams\x12\x12\n\nnum_epochs\x18\x01 \x01(\x05\x12\x18\n\x10verbose_training\x18\x02 \x01(\x08\"C\n\x11TrainerLgbmParams\x12\x0f\n\x07verbose\x18\x01 \x01(\x08\x12\x1d\n\x15\x65\x61rly_stopping_rounds\x18\x02 \x01(\x05\"B\n\x10TrainerXgbParams\x12\x0f\n\x07verbose\x18\x01 \x01(\x08\x12\x1d\n\x15\x65\x61rly_stopping_rounds\x18\x02 \x01(\x05\"\xd2\x01\n\x07Trainer\x12\x0c\n\x04name\x18\x01 \x02(\t\x12\x19\n\ntrain_full\x18\x05 \x01(\x08:\x05\x66\x61lse\x12\x32\n\x0ckeras_params\x18\x02 \x01(\x0b\x32\x1a.config.TrainerKerasParamsH\x00\x12\x30\n\x0blgbm_params\x18\x03 \x01(\x0b\x32\x19.config.TrainerLgbmParamsH\x00\x12.\n\nxgb_params\x18\x04 \x01(\x0b\x32\x18.config.TrainerXgbParamsH\x00\x42\x08\n\x06params\" \n\x05Saver\x12\x17\n\x0fsubmission_name\x18\x01 \x01(\t\"\xf7\x01\n\x06\x43onfig\x12\'\n\x0b\x64\x61ta_loader\x18\x01 \x02(\x0b\x32\x12.config.DataLoader\x12+\n\rmodel_wrapper\x18\x02 \x02(\x0b\x32\x14.config.ModelWrapper\x12 \n\x07trainer\x18\x03 \x02(\x0b\x32\x0f.config.Trainer\x12\x0f\n\x07metrics\x18\x04 \x03(\t\x12\x1c\n\x05saver\x18\x05 \x01(\x0b\x32\r.config.Saver\x12+\n\x0csales_config\x18\x06 \x01(\x0b\x32\x13.config.SalesConfigH\x00\x42\x19\n\x17project_specific_params\"=\n\x0bSalesConfig\x12\x16\n\x0eshops_to_train\x18\x01 \x01(\t\x12\x16\n\x0eitems_to_train\x18\x02 \x01(\t\"\xb9\x01\n\x06Search\x12\x0c\n\x04name\x18\x01 \x02(\t\x12/\n\x0bgrid_params\x18\x02 \x01(\x0b\x32\x18.config.GridSearchParamsH\x00\x12\x33\n\rrandom_params\x18\x03 \x01(\x0b\x32\x1a.config.RandomSearchParamsH\x00\x12\x31\n\x0c\x62\x61yes_params\x18\x04 \x01(\x0b\x32\x19.config.BayesSearchParamsH\x00\x42\x08\n\x06params\"Y\n\x10GridSearchParams\x12\x12\n\x07verbose\x18\x01 \x01(\x05:\x01\x30\x12!\n\x12return_train_score\x18\x02 \x01(\x08:\x05\x66\x61lse\x12\x0e\n\x06n_jobs\x18\x03 \x01(\x05\"\x85\x01\n\x12RandomSearchParams\x12\x12\n\x07verbose\x18\x01 \x01(\x05:\x01\x30\x12!\n\x12return_train_score\x18\x02 \x01(\x08:\x05\x66\x61lse\x12\x12\n\x06n_iter\x18\x03 \x01(\x05:\x02\x31\x30\x12\x14\n\x0crandom_state\x18\x04 \x01(\x05\x12\x0e\n\x06n_jobs\x18\x05 \x01(\x05\"\x87\x01\n\x11\x42\x61yesSearchParams\x12\x12\n\x07verbose\x18\x01 \x01(\x05:\x01\x30\x12!\n\x12return_train_score\x18\x02 \x01(\x08:\x05\x66\x61lse\x12\x12\n\x06n_iter\x18\x03 \x01(\x05:\x02\x35\x30\x12\x14\n\x0crandom_state\x18\x04 \x01(\x05\x12\x11\n\x06n_jobs\x18\x05 \x01(\x05:\x01\x31\"\x8a\x02\n\x0fXgbTuningParams\x12\x14\n\x0cn_estimators\x18\x01 \x03(\x05\x12\x11\n\tmax_depth\x18\x02 \x03(\x05\x12\x15\n\rlearning_rate\x18\x03 \x03(\x02\x12\x11\n\tobjective\x18\x04 \x03(\t\x12\x0f\n\x07\x62ooster\x18\x05 \x03(\t\x12\r\n\x05gamma\x18\x06 \x03(\x02\x12\x18\n\x10min_child_weight\x18\x07 \x03(\x02\x12\x16\n\x0emax_delta_step\x18\x08 \x03(\x05\x12\x11\n\tsubsample\x18\t \x03(\x02\x12\x18\n\x10\x63olsample_bytree\x18\n \x03(\x02\x12\x11\n\treg_alpha\x18\x0b \x03(\x02\x12\x12\n\nreg_lambda\x18\x0c \x03(\x02\"\x96\x02\n\x10LgbmTuningParams\x12\x14\n\x0cn_estimators\x18\x01 \x03(\x05\x12\x11\n\tmax_depth\x18\x02 \x03(\x05\x12\x15\n\rlearning_rate\x18\x03 \x03(\x02\x12\x11\n\tobjective\x18\x04 \x03(\t\x12\x15\n\rboosting_type\x18\x05 \x03(\t\x12\x16\n\x0emin_split_gain\x18\x06 \x03(\x02\x12\x18\n\x10min_child_weight\x18\x07 \x03(\x02\x12\x12\n\nnum_leaves\x18\x08 \x03(\x05\x12\x11\n\tsubsample\x18\t \x03(\x02\x12\x18\n\x10\x63olsample_bytree\x18\n \x03(\x02\x12\x11\n\treg_alpha\x18\x0b \x03(\x02\x12\x12\n\nreg_lambda\x18\x0c \x03(\x02\"\xbc\x01\n\x0cTuningConfig\x12\x1e\n\x06search\x18\x01 \x02(\x0b\x32\x0e.config.Search\x12\x34\n\x11xgb_tuning_params\x18\x02 \x01(\x0b\x32\x17.config.XgbTuningParamsH\x00\x12\x36\n\x12lgbm_tuning_params\x18\x03 \x01(\x0b\x32\x18.config.LgbmTuningParamsH\x00\x12\r\n\x05score\x18\x04 \x02(\tB\x0f\n\rtuning_params'
 )
 
 
@@ -697,6 +697,506 @@ _SALESCONFIG = _descriptor.Descriptor(
   serialized_end=1697,
 )
 
+
+_SEARCH = _descriptor.Descriptor(
+  name='Search',
+  full_name='config.Search',
+  filename=None,
+  file=DESCRIPTOR,
+  containing_type=None,
+  create_key=_descriptor._internal_create_key,
+  fields=[
+    _descriptor.FieldDescriptor(
+      name='name', full_name='config.Search.name', index=0,
+      number=1, type=9, cpp_type=9, label=2,
+      has_default_value=False, default_value=b"".decode('utf-8'),
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='grid_params', full_name='config.Search.grid_params', index=1,
+      number=2, type=11, cpp_type=10, label=1,
+      has_default_value=False, default_value=None,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='random_params', full_name='config.Search.random_params', index=2,
+      number=3, type=11, cpp_type=10, label=1,
+      has_default_value=False, default_value=None,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='bayes_params', full_name='config.Search.bayes_params', index=3,
+      number=4, type=11, cpp_type=10, label=1,
+      has_default_value=False, default_value=None,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+  ],
+  extensions=[
+  ],
+  nested_types=[],
+  enum_types=[
+  ],
+  serialized_options=None,
+  is_extendable=False,
+  syntax='proto2',
+  extension_ranges=[],
+  oneofs=[
+    _descriptor.OneofDescriptor(
+      name='params', full_name='config.Search.params',
+      index=0, containing_type=None,
+      create_key=_descriptor._internal_create_key,
+    fields=[]),
+  ],
+  serialized_start=1700,
+  serialized_end=1885,
+)
+
+
+_GRIDSEARCHPARAMS = _descriptor.Descriptor(
+  name='GridSearchParams',
+  full_name='config.GridSearchParams',
+  filename=None,
+  file=DESCRIPTOR,
+  containing_type=None,
+  create_key=_descriptor._internal_create_key,
+  fields=[
+    _descriptor.FieldDescriptor(
+      name='verbose', full_name='config.GridSearchParams.verbose', index=0,
+      number=1, type=5, cpp_type=1, label=1,
+      has_default_value=True, default_value=0,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='return_train_score', full_name='config.GridSearchParams.return_train_score', index=1,
+      number=2, type=8, cpp_type=7, label=1,
+      has_default_value=True, default_value=False,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='n_jobs', full_name='config.GridSearchParams.n_jobs', index=2,
+      number=3, type=5, cpp_type=1, label=1,
+      has_default_value=False, default_value=0,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+  ],
+  extensions=[
+  ],
+  nested_types=[],
+  enum_types=[
+  ],
+  serialized_options=None,
+  is_extendable=False,
+  syntax='proto2',
+  extension_ranges=[],
+  oneofs=[
+  ],
+  serialized_start=1887,
+  serialized_end=1976,
+)
+
+
+_RANDOMSEARCHPARAMS = _descriptor.Descriptor(
+  name='RandomSearchParams',
+  full_name='config.RandomSearchParams',
+  filename=None,
+  file=DESCRIPTOR,
+  containing_type=None,
+  create_key=_descriptor._internal_create_key,
+  fields=[
+    _descriptor.FieldDescriptor(
+      name='verbose', full_name='config.RandomSearchParams.verbose', index=0,
+      number=1, type=5, cpp_type=1, label=1,
+      has_default_value=True, default_value=0,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='return_train_score', full_name='config.RandomSearchParams.return_train_score', index=1,
+      number=2, type=8, cpp_type=7, label=1,
+      has_default_value=True, default_value=False,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='n_iter', full_name='config.RandomSearchParams.n_iter', index=2,
+      number=3, type=5, cpp_type=1, label=1,
+      has_default_value=True, default_value=10,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='random_state', full_name='config.RandomSearchParams.random_state', index=3,
+      number=4, type=5, cpp_type=1, label=1,
+      has_default_value=False, default_value=0,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='n_jobs', full_name='config.RandomSearchParams.n_jobs', index=4,
+      number=5, type=5, cpp_type=1, label=1,
+      has_default_value=False, default_value=0,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+  ],
+  extensions=[
+  ],
+  nested_types=[],
+  enum_types=[
+  ],
+  serialized_options=None,
+  is_extendable=False,
+  syntax='proto2',
+  extension_ranges=[],
+  oneofs=[
+  ],
+  serialized_start=1979,
+  serialized_end=2112,
+)
+
+
+_BAYESSEARCHPARAMS = _descriptor.Descriptor(
+  name='BayesSearchParams',
+  full_name='config.BayesSearchParams',
+  filename=None,
+  file=DESCRIPTOR,
+  containing_type=None,
+  create_key=_descriptor._internal_create_key,
+  fields=[
+    _descriptor.FieldDescriptor(
+      name='verbose', full_name='config.BayesSearchParams.verbose', index=0,
+      number=1, type=5, cpp_type=1, label=1,
+      has_default_value=True, default_value=0,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='return_train_score', full_name='config.BayesSearchParams.return_train_score', index=1,
+      number=2, type=8, cpp_type=7, label=1,
+      has_default_value=True, default_value=False,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='n_iter', full_name='config.BayesSearchParams.n_iter', index=2,
+      number=3, type=5, cpp_type=1, label=1,
+      has_default_value=True, default_value=50,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='random_state', full_name='config.BayesSearchParams.random_state', index=3,
+      number=4, type=5, cpp_type=1, label=1,
+      has_default_value=False, default_value=0,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='n_jobs', full_name='config.BayesSearchParams.n_jobs', index=4,
+      number=5, type=5, cpp_type=1, label=1,
+      has_default_value=True, default_value=1,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+  ],
+  extensions=[
+  ],
+  nested_types=[],
+  enum_types=[
+  ],
+  serialized_options=None,
+  is_extendable=False,
+  syntax='proto2',
+  extension_ranges=[],
+  oneofs=[
+  ],
+  serialized_start=2115,
+  serialized_end=2250,
+)
+
+
+_XGBTUNINGPARAMS = _descriptor.Descriptor(
+  name='XgbTuningParams',
+  full_name='config.XgbTuningParams',
+  filename=None,
+  file=DESCRIPTOR,
+  containing_type=None,
+  create_key=_descriptor._internal_create_key,
+  fields=[
+    _descriptor.FieldDescriptor(
+      name='n_estimators', full_name='config.XgbTuningParams.n_estimators', index=0,
+      number=1, type=5, cpp_type=1, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='max_depth', full_name='config.XgbTuningParams.max_depth', index=1,
+      number=2, type=5, cpp_type=1, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='learning_rate', full_name='config.XgbTuningParams.learning_rate', index=2,
+      number=3, type=2, cpp_type=6, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='objective', full_name='config.XgbTuningParams.objective', index=3,
+      number=4, type=9, cpp_type=9, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='booster', full_name='config.XgbTuningParams.booster', index=4,
+      number=5, type=9, cpp_type=9, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='gamma', full_name='config.XgbTuningParams.gamma', index=5,
+      number=6, type=2, cpp_type=6, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='min_child_weight', full_name='config.XgbTuningParams.min_child_weight', index=6,
+      number=7, type=2, cpp_type=6, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='max_delta_step', full_name='config.XgbTuningParams.max_delta_step', index=7,
+      number=8, type=5, cpp_type=1, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='subsample', full_name='config.XgbTuningParams.subsample', index=8,
+      number=9, type=2, cpp_type=6, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='colsample_bytree', full_name='config.XgbTuningParams.colsample_bytree', index=9,
+      number=10, type=2, cpp_type=6, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='reg_alpha', full_name='config.XgbTuningParams.reg_alpha', index=10,
+      number=11, type=2, cpp_type=6, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='reg_lambda', full_name='config.XgbTuningParams.reg_lambda', index=11,
+      number=12, type=2, cpp_type=6, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+  ],
+  extensions=[
+  ],
+  nested_types=[],
+  enum_types=[
+  ],
+  serialized_options=None,
+  is_extendable=False,
+  syntax='proto2',
+  extension_ranges=[],
+  oneofs=[
+  ],
+  serialized_start=2253,
+  serialized_end=2519,
+)
+
+
+_LGBMTUNINGPARAMS = _descriptor.Descriptor(
+  name='LgbmTuningParams',
+  full_name='config.LgbmTuningParams',
+  filename=None,
+  file=DESCRIPTOR,
+  containing_type=None,
+  create_key=_descriptor._internal_create_key,
+  fields=[
+    _descriptor.FieldDescriptor(
+      name='n_estimators', full_name='config.LgbmTuningParams.n_estimators', index=0,
+      number=1, type=5, cpp_type=1, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='max_depth', full_name='config.LgbmTuningParams.max_depth', index=1,
+      number=2, type=5, cpp_type=1, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='learning_rate', full_name='config.LgbmTuningParams.learning_rate', index=2,
+      number=3, type=2, cpp_type=6, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='objective', full_name='config.LgbmTuningParams.objective', index=3,
+      number=4, type=9, cpp_type=9, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='boosting_type', full_name='config.LgbmTuningParams.boosting_type', index=4,
+      number=5, type=9, cpp_type=9, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='min_split_gain', full_name='config.LgbmTuningParams.min_split_gain', index=5,
+      number=6, type=2, cpp_type=6, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='min_child_weight', full_name='config.LgbmTuningParams.min_child_weight', index=6,
+      number=7, type=2, cpp_type=6, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='num_leaves', full_name='config.LgbmTuningParams.num_leaves', index=7,
+      number=8, type=5, cpp_type=1, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='subsample', full_name='config.LgbmTuningParams.subsample', index=8,
+      number=9, type=2, cpp_type=6, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='colsample_bytree', full_name='config.LgbmTuningParams.colsample_bytree', index=9,
+      number=10, type=2, cpp_type=6, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='reg_alpha', full_name='config.LgbmTuningParams.reg_alpha', index=10,
+      number=11, type=2, cpp_type=6, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='reg_lambda', full_name='config.LgbmTuningParams.reg_lambda', index=11,
+      number=12, type=2, cpp_type=6, label=3,
+      has_default_value=False, default_value=[],
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+  ],
+  extensions=[
+  ],
+  nested_types=[],
+  enum_types=[
+  ],
+  serialized_options=None,
+  is_extendable=False,
+  syntax='proto2',
+  extension_ranges=[],
+  oneofs=[
+  ],
+  serialized_start=2522,
+  serialized_end=2800,
+)
+
+
+_TUNINGCONFIG = _descriptor.Descriptor(
+  name='TuningConfig',
+  full_name='config.TuningConfig',
+  filename=None,
+  file=DESCRIPTOR,
+  containing_type=None,
+  create_key=_descriptor._internal_create_key,
+  fields=[
+    _descriptor.FieldDescriptor(
+      name='search', full_name='config.TuningConfig.search', index=0,
+      number=1, type=11, cpp_type=10, label=2,
+      has_default_value=False, default_value=None,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='xgb_tuning_params', full_name='config.TuningConfig.xgb_tuning_params', index=1,
+      number=2, type=11, cpp_type=10, label=1,
+      has_default_value=False, default_value=None,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='lgbm_tuning_params', full_name='config.TuningConfig.lgbm_tuning_params', index=2,
+      number=3, type=11, cpp_type=10, label=1,
+      has_default_value=False, default_value=None,
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+    _descriptor.FieldDescriptor(
+      name='score', full_name='config.TuningConfig.score', index=3,
+      number=4, type=9, cpp_type=9, label=2,
+      has_default_value=False, default_value=b"".decode('utf-8'),
+      message_type=None, enum_type=None, containing_type=None,
+      is_extension=False, extension_scope=None,
+      serialized_options=None, file=DESCRIPTOR,  create_key=_descriptor._internal_create_key),
+  ],
+  extensions=[
+  ],
+  nested_types=[],
+  enum_types=[
+  ],
+  serialized_options=None,
+  is_extendable=False,
+  syntax='proto2',
+  extension_ranges=[],
+  oneofs=[
+    _descriptor.OneofDescriptor(
+      name='tuning_params', full_name='config.TuningConfig.tuning_params',
+      index=0, containing_type=None,
+      create_key=_descriptor._internal_create_key,
+    fields=[]),
+  ],
+  serialized_start=2803,
+  serialized_end=2991,
+)
+
 _MODELWRAPPER.fields_by_name['keras_params'].message_type = _MODELWRAPPERKERASPARAMS
 _MODELWRAPPER.fields_by_name['lgbm_params'].message_type = _MODELWRAPPERLGBMPARAMS
 _MODELWRAPPER.fields_by_name['xgb_params'].message_type = _MODELWRAPPERXGBPARAMS
@@ -729,6 +1229,27 @@ _CONFIG.fields_by_name['sales_config'].message_type = _SALESCONFIG
 _CONFIG.oneofs_by_name['project_specific_params'].fields.append(
   _CONFIG.fields_by_name['sales_config'])
 _CONFIG.fields_by_name['sales_config'].containing_oneof = _CONFIG.oneofs_by_name['project_specific_params']
+_SEARCH.fields_by_name['grid_params'].message_type = _GRIDSEARCHPARAMS
+_SEARCH.fields_by_name['random_params'].message_type = _RANDOMSEARCHPARAMS
+_SEARCH.fields_by_name['bayes_params'].message_type = _BAYESSEARCHPARAMS
+_SEARCH.oneofs_by_name['params'].fields.append(
+  _SEARCH.fields_by_name['grid_params'])
+_SEARCH.fields_by_name['grid_params'].containing_oneof = _SEARCH.oneofs_by_name['params']
+_SEARCH.oneofs_by_name['params'].fields.append(
+  _SEARCH.fields_by_name['random_params'])
+_SEARCH.fields_by_name['random_params'].containing_oneof = _SEARCH.oneofs_by_name['params']
+_SEARCH.oneofs_by_name['params'].fields.append(
+  _SEARCH.fields_by_name['bayes_params'])
+_SEARCH.fields_by_name['bayes_params'].containing_oneof = _SEARCH.oneofs_by_name['params']
+_TUNINGCONFIG.fields_by_name['search'].message_type = _SEARCH
+_TUNINGCONFIG.fields_by_name['xgb_tuning_params'].message_type = _XGBTUNINGPARAMS
+_TUNINGCONFIG.fields_by_name['lgbm_tuning_params'].message_type = _LGBMTUNINGPARAMS
+_TUNINGCONFIG.oneofs_by_name['tuning_params'].fields.append(
+  _TUNINGCONFIG.fields_by_name['xgb_tuning_params'])
+_TUNINGCONFIG.fields_by_name['xgb_tuning_params'].containing_oneof = _TUNINGCONFIG.oneofs_by_name['tuning_params']
+_TUNINGCONFIG.oneofs_by_name['tuning_params'].fields.append(
+  _TUNINGCONFIG.fields_by_name['lgbm_tuning_params'])
+_TUNINGCONFIG.fields_by_name['lgbm_tuning_params'].containing_oneof = _TUNINGCONFIG.oneofs_by_name['tuning_params']
 DESCRIPTOR.message_types_by_name['DataLoader'] = _DATALOADER
 DESCRIPTOR.message_types_by_name['ModelWrapperKerasParams'] = _MODELWRAPPERKERASPARAMS
 DESCRIPTOR.message_types_by_name['ModelWrapperLgbmParams'] = _MODELWRAPPERLGBMPARAMS
@@ -741,6 +1262,13 @@ DESCRIPTOR.message_types_by_name['Trainer'] = _TRAINER
 DESCRIPTOR.message_types_by_name['Saver'] = _SAVER
 DESCRIPTOR.message_types_by_name['Config'] = _CONFIG
 DESCRIPTOR.message_types_by_name['SalesConfig'] = _SALESCONFIG
+DESCRIPTOR.message_types_by_name['Search'] = _SEARCH
+DESCRIPTOR.message_types_by_name['GridSearchParams'] = _GRIDSEARCHPARAMS
+DESCRIPTOR.message_types_by_name['RandomSearchParams'] = _RANDOMSEARCHPARAMS
+DESCRIPTOR.message_types_by_name['BayesSearchParams'] = _BAYESSEARCHPARAMS
+DESCRIPTOR.message_types_by_name['XgbTuningParams'] = _XGBTUNINGPARAMS
+DESCRIPTOR.message_types_by_name['LgbmTuningParams'] = _LGBMTUNINGPARAMS
+DESCRIPTOR.message_types_by_name['TuningConfig'] = _TUNINGCONFIG
 _sym_db.RegisterFileDescriptor(DESCRIPTOR)
 
 DataLoader = _reflection.GeneratedProtocolMessageType('DataLoader', (_message.Message,), {
@@ -826,6 +1354,55 @@ SalesConfig = _reflection.GeneratedProtocolMessageType('SalesConfig', (_message.
   # @@protoc_insertion_point(class_scope:config.SalesConfig)
   })
 _sym_db.RegisterMessage(SalesConfig)
+
+Search = _reflection.GeneratedProtocolMessageType('Search', (_message.Message,), {
+  'DESCRIPTOR' : _SEARCH,
+  '__module__' : 'config_pb2'
+  # @@protoc_insertion_point(class_scope:config.Search)
+  })
+_sym_db.RegisterMessage(Search)
+
+GridSearchParams = _reflection.GeneratedProtocolMessageType('GridSearchParams', (_message.Message,), {
+  'DESCRIPTOR' : _GRIDSEARCHPARAMS,
+  '__module__' : 'config_pb2'
+  # @@protoc_insertion_point(class_scope:config.GridSearchParams)
+  })
+_sym_db.RegisterMessage(GridSearchParams)
+
+RandomSearchParams = _reflection.GeneratedProtocolMessageType('RandomSearchParams', (_message.Message,), {
+  'DESCRIPTOR' : _RANDOMSEARCHPARAMS,
+  '__module__' : 'config_pb2'
+  # @@protoc_insertion_point(class_scope:config.RandomSearchParams)
+  })
+_sym_db.RegisterMessage(RandomSearchParams)
+
+BayesSearchParams = _reflection.GeneratedProtocolMessageType('BayesSearchParams', (_message.Message,), {
+  'DESCRIPTOR' : _BAYESSEARCHPARAMS,
+  '__module__' : 'config_pb2'
+  # @@protoc_insertion_point(class_scope:config.BayesSearchParams)
+  })
+_sym_db.RegisterMessage(BayesSearchParams)
+
+XgbTuningParams = _reflection.GeneratedProtocolMessageType('XgbTuningParams', (_message.Message,), {
+  'DESCRIPTOR' : _XGBTUNINGPARAMS,
+  '__module__' : 'config_pb2'
+  # @@protoc_insertion_point(class_scope:config.XgbTuningParams)
+  })
+_sym_db.RegisterMessage(XgbTuningParams)
+
+LgbmTuningParams = _reflection.GeneratedProtocolMessageType('LgbmTuningParams', (_message.Message,), {
+  'DESCRIPTOR' : _LGBMTUNINGPARAMS,
+  '__module__' : 'config_pb2'
+  # @@protoc_insertion_point(class_scope:config.LgbmTuningParams)
+  })
+_sym_db.RegisterMessage(LgbmTuningParams)
+
+TuningConfig = _reflection.GeneratedProtocolMessageType('TuningConfig', (_message.Message,), {
+  'DESCRIPTOR' : _TUNINGCONFIG,
+  '__module__' : 'config_pb2'
+  # @@protoc_insertion_point(class_scope:config.TuningConfig)
+  })
+_sym_db.RegisterMessage(TuningConfig)
 
 
 # @@protoc_insertion_point(module_scope)
