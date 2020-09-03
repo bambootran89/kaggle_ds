@@ -148,8 +148,8 @@ class BaseBoostingTrainer(BaseTrainer):
             **self.train_params,
         }
 
-        search_cls = factory.create(tuning_config.search.name)
-        search = search_cls(
+        searcher_cls = factory.create(tuning_config.searcher.name)
+        searcher = searcher_cls(
             self.model_wrapper.model,
             tuning_params,
             cv=ps,
@@ -158,12 +158,12 @@ class BaseBoostingTrainer(BaseTrainer):
         )
 
         assert (
-            search.search is not None
-        ), "Search class must be declared in BaseSearch subclasses"
+            searcher.search is not None
+        ), "Search class must be declared in BaseSearcher subclasses"
 
-        search.fit(cv_feature, cv_label)
-        search.create_report()
-        search.save_model(model_dir, phase)
+        searcher.fit(cv_feature, cv_label)
+        searcher.create_report()
+        searcher.save_model(model_dir, phase)
 
 
 class LgbmTrainer(BaseBoostingTrainer):

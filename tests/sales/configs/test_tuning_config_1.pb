@@ -1,5 +1,5 @@
-search {
-  name: "vk.base.search.BayesSearch"
+searcher {
+  name: "vk.base.searchers.BayesSearcher"
   bayes_params {
     verbose: 1
     return_train_score: true

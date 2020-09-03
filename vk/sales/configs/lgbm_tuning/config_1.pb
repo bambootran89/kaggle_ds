@@ -1,5 +1,5 @@
-search {
-  name: "vk.base.search.GridSearch"
+searcher {
+  name: "vk.base.searchers.GridSearcher"
   grid_params {
     verbose: 1
     return_train_score: true

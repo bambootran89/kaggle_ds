@@ -7,7 +7,7 @@ from skopt import BayesSearchCV
 from vk.utils.utils import save_as_pickle
 
 
-class BaseSearch(ABC):
+class BaseSearcher(ABC):
     def __init__(self, estimator, tuning_params, cv, tuning_config, fit_params):
         self.estimator = estimator
         self.tuning_params = tuning_params
@@ -40,12 +40,12 @@ class BaseSearch(ABC):
         save_as_pickle(self.search.best_estimator_, model_dir, phase)
 
 
-class GridSearch(BaseSearch):
+class GridSearcher(BaseSearcher):
     def __init__(self, estimator, tuning_params, cv, tuning_config, fit_params):
-        super(GridSearch, self).__init__(
+        super(GridSearcher, self).__init__(
             estimator, tuning_params, cv, tuning_config, fit_params
         )
-        self.search_params = self.tuning_config.search.grid_params
+        self.search_params = self.tuning_config.searcher.grid_params
         self.search = GridSearchCV(
             self.estimator,
             self.tuning_params,
@@ -58,16 +58,16 @@ class GridSearch(BaseSearch):
         self.search.fit(feature, label, **self.fit_params)
 
 
-class RandomSearch(BaseSearch):
+class RandomSearcher(BaseSearcher):
     def __init__(self, estimator, tuning_params, cv, tuning_config, fit_params):
-        super(RandomSearch, self).__init__(
+        super(RandomSearcher, self).__init__(
             estimator, tuning_params, cv, tuning_config, fit_params
         )
-        self.search_params = self.tuning_config.search.random_params
+        self.search_params = self.tuning_config.searcher.random_params
         self.search = RandomizedSearchCV(
             self.estimator,
             self.tuning_params,
-            cv=cv,
+            cv=self.cv,
             scoring=self.tuning_config.score,
             **self.search_params
         )
@@ -76,12 +76,12 @@ class RandomSearch(BaseSearch):
         self.search.fit(feature, label, **self.fit_params)
 
 
-class BayesSearch(BaseSearch):
+class BayesSearcher(BaseSearcher):
     def __init__(self, estimator, tuning_params, cv, tuning_config, fit_params):
-        super(BayesSearch, self).__init__(
+        super(BayesSearcher, self).__init__(
             estimator, tuning_params, cv, tuning_config, fit_params
         )
-        self.search_params = self.tuning_config.search.bayes_params
+        self.search_params = self.tuning_config.searcher.bayes_params
         self.tuning_params = {k: tuple(v) for k, v in self.tuning_params.items()}
         self.search = BayesSearchCV(
             self.estimator,
