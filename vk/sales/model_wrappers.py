@@ -72,24 +72,7 @@ class LGBMModelWrapper(ModelWrapper):
     def __init__(self, config):
         super(LGBMModelWrapper, self).__init__(config)
         self.params = self.config.model_wrapper.lgbm_params.toDict()
-        self.model = LGBMRegressor(
-            objective=self.params.get("objective"),
-            boosting_type=self.params.get("boosting_type", "gbdt"),
-            num_leaves=self.params.get("num_leaves", 13),
-            colsample_bytree=self.params.get("colsample_bytree", 0.8234),
-            min_child_samples=self.params.get("min_child_samples", 299),
-            min_child_weight=self.params.get("min_child_weight", 0.1),
-            min_split_gain=self.params.get("min_split_gain", 0.0),
-            max_depth=self.params.get("max_depth", -1),
-            reg_alpha=self.params.get("reg_alpha", 2),
-            reg_lambda=self.params.get("reg_lambda", 5),
-            subsample_freq=self.params.get("subsample_freq", 1),
-            subsample=self.params.get("subsample", 0.855),
-            subsample_for_bin=self.params.get("subsample_for_bin", 200000),
-            learning_rate=self.params.get("learning_rate", 0.1),
-            n_estimators=self.params.get("n_estimators", 5000),
-            random_state=self.params.get("random_state", 42),
-        )
+        self.model = LGBMRegressor(**self.params)
         self.name = "lgbm"
 
     def show_feature_importance(self, importance_type: str = "gain"):
