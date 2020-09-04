@@ -5,7 +5,6 @@ import pandas as pd
 
 from vk.base import model_wrappers
 from vk.utils import factory
-from vk.utils.utils import load_pickle
 
 
 class ModelWrapper(model_wrappers.BaseModelWrapper):
@@ -23,9 +22,6 @@ class ModelWrapper(model_wrappers.BaseModelWrapper):
             result = metric_func(labels, pred_labels)
             eval_metrics[metric] = result
         return eval_metrics
-
-    def load_model(self, model_path: str):
-        self.model = load_pickle(model_path)
 
     def predict(self, dataset):
         return np.clip(self.model.predict(dataset), 0, 20)
