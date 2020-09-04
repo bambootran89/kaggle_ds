@@ -18,6 +18,13 @@ model_wrapper {
         reg_alpha: 3
         min_split_gain: 0.1
         n_estimators: 800
+        min_child_samples: 299
+        min_child_weight: 0.1
+        reg_lambda: 5
+        subsample_freq: 1
+        subsample_for_bin: 200000
+        learning_rate: 0.1
+        random_state: 42
     }
 }
 trainer {
