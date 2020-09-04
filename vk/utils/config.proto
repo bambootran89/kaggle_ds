@@ -25,7 +25,10 @@ message ModelWrapperLgbmParams {
     optional float min_split_gain = 9;
     optional float reg_lambda = 10;
     optional float min_child_weight = 11;
-    optional float min_child_samples = 12;
+    optional int32 min_child_samples = 12;
+    optional int32 random_state = 13 [default = 42];
+    optional int32 subsample_freq = 14;
+    optional int32 subsample_for_bin = 15;
 }
 
 message ModelWrapperXgbParams {
@@ -40,6 +43,7 @@ message ModelWrapperXgbParams {
     optional float reg_lambda = 9;
     optional float learning_rate = 10;
     optional float min_child_weight = 11;
+    optional int32 seed = 12 [default = 42];
 }
 
 message ModelWrapper {

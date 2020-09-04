@@ -8,6 +8,16 @@ model_wrapper {
     xgb_params {
         max_depth: 5
         n_estimators: 200
+        max_depth: 18
+        n_estimators: 1000
+        min_child_weight: 0.75
+        colsample_bytree: 0.8
+        subsample: 0.6
+        gamma: 0.0
+        reg_alpha: 0.0
+        reg_lambda: 1.0
+        learning_rate: 0.1
+        seed: 42
     }
 }
 trainer {

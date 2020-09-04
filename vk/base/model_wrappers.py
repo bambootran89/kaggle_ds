@@ -51,18 +51,12 @@ class BaseModelWrapper(ABC):
 class LgbmClassifierModelWrapper(BaseModelWrapper):
     def __init__(self, config):
         super(LgbmClassifierModelWrapper, self).__init__(config)
-        self.params = self.config.model_wrapper.lgbm_params.toDict()
+        self.params = self.config.model_wrapper.lgbm_params
         self.build_model()
         self.name = "lgbm"
 
     def build_model(self):
-        self.model = LGBMClassifier(
-            boosting_type=self.params.get("bossting_type", "gbdt"),
-            num_leaves=self.params.get("num_leaves", 31),
-            max_depth=self.params.get("max_depth", -1),
-            learning_rate=self.params.get("learning_rate", 0.1),
-            n_estimators=self.params.get("n_estimators", 100),
-        )
+        self.model = LGBMClassifier(**self.params)
 
     def predict_ds(self, dataset):
         return self.model.predict(dataset)
