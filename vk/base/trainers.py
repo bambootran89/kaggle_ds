@@ -9,7 +9,7 @@ from sklearn.model_selection import PredefinedSplit
 
 from vk.base import data_loaders, model_wrappers
 from vk.utils import factory
-from vk.utils.config import get_config_from_json
+from vk.utils.config import process_config_pb
 from vk.utils.dataset import extract_feature_label
 from vk.utils.utils import save_as_pickle
 
@@ -93,6 +93,9 @@ class BaseBoostingTrainer(BaseTrainer):
     ):
         pass
 
+    def _get_tuning_params(self, tuning_config):
+        pass
+
     def train(self, model_dir: str) -> None:
         assert (
             self.train_params is not None
@@ -126,8 +129,12 @@ class BaseBoostingTrainer(BaseTrainer):
             self.data_loader.get_val_ds(), self.data_loader.label_col
         )
 
-        tuning_config, _, _ = get_config_from_json(path_to_tuning_config)
-        params = tuning_config.params
+        tuning_config = process_config_pb(path_to_tuning_config, is_tuning_config=True)
+        tuning_params = self._get_tuning_params(tuning_config)
+
+        assert (
+            tuning_params is not None
+        ), "_get_tuning_params must be declared in BaseBoostingTrainer subclasses"
 
         cv_feature = pd.concat([train_feature, val_feature], ignore_index=True)
         cv_label = pd.concat([train_label, val_label], ignore_index=True)
@@ -141,43 +148,22 @@ class BaseBoostingTrainer(BaseTrainer):
             **self.train_params,
         }
 
-        search_cls = factory.create(tuning_config.search.cls)
-        if "BayesSearchCV" in tuning_config.search.cls:
-            params = {k: tuple(v) for k, v in params.items()}
-            search = search_cls(
-                self.model_wrapper.model,
-                params,
-                cv=ps,
-                scoring=tuning_config.score,
-                fit_params=fit_params,
-                **tuning_config.search.kargs,
-            )
-            search.fit(cv_feature, cv_label)
-        else:
-            search = search_cls(
-                self.model_wrapper.model,
-                params,
-                cv=ps,
-                scoring=tuning_config.score,
-                **tuning_config.search.kargs,
-            )
-            search.fit(cv_feature, cv_label, **fit_params)
+        searcher_cls = factory.create(tuning_config.searcher.name)
+        searcher = searcher_cls(
+            self.model_wrapper.model,
+            tuning_params,
+            cv=ps,
+            tuning_config=tuning_config,
+            fit_params=fit_params,
+        )
 
-        model = search.best_estimator_
-        best_idx = search.best_index_
+        assert (
+            searcher.search is not None
+        ), "Search class must be declared in BaseSearcher subclasses"
 
-        # create report
-        cv_results = pd.DataFrame(search.cv_results_)
-        cv_mean = abs(cv_results.loc[best_idx, "mean_test_score"])
-        cv_std = cv_results.loc[best_idx, "std_test_score"]
-        print("----------------------")
-        print(model)
-        print("----------------------")
-        print("best params: ", search.best_params_)
-        print("----------------------")
-        print("cross_val: mean=", cv_mean, ", std=", cv_std)
-
-        save_as_pickle(model, model_dir, phase)
+        searcher.fit(cv_feature, cv_label)
+        searcher.create_report()
+        searcher.save_model(model_dir, phase)
 
 
 class LgbmTrainer(BaseBoostingTrainer):
@@ -209,6 +195,9 @@ class LgbmTrainer(BaseBoostingTrainer):
             **self.train_params,
         )
 
+    def _get_tuning_params(self, tuning_config):
+        return tuning_config.lgbm_tuning_params.toDict()
+
 
 class XGBTrainer(BaseBoostingTrainer):
     def __init__(
@@ -235,6 +224,9 @@ class XGBTrainer(BaseBoostingTrainer):
             eval_metric=self.config.metrics,
             **self.train_params,
         )
+
+    def _get_tuning_params(self, tuning_config):
+        return tuning_config.xgb_tuning_params.toDict()
 
 
 def _convert_second(seconds):
