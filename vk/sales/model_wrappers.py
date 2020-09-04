@@ -17,7 +17,7 @@ class ModelWrapper(model_wrappers.BaseModelWrapper):
     def evaluate_ds(self, dataset: Tuple[pd.DataFrame, pd.Series]) -> Dict[str, float]:
         eval_metrics = {}
         inputs, labels = dataset
-        pred_labels = self.post_predict(self.model.predict(inputs))
+        pred_labels = self.predict(inputs)
         for metric in self.metrics:
             metric_func = factory.create(f"vk.utils.metrics.{metric}")
             result = metric_func(labels, pred_labels)
@@ -27,11 +27,8 @@ class ModelWrapper(model_wrappers.BaseModelWrapper):
     def load_model(self, model_path: str):
         self.model = load_pickle(model_path)
 
-    def predict_ds(self, dataset):
+    def predict(self, dataset):
         return np.clip(self.model.predict(dataset), 0, 20)
-
-    def post_predict(self, predictions):
-        return np.clip(predictions, 0, 20)
 
 
 class XGBModelWrapper(ModelWrapper, model_wrappers.XGBRegressorModelWrapper):
