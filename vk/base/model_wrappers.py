@@ -3,9 +3,11 @@ from typing import List, Optional
 
 import numpy as np
 import tensorflow as tf
-from lightgbm import LGBMClassifier
+from lightgbm import LGBMClassifier, LGBMRegressor
+from xgboost import XGBClassifier, XGBRegressor
 
 from vk.utils import term_visualize
+from vk.utils.utils import is_gpu_available
 
 
 class BaseModelWrapper(ABC):
@@ -48,15 +50,16 @@ class BaseModelWrapper(ABC):
         self._feature_names = names
 
 
-class LgbmClassifierModelWrapper(BaseModelWrapper):
+class BaseLgbmModelWrapper(BaseModelWrapper):
     def __init__(self, config):
-        super(LgbmClassifierModelWrapper, self).__init__(config)
+        super(BaseLgbmModelWrapper, self).__init__(config)
         self.params = self.config.model_wrapper.lgbm_params
-        self.build_model()
+        self.model = self.build_model()
         self.name = "lgbm"
 
+    @abstractmethod
     def build_model(self):
-        self.model = LGBMClassifier(**self.params)
+        pass
 
     def predict_ds(self, dataset):
         return self.model.predict(dataset)
@@ -76,6 +79,41 @@ class LgbmClassifierModelWrapper(BaseModelWrapper):
             )
         }
         term_visualize.show_feature_importance(data)
+
+
+class LgbmClassifierModelWrapper(BaseLgbmModelWrapper):
+    def build_model(self):
+        return LGBMClassifier(**self.params)
+
+
+class LGBMRegressorModelWrapper(BaseLgbmModelWrapper):
+    def build_model(self):
+        return LGBMRegressor(**self.params)
+
+
+class BaseXgbModelWrapper(BaseModelWrapper):
+    def __init__(self, config):
+        super(BaseXgbModelWrapper, self).__init__(config)
+        self.params = self.config.model_wrapper.xgb_params.toDict()
+        self.tree_method = "gpu_hist" if is_gpu_available() else "auto"
+        self.model = self.build_model()
+        self.name = "xgboost"
+
+    def show_feature_importance(self, importance_type: str = "gain"):
+        # TODO: create a BaseXGBModelWrapper
+        term_visualize.show_feature_importance(
+            self.model.get_booster().get_score(importance_type=importance_type)
+        )
+
+
+class XGBRegressorModelWrapper(BaseXgbModelWrapper):
+    def build_model(self):
+        return XGBRegressor(tree_method=self.tree_method, **self.params)
+
+
+class XGBClassifierModelWrapper(BaseXgbModelWrapper):
+    def build_model(self):
+        return XGBClassifier(tree_method=self.tree_method, **self.params)
 
 
 class BaseKerasModelWrapper(BaseModelWrapper):
