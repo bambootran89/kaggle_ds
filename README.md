@@ -118,7 +118,7 @@ for Keras/Tf models, these methods return `tf.data.Dataset`.
 ### ModelWrapper
 
 * declare the model
-* `predict_ds()` to prediction a dataset
+* `predict()` to predict a data input
 * `evaluate_ds()` to evaluate prediction on a dataset based on metrics (defined in this class)
 * `load_model()` to load model from file/folder
 

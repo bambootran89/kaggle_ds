@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import List, Optional
+from typing import Iterable, List, Optional
 
 import numpy as np
 import tensorflow as tf
@@ -7,7 +7,7 @@ from lightgbm import LGBMClassifier, LGBMRegressor
 from xgboost import XGBClassifier, XGBRegressor
 
 from vk.utils import term_visualize
-from vk.utils.utils import is_gpu_available
+from vk.utils.utils import is_gpu_available, load_pickle
 
 
 class BaseModelWrapper(ABC):
@@ -18,7 +18,7 @@ class BaseModelWrapper(ABC):
         self.name = None
 
     @abstractmethod
-    def predict_ds(self, dataset):
+    def predict(self, data) -> Iterable:
         pass
 
     @abstractmethod
@@ -61,14 +61,14 @@ class BaseLgbmModelWrapper(BaseModelWrapper):
     def build_model(self):
         pass
 
-    def predict_ds(self, dataset):
-        return self.model.predict(dataset)
+    def predict(self, data):
+        return self.model.predict(data)
 
     def evaluate_ds(self, dataset):
         pass
 
-    def load_model(self, model_dir: str):
-        pass
+    def load_model(self, model_path: str):
+        self.model = load_pickle(model_path)
 
     def show_feature_importance(self, importance_type: str = "gain") -> None:
         data = {
@@ -98,6 +98,9 @@ class BaseXgbModelWrapper(BaseModelWrapper):
         self.tree_method = "gpu_hist" if is_gpu_available() else "auto"
         self.model = self.build_model()
         self.name = "xgboost"
+
+    def load_model(self, model_path: str):
+        self.model = load_pickle(model_path)
 
     def show_feature_importance(self, importance_type: str = "gain"):
         # TODO: create a BaseXGBModelWrapper
@@ -131,7 +134,7 @@ class BaseKerasModelWrapper(BaseModelWrapper):
         pass
 
     @abstractmethod
-    def post_predict(self, preds):
+    def _post_predict(self, preds):
         """Convert raw prediction to desired output.
 
         For metrics computation and creating submission.
@@ -148,15 +151,14 @@ class BaseKerasModelWrapper(BaseModelWrapper):
     def load_model(self, model_dir: str):
         self.model.load_weights(model_dir)
 
-    def predict_batch(self, inputs):
-        """Predict a batch."""
-        return self.post_predict(self.model(inputs))
+    def _predict_batch(self, inputs):
+        return self._post_predict(self.model(inputs))
 
-    def predict_ds(self, ds):
+    def predict(self, data):
         """Predict whole dataset."""
         preds = []
-        for batch in ds:
-            preds.append(self.predict_batch(batch).numpy())
+        for batch in data:
+            preds.append(self._predict_batch(batch).numpy())
 
         return np.concatenate(preds, axis=0)
 
@@ -173,7 +175,7 @@ class BaseKerasModelWrapper(BaseModelWrapper):
             loss = self.loss_object(labels, predictions)
             eval_loss(loss)
             for i in range(len(eval_metrics)):
-                eval_metrics[i].update_state(labels, self.post_predict(predictions))
+                eval_metrics[i].update_state(labels, self._post_predict(predictions))
         template = "Eval loss: {:0.4f}"
         for metric in eval_metrics:
             template += ", {}: {:0.4f}"  # name, value

@@ -51,6 +51,6 @@ class KerasModelWrapper(BaseKerasModelWrapper):
     def metrics(self, name_prefix: str) -> List[tf.keras.metrics.Metric]:
         return [tf.keras.metrics.BinaryAccuracy(name=f"{name_prefix}_acc")]
 
-    def post_predict(self, predictions):
-        # prediction is logits, need to convert it to probability
+    def _post_predict(self, predictions):
+        # prediction is logits, need to convert it to binary
         return tf.cast(tf.greater_equal(predictions, 0), tf.int8)
