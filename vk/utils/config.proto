@@ -43,6 +43,7 @@ message ModelWrapperXgbParams {
     optional float reg_lambda = 9;
     optional float learning_rate = 10;
     optional float min_child_weight = 11;
+    optional int32 seed = 12 [default = 42];
 }
 
 message ModelWrapper {
