@@ -7,7 +7,7 @@ from lightgbm import LGBMClassifier, LGBMRegressor
 from xgboost import XGBClassifier, XGBRegressor
 
 from vk.utils import term_visualize
-from vk.utils.utils import is_gpu_available
+from vk.utils.utils import is_gpu_available, load_pickle
 
 
 class BaseModelWrapper(ABC):
@@ -67,8 +67,8 @@ class BaseLgbmModelWrapper(BaseModelWrapper):
     def evaluate_ds(self, dataset):
         pass
 
-    def load_model(self, model_dir: str):
-        pass
+    def load_model(self, model_path: str):
+        self.model = load_pickle(model_path)
 
     def show_feature_importance(self, importance_type: str = "gain") -> None:
         data = {
@@ -98,6 +98,9 @@ class BaseXgbModelWrapper(BaseModelWrapper):
         self.tree_method = "gpu_hist" if is_gpu_available() else "auto"
         self.model = self.build_model()
         self.name = "xgboost"
+
+    def load_model(self, model_path: str):
+        self.model = load_pickle(model_path)
 
     def show_feature_importance(self, importance_type: str = "gain"):
         # TODO: create a BaseXGBModelWrapper
