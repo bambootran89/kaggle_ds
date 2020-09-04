@@ -1,17 +1,14 @@
-from abc import abstractmethod
 from typing import Dict, Tuple
 
 import numpy as np
 import pandas as pd
-from lightgbm import LGBMRegressor
-from xgboost import XGBRegressor
 
-from vk.base.model_wrappers import BaseModelWrapper
-from vk.utils import factory, term_visualize
-from vk.utils.utils import is_gpu_available, load_pickle
+from vk.base import model_wrappers
+from vk.utils import factory
+from vk.utils.utils import load_pickle
 
 
-class ModelWrapper(BaseModelWrapper):
+class ModelWrapper(model_wrappers.BaseModelWrapper):
     def __init__(self, config):
         super(ModelWrapper, self).__init__(config)
         self.metrics = self.config.metrics
@@ -32,42 +29,13 @@ class ModelWrapper(BaseModelWrapper):
     def predict_ds(self, dataset):
         return np.clip(self.model.predict(dataset), 0, 20)
 
-    @abstractmethod
-    def show_feature_importance(self, importance_type: str = "gain"):
-        pass
-
     def post_predict(self, predictions):
         return np.clip(predictions, 0, 20)
 
 
-class XGBModelWrapper(ModelWrapper):
-    def __init__(self, config):
-        super(XGBModelWrapper, self).__init__(config)
-        self.params = self.config.model_wrapper.xgb_params.toDict()
-        tree_method = "gpu_hist" if is_gpu_available() else "auto"
-        self.model = XGBRegressor(tree_method=tree_method, **self.params)
-        self.name = "xgboost"
-
-    def show_feature_importance(self, importance_type: str = "gain"):
-        # TODO: create a BaseXGBModelWrapper
-        term_visualize.show_feature_importance(
-            self.model.get_booster().get_score(importance_type=importance_type)
-        )
+class XGBModelWrapper(ModelWrapper, model_wrappers.XGBRegressorModelWrapper):
+    pass
 
 
-class LGBMModelWrapper(ModelWrapper):
-    def __init__(self, config):
-        super(LGBMModelWrapper, self).__init__(config)
-        self.params = self.config.model_wrapper.lgbm_params.toDict()
-        self.model = LGBMRegressor(**self.params)
-        self.name = "lgbm"
-
-    def show_feature_importance(self, importance_type: str = "gain"):
-        data = {
-            feature: importance
-            for (feature, importance) in zip(
-                self.feature_names,
-                self.model.booster_.feature_importance(importance_type=importance_type),
-            )
-        }
-        term_visualize.show_feature_importance(data)
+class LGBMModelWrapper(ModelWrapper, model_wrappers.LGBMRegressorModelWrapper):
+    pass
