@@ -9,6 +9,7 @@ from vk.utils.utils import load_pickle
 
 
 class ModelWrapper(model_wrappers.BaseModelWrapper):
+    # TODO: move generic methods in this class to base/model_wrappers
     def __init__(self, config):
         super(ModelWrapper, self).__init__(config)
         self.metrics = self.config.metrics
