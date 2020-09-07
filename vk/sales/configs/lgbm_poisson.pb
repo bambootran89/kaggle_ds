@@ -1,3 +1,4 @@
+config_name: "lgbm_full"
 data_loader {
     name: "vk.sales.data_loaders.Top3pDataLoader"
     data_dir: "data"

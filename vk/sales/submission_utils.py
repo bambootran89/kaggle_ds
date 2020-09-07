@@ -1,9 +1,6 @@
-import os
 import typing
 
 import pandas as pd
-
-from vk.utils.config import process_config_pb
 
 
 def postprocess_submission(submission_path: str, threshold_months: int = 0):
@@ -70,12 +67,6 @@ def create_weighted_average_submission(
 
         df[pred_col] += weight * df_2[pred_col]
     df.to_csv(res_submission_path, index=False)
-
-
-def get_submission_path_from_pb_config(config_path: str) -> str:
-    assert config_path.endswith(".pb")
-    config = process_config_pb(config_path)
-    return os.path.join("./submissions/", config.saver.submission_name + ".csv")
 
 
 if __name__ == "__main__":

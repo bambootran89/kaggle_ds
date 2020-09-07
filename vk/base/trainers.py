@@ -112,7 +112,7 @@ class BaseBoostingTrainer(BaseTrainer):
         )
         self._fit(train_data, val_data)
         self.model_wrapper.show_feature_importance()
-        save_as_pickle(self.model_wrapper.model, model_dir, "final")
+        save_as_pickle(self.model_wrapper.model, model_dir, "model")
 
     def hyperparam_tuning(
         self, path_to_tuning_config: str, model_dir: str, phase: str
