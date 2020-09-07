@@ -1,10 +1,10 @@
 import os
-import subprocess
 import typing
 
 import pandas as pd
 
 from vk.utils.logger import logger
+from vk.utils.utils import preview_file
 
 TRAIN_FILENAME = "Train.csv"
 TEST_FILENAME = "Test.csv"
@@ -38,7 +38,7 @@ class TinyDataset:
         df = self._read_csv(input_path)
         df = df.sample(n=self.num_train_customers, random_state=42)
         self._write_csv(df, output_path)
-        preview(output_path)
+        preview_file(output_path)
 
     def _process_test(self):
         input_path = os.path.join(self.input_dir, TEST_FILENAME)
@@ -47,7 +47,7 @@ class TinyDataset:
         df = df.sample(n=self.num_test_customers, random_state=42)
         self.test_customer_ids = df.ID.tolist()
         self._write_csv(df, output_path)
-        preview(output_path)
+        preview_file(output_path)
 
     def _process_sample_submission(self):
         input_path = os.path.join(self.input_dir, SAMPLE_SUBMISSION_FILENAME)
@@ -57,17 +57,7 @@ class TinyDataset:
         df = df[df["ID"].isin(self.test_customer_ids)]
         df.drop(columns=["ID"], inplace=True)
         self._write_csv(df, output_path)
-        preview(output_path)
-
-
-# TODO: move preview to a common place
-def preview(output_path: str) -> None:
-    logger.info("\nFirst 10 lines of {}:".format(output_path))
-    out = subprocess.getoutput(f"head -10 {output_path}")
-    logger.info(out)
-    logger.info("Num lines:")
-    out = subprocess.getoutput(f"wc -l {output_path}")
-    logger.info(out)
+        preview_file(output_path)
 
 
 if __name__ == "__main__":
