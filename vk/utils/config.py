@@ -1,7 +1,7 @@
 from dotmap import DotMap
 from google.protobuf import json_format, text_format
 
-from vk.utils import config_pb2, tuning_config_pb2
+from vk.utils.protos import config_pb2, tuning_config_pb2
 
 
 def process_config_pb(config_pb_file: str, is_tuning_config: bool = False):
