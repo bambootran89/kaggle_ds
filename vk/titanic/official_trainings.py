@@ -4,10 +4,8 @@ from vk.titanic.pipelines import Pipeline
 
 
 def train_keras():
-    config_file = "./configs/keras_config.json"
-    exp_name = "default"
-    pipeline = Pipeline(config_file)
-    pipeline.train(exp_name)
+    config_file = "./configs/keras.pb"
+    Pipeline(config_file).run()
 
 
 def train_lgbm():
