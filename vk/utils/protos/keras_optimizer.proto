@@ -1,0 +1,25 @@
+syntax = "proto2";
+
+package vk.utils.protos;
+
+
+message Adam {
+  optional float learning_rate = 1 [default = 0.001];
+  optional float beta_1 = 2 [default = 0.9];
+  optional float beta_2 = 3 [default = 0.999];
+  optional float epsilon = 4 [default = 1e-07];
+  optional bool amsgrad = 5 [default = false];
+}
+
+message SGD {
+  optional float learning_rate = 1 [default = 0.01];
+  optional float momentum = 2 [default = 0.0];
+  optional bool nesterov = 3 [default = false];
+}
+
+message Optimizer {
+  oneof optimizer {
+    Adam adam = 1;
+    SGD sdg = 2;
+  }
+}
