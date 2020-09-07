@@ -34,3 +34,14 @@ function sales_submit() {
 }
 
 alias sales_tune='2vk; cd $VK/vk/sales; python3 tuning.py --config_dir configs/xgb_config.json --save_name phase_1 --tuning_dir configs/xgb_tuning/config_1.json; cd -'
+
+
+function new_project () {
+    2vk;
+    ck vk;
+    mkdir $1;
+    cd $1;
+    mkdir configs data data_tiny
+    touch __init__.py data_loaders.py model_wrappers.py official_trainings.py
+    touch pipelines.py
+}
