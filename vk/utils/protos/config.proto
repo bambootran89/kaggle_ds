@@ -11,6 +11,7 @@ message DataLoader {
     required string data_dir = 2;
     optional bool force_preprocess = 3 [default = false];
     repeated string features_to_drop = 4;
+    optional int32 batch_size = 5;
 }
 
 message Saver {
