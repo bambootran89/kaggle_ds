@@ -1,7 +1,6 @@
 import os
 import tempfile
 import unittest
-from collections import Counter
 
 import pandas as pd
 
