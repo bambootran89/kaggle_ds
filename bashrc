@@ -8,7 +8,7 @@ alias vk_test='2vk; python3 -m pytest -s tests/; cd -'
 alias vk_build_proto='2vk; protoc -I=./ --python_out=./ ./vk/utils/protos/*.proto;'
 
 
-# TODO (tiep): fix aliases in https://gitlab.com/vnpt_kaggle_competitions/vnpt_kaggle_ds/-/merge_requests/22
+# TODO deprecate in favor of vk_train
 alias titanic_train='2vk; cd $VK/vk/titanic; python3 official_trainings.py --submit'
 
 function titanic_submit() {
@@ -21,6 +21,8 @@ function titanic_submit() {
     echo 'check submissions at https://www.kaggle.com/c/titanic/submissions'
 }
 
+# TODO: can we remove --submit?
+# TODO deprecate in favor of vk_train
 alias sales_train='2vk; cd $VK/vk/sales; python3 official_trainings.py --submit'
 
 function sales_submit() {
@@ -44,4 +46,9 @@ function new_project () {
     mkdir configs data data_tiny
     touch __init__.py data_loaders.py model_wrappers.py official_trainings.py
     touch pipelines.py
+}
+
+function vk_train () {
+    2vk;
+    cd $VK/vk/$1; python3 official_trainings.py
 }
