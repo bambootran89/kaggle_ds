@@ -7,6 +7,7 @@ from lightgbm import LGBMClassifier, LGBMRegressor
 from xgboost import XGBClassifier, XGBRegressor
 
 from vk.utils import term_visualize
+from vk.utils.logger import logger
 from vk.utils.utils import is_gpu_available, load_pickle
 
 
@@ -184,5 +185,5 @@ class BaseKerasModelWrapper(BaseModelWrapper):
         for metric in eval_metrics:
             format_list += [metric.name, metric.result()]
 
-        print(template.format(*format_list))
+        logger.info(template.format(*format_list))
         return [metric.result().numpy() for metric in eval_metrics]

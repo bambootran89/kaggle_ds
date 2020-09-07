@@ -11,6 +11,7 @@ from vk.base import data_loaders, model_wrappers
 from vk.utils import factory
 from vk.utils.config import process_config_pb
 from vk.utils.dataset import extract_feature_label
+from vk.utils.logger import logger
 from vk.utils.utils import save_as_pickle
 
 
@@ -39,9 +40,9 @@ class _KerasSaveModelCallback(tf.keras.callbacks.Callback):
         self.model_dir = model_dir
 
     def on_epoch_end(self, epoch, logs):
-        print("\nval/train: {:2f}".format(logs["val_loss"] / logs["loss"]))
+        logger.info("\nval/train: {:2f}".format(logs["val_loss"] / logs["loss"]))
         save_path = os.path.join(self.model_dir, f"epoch_{epoch + 1}")
-        print(f"Saving model to {save_path}")
+        logger.info(f"Saving model to {save_path}")
         self.model.save_weights(save_path)
 
 
