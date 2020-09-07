@@ -134,13 +134,12 @@ class BaseKerasModelWrapper(BaseModelWrapper):
     def metrics(self, name_prefix: str) -> List[tf.keras.metrics.Metric]:
         pass
 
-    @abstractmethod
     def _post_predict(self, preds):
         """Convert raw prediction to desired output.
 
         For metrics computation and creating submission.
         """
-        pass
+        return preds
 
     def show_feature_importance(self, importance_type: str = "gain") -> None:
         """
