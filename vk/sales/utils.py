@@ -4,6 +4,7 @@ import typing
 import pandas as pd
 
 from vk.utils.dirs import create_dirs
+from vk.utils.utils import preview_file
 
 SALES_TRAIN_FILENAME = "sales_train.csv"
 ITEMS_FILENAME = "items.csv"
@@ -56,7 +57,7 @@ class TinyDataset:
         filters = shop_filter & item_filter
         df = df[filters]
         self._write_csv(df, output_path)
-        preview(output_path)
+        preview_file(output_path)
 
     def _process_items(self):
         input_path = os.path.join(self.input_dir, ITEMS_FILENAME)
@@ -66,7 +67,7 @@ class TinyDataset:
         df = df[item_filter]
         self.item_category_ids = df["item_category_id"].unique()
         self._write_csv(df, output_path)
-        preview(output_path)
+        preview_file(output_path)
 
     def _process_item_categories(self):
         input_path = os.path.join(self.input_dir, ITEM_CATEGORIES_FILENAME)
@@ -76,7 +77,7 @@ class TinyDataset:
         df = df[item_filter]
         self.item_category_ids = df["item_category_id"].unique()
         self._write_csv(df, output_path)
-        preview(output_path)
+        preview_file(output_path)
 
     def _process_shops(self):
         input_path = os.path.join(self.input_dir, SHOPS_FILENAME)
@@ -85,7 +86,7 @@ class TinyDataset:
         item_filter = df["shop_id"].isin(self.shop_ids)
         df = df[item_filter]
         self._write_csv(df, output_path)
-        preview(output_path)
+        preview_file(output_path)
 
     def _process_stop_shops(self):
         input_path = os.path.join(self.input_dir, LAST_SELL_SHOPS_FILENAME)
@@ -94,7 +95,7 @@ class TinyDataset:
         shop_filter = df["shop_id"].isin(self.shop_ids)
         df = df[shop_filter]
         self._write_csv(df, output_path)
-        preview(output_path)
+        preview_file(output_path)
 
     def _process_stop_items(self):
         input_path = os.path.join(self.input_dir, LAST_SELL_ITMES_FILENAME)
@@ -103,7 +104,7 @@ class TinyDataset:
         item_filter = df["item_id"].isin(self.item_ids)
         df = df[item_filter]
         self._write_csv(df, output_path)
-        preview(output_path)
+        preview_file(output_path)
 
     def _process_last_sell_shop_item(self):
         input_path = os.path.join(self.input_dir, LAST_SELL_SHOP_ITEM_FILENAME)
@@ -114,7 +115,7 @@ class TinyDataset:
         shop_filter = df["shop_id"].isin(self.shop_ids)
         df = df[shop_filter]
         self._write_csv(df, output_path)
-        preview(output_path)
+        preview_file(output_path)
 
     def _process_tests(self):
         input_path = os.path.join(self.input_dir, TESTS_FILENAME)
@@ -126,7 +127,7 @@ class TinyDataset:
         df = df[filters]
         self.test_ids = df["ID"].unique()
         self._write_csv(df, output_path)
-        preview(output_path)
+        preview_file(output_path)
 
     def _process_sample_submission(self):
         input_path = os.path.join(self.input_dir, SAMPLE_SUBMISSION_FILENAME)
@@ -135,7 +136,7 @@ class TinyDataset:
         ID_filter = df["ID"].isin(self.test_ids)
         df = df[ID_filter]
         self._write_csv(df, output_path)
-        preview(output_path)
+        preview_file(output_path)
 
 
 def gen_last_sell_shops_items():
@@ -153,7 +154,7 @@ def gen_last_sell_shops_items():
     last_action_shop.columns = ["shop_id", "last_sell_day", "last_date_block_num"]
     last_sell_shop_path = os.path.join(data_dir, LAST_SELL_SHOPS_FILENAME)
     last_action_shop.to_csv(last_sell_shop_path, index=False)
-    preview(last_sell_shop_path)
+    preview_file(last_sell_shop_path)
 
     # get stop items
     items_outdate = sales_train.sort_values(["item_id", "datetime"]).drop_duplicates(
@@ -165,7 +166,7 @@ def gen_last_sell_shops_items():
     items_outdate.columns = ["item_id", "last_sell_day", "last_date_block_num"]
     last_sell_item_path = os.path.join(data_dir, LAST_SELL_ITMES_FILENAME)
     items_outdate.to_csv(last_sell_item_path, index=False)
-    preview(last_sell_item_path)
+    preview_file(last_sell_item_path)
 
     last_sell_shop_item = sales_train.sort_values(
         ["shop_id", "item_id", "datetime"]
@@ -181,14 +182,7 @@ def gen_last_sell_shops_items():
     ]
     last_sell_shop_item_path = os.path.join(data_dir, LAST_SELL_SHOP_ITEM_FILENAME)
     last_sell_shop_item.to_csv(last_sell_shop_item_path, index=False)
-    preview(last_sell_shop_item_path)
-
-
-def preview(output_path):
-    print("\nFirst 10 lines of {}:".format(output_path))
-    os.system(f"head -10 {output_path}")
-    print("Num lines:")
-    os.system(f"wc -l {output_path}")
+    preview_file(last_sell_shop_item_path)
 
 
 if __name__ == "__main__":
