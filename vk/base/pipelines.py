@@ -6,13 +6,14 @@ from vk.base.trainers import BaseTrainer
 from vk.utils import dirs, factory, utils
 from vk.utils.config import process_config_pb
 from vk.utils.dataset import extract_feature_label
+from vk.utils.logger import logger
 
 
 class BasePipeline(ABC):
     def __init__(self, path_to_config: str):
-        print("=" * 80)
-        print(f"Running with config {path_to_config}")
-        print("=" * 80)
+        logger.info("=" * 80)
+        logger.info(f"Running with config {path_to_config}")
+        logger.info("=" * 80)
         self.config = process_config_pb(path_to_config)
         self.data_loader = self.get_data_loader()
         assert self.data_loader.label_col is not None, "label_col must be specified"
@@ -25,12 +26,12 @@ class BasePipeline(ABC):
 
     def train(self, exp_name: str):
         model_dir = self._get_model_dir(exp_name)
-        print("Start training the model.")
+        logger.info("Start training the model.")
         self.trainer.train(model_dir)
 
     def hyperparam_tuning(self, path_to_tuning_config: str, exp_name: str, phase: str):
         model_dir = self._get_model_dir(exp_name)
-        print(f"Start hyperparameter tuning with {path_to_tuning_config}")
+        logger.info(f"Start hyperparameter tuning with {path_to_tuning_config}")
         self.trainer.hyperparam_tuning(path_to_tuning_config, model_dir, phase)
 
     def _get_model_dir(self, exp_name: str) -> str:
@@ -51,7 +52,7 @@ class BasePipeline(ABC):
     def feature_val_ds(self, exp_name, file_name):
         model_path = utils.get_model_path(self.model_wrapper.name, exp_name, file_name)
         self.load_model(model_path)
-        print(f"Load model successfully at {model_path}")
+        logger.info(f"Load model successfully at {model_path}")
         val_ds = self.data_loader.get_val_ds()
         val_label = self.data_loader.label_col
         feature, true_labels = extract_feature_label(val_ds, val_label)

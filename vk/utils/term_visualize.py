@@ -6,6 +6,8 @@ import os
 import tempfile
 import typing
 
+from vk.utils.logger import logger
+
 
 def show_feature_importance(data: typing.Dict[str, float]) -> None:
     """
@@ -45,5 +47,5 @@ def show_feature_importance(data: typing.Dict[str, float]) -> None:
         for feature, importance in feature_importance_tuples:
             fout.write(f"{feature}, {importance}\n")
 
-    print("Feature importance:")
+    logger.info("Feature importance:")
     os.system(f"termgraph {tmp_file.name}")
