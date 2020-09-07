@@ -13,7 +13,7 @@ stages:
 pb2_flake8_mypy_pytest:
   stage: pb2_flake8_mypy_pytest
   script:
-    - protoc -I=./ --python_out=./ *.proto
+    - protoc -I=./vk/utils/ --python_out=./vk/utils/ ./vk/utils/*.proto
     - flake8 ./vk ./tests  # see configs in /.flake8
     - mypy . # see configs in /mypy.ini
     - pytest -s .
