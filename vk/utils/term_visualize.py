@@ -2,7 +2,7 @@
 Main tool https://github.com/mkaz/termgraph
 """
 
-import os
+import subprocess
 import tempfile
 import typing
 
@@ -48,4 +48,4 @@ def show_feature_importance(data: typing.Dict[str, float]) -> None:
             fout.write(f"{feature}, {importance}\n")
 
     logger.info("Feature importance:")
-    os.system(f"termgraph {tmp_file.name}")
+    logger.info(subprocess.getoutput(f"termgraph {tmp_file.name}"))
