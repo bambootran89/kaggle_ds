@@ -1,4 +1,4 @@
 [flake8]
 max-complexity = 12
 max-line-length=88
-exclude = vk/utils/config_pb2.py vk/utils/tuning_config_pb2.py
+exclude = vk/utils/*_pb2.py
