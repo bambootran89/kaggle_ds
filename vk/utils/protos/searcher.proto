@@ -1,0 +1,35 @@
+syntax = "proto2";
+
+package vk.utils.protos;
+
+
+message Searcher{
+    required string name = 1;
+    oneof params{
+        GridSearchParams grid_params = 2;
+        RandomSearchParams random_params = 3;
+        BayesSearchParams bayes_params = 4;
+    }
+}
+
+message GridSearchParams{
+    optional int32 verbose = 1 [default = 0];
+    optional bool return_train_score = 2 [default = false];
+    optional int32 n_jobs = 3;
+}
+
+message RandomSearchParams{
+    optional int32 verbose = 1 [default = 0];
+    optional bool return_train_score = 2 [default = false];
+    optional int32 n_iter = 3 [default = 10];
+    optional int32 random_state = 4;
+    optional int32 n_jobs = 5;
+}
+
+message BayesSearchParams{
+    optional int32 verbose = 1 [default = 0];
+    optional bool return_train_score = 2 [default=false];
+    optional int32 n_iter = 3 [default = 50];
+    optional int32 random_state = 4;
+    optional int32 n_jobs = 5 [default = 1];
+}

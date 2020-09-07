@@ -1,0 +1,30 @@
+syntax = "proto2";
+
+package vk.utils.protos;
+
+
+message TrainerKerasParams{
+    optional int32 num_epochs = 1;
+    optional bool verbose_training = 2;
+}
+
+message TrainerLgbmParams{
+    optional bool verbose = 1;
+    optional int32 early_stopping_rounds = 2;
+}
+
+message TrainerXgbParams{
+    optional bool verbose = 1;
+    optional int32 early_stopping_rounds = 2;
+}
+
+message Trainer {
+    required string name = 1;
+    // train on full dataset or not (full = train + val)
+    optional bool train_full = 5 [default = false];
+    oneof params {
+        TrainerKerasParams keras_params = 2;
+        TrainerLgbmParams lgbm_params = 3;
+        TrainerXgbParams xgb_params = 4;
+    }
+}
