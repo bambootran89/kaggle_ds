@@ -113,11 +113,14 @@ vk_env/
 **/saved_models
 
 # data
+# # TODO: **/data/ ?
 vk/sales/data
 !vk/sales/data/last_sell_items.csv
 !vk/sales/data/last_sell_shops.csv
 !vk/sales/data/last_sell_shop_item.csv
 vk/adfraud/data
+vk/zimnat/data
+
 # Pycharm
 .idea/
 
