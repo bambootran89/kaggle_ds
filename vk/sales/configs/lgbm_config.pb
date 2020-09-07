@@ -1,6 +1,7 @@
+config_name: "lgbm"
 data_loader {
     name: "vk.sales.data_loaders.Top3pDataLoader"
-    data_dir: "data"
+    data_dir: "data_tiny"
     force_preprocess: false
 }
 model_wrapper {

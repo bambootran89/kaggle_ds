@@ -1,9 +1,9 @@
-import os
 from abc import ABC, abstractmethod
 
 from vk.base.data_loaders import BaseDataLoader
+from vk.base.experiment_manager import ExperimentManger
 from vk.base.trainers import BaseTrainer
-from vk.utils import dirs, factory, utils
+from vk.utils import factory, utils
 from vk.utils.config import process_config_pb
 from vk.utils.dataset import extract_feature_label
 from vk.utils.logger import logger
@@ -19,21 +19,26 @@ class BasePipeline(ABC):
         assert self.data_loader.label_col is not None, "label_col must be specified"
         self.get_model_wrapper()
         self.trainer = self.get_trainer()
+        self.exp_manager = ExperimentManger(path_to_config)
 
-    def run(self, exp_name):
-        self.train(exp_name)
+    def run(self):
+        self.exp_manager.create_new_run_dir()
+        logger.add(self.exp_manager.get_log_path())
+        self.train()
+        self.analysis_error()
         self.create_submission()
 
-    def train(self, exp_name: str):
-        model_dir = self._get_model_dir(exp_name)
+    def train(self):
+        model_dir = self.exp_manager.run_dir
         logger.info("Start training the model.")
         self.trainer.train(model_dir)
 
     def hyperparam_tuning(self, path_to_tuning_config: str, exp_name: str, phase: str):
-        model_dir = self._get_model_dir(exp_name)
+        model_dir = self.exp_manager.run_dir
         logger.info(f"Start hyperparameter tuning with {path_to_tuning_config}")
         self.trainer.hyperparam_tuning(path_to_tuning_config, model_dir, phase)
 
+    # TODO: deprecate
     def _get_model_dir(self, exp_name: str) -> str:
         assert (
             self.model_wrapper.name is not None
@@ -41,7 +46,7 @@ class BasePipeline(ABC):
         return utils.get_model_dir(self.model_wrapper.name, exp_name)
 
     @abstractmethod
-    def _create_submission(self, name):
+    def _create_submission_df(self):
         pass
 
     def load_model(self, model_dir: str):
@@ -65,14 +70,12 @@ class BasePipeline(ABC):
         )
 
     def create_submission(self):
-        submission_name = (
-            self.config.saver.submission_name
-            if self.config.saver.submission_name
-            else utils.random_string(3)
-        )
-        submission_dir = os.path.join("./", "submissions")
-        dirs.create_dirs([submission_dir])
-        self._create_submission(submission_name)
+        logger.info("Creating submission file ...")
+        submission = self._create_submission_df()
+        submission_path = self.exp_manager.get_submission_path()
+        logger.info(f"Saving submission to {submission_path}")
+        submission.to_csv(submission_path, index=False)
+        logger.info(f"submission was saved to {submission_path}")
 
     def get_data_loader(self) -> BaseDataLoader:
         return factory.create(self.config.data_loader.name)(self.config)
@@ -82,3 +85,7 @@ class BasePipeline(ABC):
 
     def get_sub_ds(self):
         return self.data_loader.get_sub_ds()
+
+    def analysis_error(self):
+        # TODO
+        pass

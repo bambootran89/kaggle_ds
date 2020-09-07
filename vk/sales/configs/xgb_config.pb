@@ -1,3 +1,4 @@
+  config_name: "xgb"
   saver {
     submission_name: "xgboost_submission"
   }

@@ -1,3 +1,4 @@
+from vk.base import experiment_manager
 from vk.sales import submission_utils
 from vk.sales.pipelines import Pipeline, TuningPipeline
 from vk.utils import utils
@@ -5,17 +6,13 @@ from vk.utils import utils
 
 def train_xgb():
     path_to_config = "configs/xgb_config.pb"
-    exp_name = "default"
-    pipeline = Pipeline(path_to_config)
-    # TODO: use pipeline.run()
-    pipeline.train(exp_name)
-    pipeline.create_submission()
+    Pipeline(path_to_config).run()
 
 
 def tune_xgb(load_name):
     # TODO(tu): need to find better parameters, this pipeline results in a RMSE > 1.0
     config_file = "./configs/xgb_config.pb"
-    tuning_config_file = "./configs/xgb_tuning/config_1.json"
+    tuning_config_file = "./configs/xgb_tuning/config_1.pb"
     exp_name = "default_tuning"
     save_name = "phase_1"
     pipeline = TuningPipeline(config_file)
@@ -32,15 +29,12 @@ def tune_xgb(load_name):
 
 def train_lgbm():
     path_to_config = "configs/lgbm_config.pb"
-    exp_name = "exp_1"
-    pipeline = Pipeline(path_to_config)
-    pipeline.train(exp_name=exp_name)
-    pipeline.create_submission()
+    Pipeline(path_to_config).run()
 
 
 def tune_lgbm(load_name):
     config_file = "./configs/lgbm_config.pb"
-    tuning_config_file = "./configs/lgbm_tuning/config_1.json"
+    tuning_config_file = "./configs/lgbm_tuning/config_1.pb"
     save_name = "phase_1"
     exp_name = "default_tuning"
     pipeline = TuningPipeline(config_file)
@@ -57,23 +51,20 @@ def tune_lgbm(load_name):
 
 def train_lgbm_high_rmse_shops():
     path_to_config = "./configs/lgbm_train_full_config_high_rmse_shops.pb"
-    pipeline = Pipeline(path_to_config)
-    pipeline.train(exp_name="lgbm_full_high_rmse_shops")
-    pipeline.create_submission()
+    Pipeline(path_to_config).run()
 
 
 def ensemble(train_again: bool):
     config_paths = ["./configs/lgbm_poisson.pb", "./configs/lgbm_poisson_hard_shops.pb"]
-    lgbm_merge_path = "./submissions/lgbm_merge_poisson_1000.csv"
+    lgbm_merge_path = "./submissions/ensembled_lgbm.csv"
 
     if train_again:
         for config_path in config_paths:
             pipeline = Pipeline(config_path)
-            pipeline.train(exp_name="any_name")
-            pipeline.create_submission()
+            pipeline.run()
 
     submission_paths = [
-        submission_utils.get_submission_path_from_pb_config(config_path)
+        experiment_manager.get_sub_path_from_most_recent_run(config_path)
         for config_path in config_paths
     ]
 

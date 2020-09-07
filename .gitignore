@@ -106,6 +106,9 @@ vk_env/
 # submissions
 **/submissions
 
+# experiments
+**/experiments
+
 # saved_models
 **/saved_models
 
