@@ -3,12 +3,15 @@ import os
 import pickle
 import random
 import string
+import subprocess
 import typing
 from datetime import datetime
 
 import GPUtil
 import numpy as np
 import pandas as pd
+
+from vk.utils.logger import logger
 
 MODEL_DIR_ROOT = "./saved_models"
 
@@ -203,3 +206,12 @@ def is_gpu_available():
         )
         > 0
     )
+
+
+def preview_file(filename: str) -> None:
+    logger.info("\nFirst 10 lines of {}:".format(filename))
+    out = subprocess.getoutput(f"head -10 {filename}")
+    logger.info(out)
+    logger.info("Num lines:")
+    out = subprocess.getoutput(f"wc -l {filename}")
+    logger.info(out)
