@@ -9,10 +9,10 @@ before_script:
   - pip install flake8
 
 stages:
-  - pb2_flake8_mypy_pytest
+  - flake8_mypy_pytest
 
-pb2_flake8_mypy_pytest:
-  stage: pb2_flake8_mypy_pytest
+flake8_mypy_pytest:
+  stage: flake8_mypy_pytest
   script:
     - flake8 ./vk ./tests  # see configs in /.flake8
     - mypy . # see configs in /mypy.ini
