@@ -40,6 +40,9 @@ class FactorizedDataLoader(BaseDataLoader):
             # TODO: merge to datasets here
             raise NotImplementedError
 
+    def get_sub_df(self):
+        return pd.read_csv(self.processed_sub_path)
+
     def get_val_ds(self):
         return df_to_tf_dataset(pd.read_csv(self.processed_val_path), self.label_col)
 
