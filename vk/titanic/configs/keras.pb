@@ -6,6 +6,13 @@ data_loader {
 }
 model_wrapper {
     name: "vk.titanic.model_wrappers.KerasModelWrapper"
+    keras_params {
+        optimizer {
+            adam {
+                learning_rate: 0.01
+            }
+        }
+    }
 }
 trainer {
     name: "vk.base.trainers.KerasTrainer"

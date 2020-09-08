@@ -6,6 +6,7 @@ from tensorflow.keras.layers import Dense
 
 from vk.base import preprocessing_layers
 from vk.base.model_wrappers import BaseKerasModelWrapper
+from vk.utils.config import get_keras_optimizer
 
 
 class _Model(keras.Model):
@@ -40,7 +41,7 @@ class KerasModelWrapper(BaseKerasModelWrapper):
             loss=tf.keras.losses.BinaryCrossentropy(from_logits=True),
             metrics=self.metrics(name_prefix="train"),
             run_eagerly=True,
-            optimizer=tf.keras.optimizers.Adam(),
+            optimizer=get_keras_optimizer(self.params),
         )
         self.name = "keras"
 
