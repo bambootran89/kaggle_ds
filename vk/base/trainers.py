@@ -9,7 +9,7 @@ from sklearn.model_selection import PredefinedSplit
 
 from vk.base import data_loaders, model_wrappers
 from vk.utils import factory
-from vk.utils.config import process_config_pb
+from vk.utils.config import pb_to_dict, process_config_pb
 from vk.utils.dataset import extract_feature_label
 from vk.utils.logger import logger
 from vk.utils.utils import save_as_pickle
@@ -64,8 +64,6 @@ class KerasTrainer(BaseTrainer):
         callbacks = [_KerasSaveModelCallback(model_dir)]
 
         steps_per_epoch = None
-        if isinstance(self.config.trainer.steps_per_epoch, int):
-            steps_per_epoch = self.config.trainer.steps_per_epoch
         self.model_wrapper.model.fit(
             self.data_loader.get_train_ds(self.train_full),
             epochs=self.config.trainer.keras_params.num_epochs,
@@ -176,7 +174,7 @@ class LgbmTrainer(BaseBoostingTrainer):
     ):
         super(LgbmTrainer, self).__init__(model_wrapper, data_loader, config)
         self.train_features: List[str] = []
-        self.train_params = self.config.trainer.lgbm_params
+        self.train_params = pb_to_dict(self.config.trainer.lgbm_params)
 
     def _fit(
         self,
@@ -197,7 +195,7 @@ class LgbmTrainer(BaseBoostingTrainer):
         )
 
     def _get_tuning_params(self, tuning_config):
-        return tuning_config.lgbm_tuning_params.toDict()
+        return pb_to_dict(tuning_config.lgbm_tuning_params)
 
 
 class XGBTrainer(BaseBoostingTrainer):
@@ -208,7 +206,7 @@ class XGBTrainer(BaseBoostingTrainer):
         config,
     ):
         super(XGBTrainer, self).__init__(model_wrapper, data_loader, config)
-        self.train_params = self.config.trainer.xgb_params
+        self.train_params = pb_to_dict(self.config.trainer.xgb_params)
 
     def _fit(
         self,
@@ -217,17 +215,16 @@ class XGBTrainer(BaseBoostingTrainer):
     ):
         train_feature, train_label = train_data
         val_feature, val_label = val_data
-
         self.model_wrapper.model.fit(
             X=train_feature,
             y=train_label,
             eval_set=[(train_feature, train_label), (val_feature, val_label)],
-            eval_metric=self.config.metrics,
+            eval_metric=list(self.config.metrics),
             **self.train_params,
         )
 
     def _get_tuning_params(self, tuning_config):
-        return tuning_config.xgb_tuning_params.toDict()
+        return pb_to_dict(tuning_config.xgb_tuning_params)
 
 
 def _convert_second(seconds):

@@ -14,5 +14,5 @@ def train_lgbm():
 
 
 if __name__ == "__main__":
-    train_lgbm()
-    # train_keras()
+    # train_lgbm()
+    train_keras()
