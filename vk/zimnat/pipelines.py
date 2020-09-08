@@ -2,6 +2,7 @@ import os
 import typing
 
 import pandas as pd
+import tqdm
 from scipy.special import softmax
 
 from vk.base.pipelines import BasePipeline
@@ -52,8 +53,7 @@ def override_df(
     df_dst: pd.DataFrame,
     id_cols: typing.Union[str, typing.List[str]],
 ) -> pd.DataFrame:
-    """Override predictions in sub_path_dst by predictions in sub_path_src. Save result
-    to sub_path_res."""
+    """Override one col in df_dst by col in df_src."""
     df_dst.set_index(id_cols, inplace=True)
     df_dst.update(df_src.set_index(id_cols))
     df_dst.reset_index(inplace=True)
