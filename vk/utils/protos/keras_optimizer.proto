@@ -20,6 +20,6 @@ message SGD {
 message Optimizer {
   oneof optimizer {
     Adam adam = 1;
-    SGD sdg = 2;
+    SGD sgd = 2;
   }
 }

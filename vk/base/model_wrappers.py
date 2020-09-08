@@ -7,6 +7,7 @@ from lightgbm import LGBMClassifier, LGBMRegressor
 from xgboost import XGBClassifier, XGBRegressor
 
 from vk.utils import term_visualize
+from vk.utils.config import pb_to_dict
 from vk.utils.logger import logger
 from vk.utils.utils import is_gpu_available, load_pickle
 
@@ -54,7 +55,7 @@ class BaseModelWrapper(ABC):
 class BaseLgbmModelWrapper(BaseModelWrapper):
     def __init__(self, config):
         super(BaseLgbmModelWrapper, self).__init__(config)
-        self.params = self.config.model_wrapper.lgbm_params
+        self.params = pb_to_dict(self.config.model_wrapper.lgbm_params)
         self.model = self.build_model()
         self.name = "lgbm"
 
@@ -95,10 +96,14 @@ class LGBMRegressorModelWrapper(BaseLgbmModelWrapper):
 class BaseXgbModelWrapper(BaseModelWrapper):
     def __init__(self, config):
         super(BaseXgbModelWrapper, self).__init__(config)
-        self.params = self.config.model_wrapper.xgb_params.toDict()
+        self.params = pb_to_dict(self.config.model_wrapper.xgb_params)
         self.tree_method = "gpu_hist" if is_gpu_available() else "auto"
         self.model = self.build_model()
         self.name = "xgboost"
+
+    @abstractmethod
+    def build_model(self):
+        pass
 
     def load_model(self, model_path: str):
         self.model = load_pickle(model_path)
@@ -123,7 +128,8 @@ class XGBClassifierModelWrapper(BaseXgbModelWrapper):
 class BaseKerasModelWrapper(BaseModelWrapper):
     def __init__(self, config):
         super().__init__(config)
-        self.model: Optional[tf.keras.ModelWrapper, None] = None
+        self.model: Optional[tf.keras.Model, None] = None
+        self.params = self.config.model_wrapper.keras_params
 
     @property
     @abstractmethod
