@@ -2,7 +2,6 @@ import os
 import typing
 
 import pandas as pd
-import tqdm
 from scipy.special import softmax
 
 from vk.base.pipelines import BasePipeline
