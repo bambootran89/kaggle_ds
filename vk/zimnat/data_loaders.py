@@ -44,7 +44,7 @@ class FactorizedDataLoader(BaseDataLoader):
         return df_to_tf_dataset(pd.read_csv(self.processed_val_path), self.label_col)
 
     def get_sub_ds(self):
-        return df_to_tf_dataset(self._read_csv(self.processed_sub_path), label_col=None)
+        return df_to_tf_dataset(pd.read_csv(self.processed_sub_path), label_col=None)
 
     def preprocess(self):
         data = self._get_merged_data()
