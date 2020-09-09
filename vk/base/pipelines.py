@@ -38,10 +38,6 @@ class BasePipeline(ABC):
         logger.info(f"Start hyperparameter tuning with {path_to_tuning_config}")
         self.trainer.hyperparam_tuning(path_to_tuning_config, model_dir, phase)
 
-    @abstractmethod
-    def _create_submission_df(self):
-        pass
-
     def load_model(self, model_dir: str):
         self._get_model_wrapper()
         self.model_wrapper.load_model(model_dir)
@@ -69,6 +65,10 @@ class BasePipeline(ABC):
         logger.info(f"Saving submission to {submission_path}")
         submission.to_csv(submission_path, index=False)
         logger.info(f"submission was saved to {submission_path}")
+
+    @abstractmethod
+    def _create_submission_df(self):
+        pass
 
     def _get_data_loader(self) -> BaseDataLoader:
         return factory.create(self.config.data_loader.name)(self.config)
