@@ -38,9 +38,9 @@ class BasePipeline(ABC):
         logger.info(f"Start hyperparameter tuning with {path_to_tuning_config}")
         self.trainer.hyperparam_tuning(path_to_tuning_config, model_dir, phase)
 
-    def load_model(self, model_dir: str):
+    def load_model(self, model_path: str):
         self._get_model_wrapper()
-        self.model_wrapper.load_model(model_dir)
+        self.model_wrapper.load_model(model_path)
         self.trainer = self._get_trainer()
 
     def feature_val_ds(self, exp_name, file_name):

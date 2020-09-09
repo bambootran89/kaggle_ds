@@ -28,7 +28,7 @@ class BaseModelWrapper(ABC):
         pass
 
     @abstractmethod
-    def load_model(self, model_dir: str):
+    def load_model(self, model_path: str):
         pass
 
     @abstractmethod
@@ -154,8 +154,8 @@ class BaseKerasModelWrapper(BaseModelWrapper):
         """
         pass
 
-    def load_model(self, model_dir: str):
-        self.model.load_weights(model_dir)
+    def load_model(self, model_path: str):
+        self.model.load_weights(model_path)
 
     def _predict_batch(self, inputs):
         return self._post_predict(self.model(inputs))
