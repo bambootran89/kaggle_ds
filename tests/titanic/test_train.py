@@ -1,3 +1,8 @@
+import os
+
+from qcore.asserts import assert_gt
+
+from vk.base.pipelines import ExperimentManger
 from vk.titanic.pipelines import Pipeline
 
 
@@ -6,14 +11,15 @@ def test_train_keras():
     pipeline = Pipeline(path_to_config)
     pipeline.run()
     # make sure the trained model is deleted
-    # TODO (tiep) uncommment after fixing keras config
     pipeline.model_wrapper.model = None
-    # pipeline.load_model(
-    #     utils.get_model_path(pipeline.model_wrapper.name, exp_name, "epoch_2")
-    # )
-    # metric = pipeline.model_wrapper.evaluate_ds(pipeline.data_loader.get_val_ds())[0]
-    # assert_gt(metric, 0.7)
-    # pipeline.create_submission()
+    # reload and make prediction
+    exp_manager = ExperimentManger(path_to_config)
+    run_dir = exp_manager.get_most_recent_run_dir()
+    model_path = os.path.join(run_dir, "epoch_2")
+    pipeline.load_model(model_path)
+    metric = pipeline.model_wrapper.evaluate_ds(pipeline.data_loader.get_val_ds())[0]
+    assert_gt(metric, 0.7)
+    pipeline.create_submission()
 
 
 def test_train_lgbm():
