@@ -38,13 +38,6 @@ class BasePipeline(ABC):
         logger.info(f"Start hyperparameter tuning with {path_to_tuning_config}")
         self.trainer.hyperparam_tuning(path_to_tuning_config, model_dir, phase)
 
-    # TODO: deprecate
-    def _get_model_dir(self, exp_name: str) -> str:
-        assert (
-            self.model_wrapper.name is not None
-        ), "self.model_wrapper.name must be defined"
-        return utils.get_model_dir(self.model_wrapper.name, exp_name)
-
     @abstractmethod
     def _create_submission_df(self):
         pass
