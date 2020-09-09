@@ -43,6 +43,9 @@ class BasePipeline(ABC):
         self.model_wrapper.load_model(model_path)
         self.trainer = self._get_trainer()
 
+    def load_most_recent_saved_model(self):
+        self.load_model(self.exp_manager.get_most_recent_saved_model_path())
+
     def feature_val_ds(self, exp_name, file_name):
         model_path = utils.get_model_path(self.model_wrapper.name, exp_name, file_name)
         self.load_model(model_path)
