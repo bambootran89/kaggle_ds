@@ -15,7 +15,7 @@ class BasePipeline(ABC):
         logger.info(f"Running with config {path_to_config}")
         logger.info("=" * 80)
         self.config = process_config_pb(path_to_config)
-        self.data_loader = self.get_data_loader()
+        self.data_loader = self._get_data_loader()
         assert self.data_loader.label_col is not None, "label_col must be specified"
         self.get_model_wrapper()
         self.trainer = self._get_trainer()
@@ -77,7 +77,7 @@ class BasePipeline(ABC):
         submission.to_csv(submission_path, index=False)
         logger.info(f"submission was saved to {submission_path}")
 
-    def get_data_loader(self) -> BaseDataLoader:
+    def _get_data_loader(self) -> BaseDataLoader:
         return factory.create(self.config.data_loader.name)(self.config)
 
     def get_model_wrapper(self):
