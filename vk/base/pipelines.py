@@ -18,7 +18,7 @@ class BasePipeline(ABC):
         self.data_loader = self.get_data_loader()
         assert self.data_loader.label_col is not None, "label_col must be specified"
         self.get_model_wrapper()
-        self.trainer = self.get_trainer()
+        self.trainer = self._get_trainer()
         self.exp_manager = ExperimentManger(path_to_config)
 
     def run(self):
@@ -52,7 +52,7 @@ class BasePipeline(ABC):
     def load_model(self, model_dir: str):
         self.get_model_wrapper()
         self.model_wrapper.load_model(model_dir)
-        self.trainer = self.get_trainer()
+        self.trainer = self._get_trainer()
 
     def feature_val_ds(self, exp_name, file_name):
         model_path = utils.get_model_path(self.model_wrapper.name, exp_name, file_name)
@@ -64,7 +64,7 @@ class BasePipeline(ABC):
         pred_labels = self.model_wrapper.predict_ds(feature)
         return feature, true_labels, pred_labels
 
-    def get_trainer(self) -> BaseTrainer:
+    def _get_trainer(self) -> BaseTrainer:
         return factory.create(self.config.trainer.name)(
             self.model_wrapper, self.data_loader, self.config
         )
