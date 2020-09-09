@@ -41,7 +41,7 @@ class _KerasSaveModelCallback(tf.keras.callbacks.Callback):
 
     def on_epoch_end(self, epoch, logs):
         logger.info("\nval/train: {:2f}".format(logs["val_loss"] / logs["loss"]))
-        save_path = os.path.join(self.model_dir, f"epoch_{epoch + 1}")
+        save_path = os.path.join(self.model_dir, f"model_{epoch}")
         logger.info(f"Saving model to {save_path}")
         self.model.save_weights(save_path)
 
