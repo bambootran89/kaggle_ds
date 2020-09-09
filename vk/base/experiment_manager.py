@@ -78,6 +78,18 @@ class ExperimentManger:
         most_recent_run_dir = os.path.join(folder, sub)
         return most_recent_run_dir
 
+    def get_most_recent_saved_model_path(self):
+        model_dir = self.get_most_recent_run_dir()
+        model_filename = sorted(
+            [
+                model_.split(".")[0]  # keras models end with .index, .data-
+                for model_ in os.listdir(model_dir)
+                if model_.startswith("model_")
+            ],
+            key=lambda model_epoch: int(model_epoch.split("_")[-1]),
+        )[-1]
+        return os.path.join(model_dir, model_filename)
+
 
 def _make_dir_if_needed(dir_path: str):
     if not os.path.exists(dir_path):

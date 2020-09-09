@@ -17,7 +17,6 @@ class BaseModelWrapper(ABC):
         self.config = config
         self.model = None
         self._feature_names = None
-        self.name = None
 
     @abstractmethod
     def predict(self, data) -> Iterable:
@@ -28,7 +27,7 @@ class BaseModelWrapper(ABC):
         pass
 
     @abstractmethod
-    def load_model(self, model_dir: str):
+    def load_model(self, model_path: str):
         pass
 
     @abstractmethod
@@ -57,7 +56,6 @@ class BaseLgbmModelWrapper(BaseModelWrapper):
         super(BaseLgbmModelWrapper, self).__init__(config)
         self.params = pb_to_dict(self.config.model_wrapper.lgbm_params)
         self.model = self.build_model()
-        self.name = "lgbm"
 
     @abstractmethod
     def build_model(self):
@@ -99,7 +97,6 @@ class BaseXgbModelWrapper(BaseModelWrapper):
         self.params = pb_to_dict(self.config.model_wrapper.xgb_params)
         self.tree_method = "gpu_hist" if is_gpu_available() else "auto"
         self.model = self.build_model()
-        self.name = "xgboost"
 
     @abstractmethod
     def build_model(self):
@@ -154,8 +151,8 @@ class BaseKerasModelWrapper(BaseModelWrapper):
         """
         pass
 
-    def load_model(self, model_dir: str):
-        self.model.load_weights(model_dir)
+    def load_model(self, model_path: str):
+        self.model.load_weights(model_path)
 
     def _predict_batch(self, inputs):
         return self._post_predict(self.model(inputs))

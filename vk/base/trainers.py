@@ -41,7 +41,7 @@ class _KerasSaveModelCallback(tf.keras.callbacks.Callback):
 
     def on_epoch_end(self, epoch, logs):
         logger.info("\nval/train: {:2f}".format(logs["val_loss"] / logs["loss"]))
-        save_path = os.path.join(self.model_dir, f"epoch_{epoch + 1}")
+        save_path = os.path.join(self.model_dir, f"model_{epoch}")
         logger.info(f"Saving model to {save_path}")
         self.model.save_weights(save_path)
 
@@ -110,7 +110,8 @@ class BaseBoostingTrainer(BaseTrainer):
         )
         self._fit(train_data, val_data)
         self.model_wrapper.show_feature_importance()
-        save_as_pickle(self.model_wrapper.model, model_dir, "model")
+        # save as model_0 to make it similar to keras saved models
+        save_as_pickle(self.model_wrapper.model, model_dir, "model_0")
 
     def hyperparam_tuning(
         self, path_to_tuning_config: str, model_dir: str, phase: str

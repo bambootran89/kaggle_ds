@@ -15,10 +15,10 @@ class BasePipeline(ABC):
         logger.info(f"Running with config {path_to_config}")
         logger.info("=" * 80)
         self.config = process_config_pb(path_to_config)
-        self.data_loader = self.get_data_loader()
+        self.data_loader = self._get_data_loader()
         assert self.data_loader.label_col is not None, "label_col must be specified"
-        self.get_model_wrapper()
-        self.trainer = self.get_trainer()
+        self._get_model_wrapper()
+        self.trainer = self._get_trainer()
         self.exp_manager = ExperimentManger(path_to_config)
 
     def run(self):
@@ -38,21 +38,13 @@ class BasePipeline(ABC):
         logger.info(f"Start hyperparameter tuning with {path_to_tuning_config}")
         self.trainer.hyperparam_tuning(path_to_tuning_config, model_dir, phase)
 
-    # TODO: deprecate
-    def _get_model_dir(self, exp_name: str) -> str:
-        assert (
-            self.model_wrapper.name is not None
-        ), "self.model_wrapper.name must be defined"
-        return utils.get_model_dir(self.model_wrapper.name, exp_name)
+    def load_model(self, model_path: str):
+        self._get_model_wrapper()
+        self.model_wrapper.load_model(model_path)
+        self.trainer = self._get_trainer()
 
-    @abstractmethod
-    def _create_submission_df(self):
-        pass
-
-    def load_model(self, model_dir: str):
-        self.get_model_wrapper()
-        self.model_wrapper.load_model(model_dir)
-        self.trainer = self.get_trainer()
+    def load_most_recent_saved_model(self):
+        self.load_model(self.exp_manager.get_most_recent_saved_model_path())
 
     def feature_val_ds(self, exp_name, file_name):
         model_path = utils.get_model_path(self.model_wrapper.name, exp_name, file_name)
@@ -64,7 +56,7 @@ class BasePipeline(ABC):
         pred_labels = self.model_wrapper.predict_ds(feature)
         return feature, true_labels, pred_labels
 
-    def get_trainer(self) -> BaseTrainer:
+    def _get_trainer(self) -> BaseTrainer:
         return factory.create(self.config.trainer.name)(
             self.model_wrapper, self.data_loader, self.config
         )
@@ -77,10 +69,14 @@ class BasePipeline(ABC):
         submission.to_csv(submission_path, index=False)
         logger.info(f"submission was saved to {submission_path}")
 
-    def get_data_loader(self) -> BaseDataLoader:
+    @abstractmethod
+    def _create_submission_df(self):
+        pass
+
+    def _get_data_loader(self) -> BaseDataLoader:
         return factory.create(self.config.data_loader.name)(self.config)
 
-    def get_model_wrapper(self):
+    def _get_model_wrapper(self):
         self.model_wrapper = factory.create(self.config.model_wrapper.name)(self.config)
 
     def get_sub_ds(self):
