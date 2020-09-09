@@ -1,8 +1,5 @@
-import os
-
 from qcore.asserts import assert_gt
 
-from vk.base.pipelines import ExperimentManger
 from vk.titanic.pipelines import Pipeline
 
 
@@ -13,10 +10,7 @@ def test_train_keras():
     # make sure the trained model is deleted
     pipeline.model_wrapper.model = None
     # reload and make prediction
-    exp_manager = ExperimentManger(path_to_config)
-    run_dir = exp_manager.get_most_recent_run_dir()
-    model_path = os.path.join(run_dir, "epoch_2")
-    pipeline.load_model(model_path)
+    pipeline.load_most_recent_saved_model()
     metric = pipeline.model_wrapper.evaluate_ds(pipeline.data_loader.get_val_ds())[0]
     assert_gt(metric, 0.7)
     pipeline.create_submission()

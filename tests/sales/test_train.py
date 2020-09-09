@@ -1,8 +1,5 @@
-import os
-
 from qcore.asserts import assert_lt
 
-from vk.base.pipelines import ExperimentManger
 from vk.sales.pipelines import Pipeline
 from vk.utils.dataset import extract_feature_label
 
@@ -12,12 +9,10 @@ def test_train_load_xgboost():
     pipeline = Pipeline(path_to_config)
     # train and save model
     pipeline.run()
-    # load model
+    # make sure to delete the train model before reloading it again
     pipeline.model_wrapper.model = None
-    exp_manager = ExperimentManger(path_to_config)
-    run_dir = exp_manager.get_most_recent_run_dir()
-    model_path = os.path.join(run_dir, "model")
-    pipeline.load_model(model_path)
+    # load the most recent saved model
+    pipeline.load_most_recent_saved_model()
     print("Loaded model")
     # split data and evaluate
     feature, label = extract_feature_label(
