@@ -17,7 +17,6 @@ class BaseModelWrapper(ABC):
         self.config = config
         self.model = None
         self._feature_names = None
-        self.name = None
 
     @abstractmethod
     def predict(self, data) -> Iterable:
@@ -57,7 +56,6 @@ class BaseLgbmModelWrapper(BaseModelWrapper):
         super(BaseLgbmModelWrapper, self).__init__(config)
         self.params = pb_to_dict(self.config.model_wrapper.lgbm_params)
         self.model = self.build_model()
-        self.name = "lgbm"
 
     @abstractmethod
     def build_model(self):
@@ -99,7 +97,6 @@ class BaseXgbModelWrapper(BaseModelWrapper):
         self.params = pb_to_dict(self.config.model_wrapper.xgb_params)
         self.tree_method = "gpu_hist" if is_gpu_available() else "auto"
         self.model = self.build_model()
-        self.name = "xgboost"
 
     @abstractmethod
     def build_model(self):
