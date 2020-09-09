@@ -17,7 +17,7 @@ class BasePipeline(ABC):
         self.config = process_config_pb(path_to_config)
         self.data_loader = self._get_data_loader()
         assert self.data_loader.label_col is not None, "label_col must be specified"
-        self.get_model_wrapper()
+        self._get_model_wrapper()
         self.trainer = self._get_trainer()
         self.exp_manager = ExperimentManger(path_to_config)
 
@@ -50,7 +50,7 @@ class BasePipeline(ABC):
         pass
 
     def load_model(self, model_dir: str):
-        self.get_model_wrapper()
+        self._get_model_wrapper()
         self.model_wrapper.load_model(model_dir)
         self.trainer = self._get_trainer()
 
@@ -80,7 +80,7 @@ class BasePipeline(ABC):
     def _get_data_loader(self) -> BaseDataLoader:
         return factory.create(self.config.data_loader.name)(self.config)
 
-    def get_model_wrapper(self):
+    def _get_model_wrapper(self):
         self.model_wrapper = factory.create(self.config.model_wrapper.name)(self.config)
 
     def get_sub_ds(self):
