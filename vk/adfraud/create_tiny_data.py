@@ -1,7 +1,10 @@
 import os
+import random
 import typing
 
 import pandas as pd
+
+from vk.adfraud.utils import down_sample_train_data
 
 TRAIN_FILENAME = "train.csv"
 TEST_FILENAME = "test.csv"
@@ -53,4 +56,6 @@ class TinyDataset:
 
 
 if __name__ == "__main__":
+    random.seed(0)
     TinyDataset().run()
+    down_sample_train_data("data_tiny", TRAIN_FILENAME)
