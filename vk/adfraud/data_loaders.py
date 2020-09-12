@@ -17,11 +17,11 @@ class LgbmDataLoader(BaseDataLoader):
         super(LgbmDataLoader, self).__init__(config)
         self.data_dir = self.config.data_loader.data_dir
         self.force_preprocess = self.config.data_loader.force_preprocess
-        preprocess_dir = os.path.join(self.data_dir, "preprocessed")
-        create_dirs([preprocess_dir])
-        self.processed_train_path = os.path.join(preprocess_dir, "train.csv")
-        self.processed_val_path = os.path.join(preprocess_dir, "val.csv")
-        self.processed_sub_path = os.path.join(preprocess_dir, "sub.csv")
+        self.preprocess_dir = os.path.join(self.data_dir, "preprocessed")
+        create_dirs([self.preprocess_dir])
+        self.processed_train_path = os.path.join(self.preprocess_dir, "train.csv")
+        self.processed_val_path = os.path.join(self.preprocess_dir, "val.csv")
+        self.processed_sub_path = os.path.join(self.preprocess_dir, "sub.csv")
         self.len_train = None
         self.TESTS_FILENAME = "test.csv"
         self.label_col = "is_attributed"
