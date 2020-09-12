@@ -8,7 +8,7 @@ data_loader {
     features_to_drop: "click_id"
 }
 model_wrapper {
-    name: "vk.base.model_wrappers.LgbmClassifierModelWrapper"
+    name: "vk.adfraud.model_wrappers.LGBMModelWrapper"
     lgbm_params {
         boosting_type: 'gbdt'
         objective: 'binary'
