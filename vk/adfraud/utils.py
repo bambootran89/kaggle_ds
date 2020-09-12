@@ -3,6 +3,8 @@ import random
 
 from vk.utils.logger import logger
 
+TRAIN_DOWN_SAMPLE = "train_down_sample.csv"
+
 
 class TinyDataset:
     # TODO
@@ -12,7 +14,7 @@ class TinyDataset:
 
 
 def down_sample_train_data(folder_name: str, train_filename: str) -> None:
-    down_sample_data_path = os.path.join(folder_name, "train_down_sample.csv")
+    down_sample_data_path = os.path.join(folder_name, TRAIN_DOWN_SAMPLE)
     downloaded_label_count = 456846
     full_train_data_length = 184903890
     select_threshold = downloaded_label_count / (

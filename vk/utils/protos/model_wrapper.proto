@@ -25,6 +25,10 @@ message ModelWrapperLgbmParams {
     optional int32 random_state = 13 [default = 42];
     optional int32 subsample_freq = 14;
     optional int32 subsample_for_bin = 15;
+    optional string boosting_type = 16;
+    optional string metric = 17;
+    optional int32 scale_pos_weight = 18;
+    optional int32 max_bin = 19;
 }
 
 message ModelWrapperXgbParams {

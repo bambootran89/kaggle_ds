@@ -6,6 +6,10 @@ alias vk_flake8='2vk; flake8 vk/ tests/; cd -'
 alias vk_mypy='2vk; mypy vk --ignore-missing-imports; cd -'
 alias vk_test='2vk; python3 -m pytest -s tests/; cd -'
 alias vk_build_proto='2vk; protoc -I=./ --python_out=./ ./vk/utils/protos/*.proto;'
+alias train_adfraud='2vk; protoc -I=./ --python_out=./ ./vk/utils/protos/*.proto; cd $VK/vk/adfraud; python3 official_trainings.py;'
+
+# TODO deprecate in favor of vk_train
+alias titanic_train='2vk; cd $VK/vk/titanic; python3 official_trainings.py --submit'
 
 function titanic_submit() {
     if [ $# -lt 2 ]; then
