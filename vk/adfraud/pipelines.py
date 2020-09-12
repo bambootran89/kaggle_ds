@@ -1,6 +1,7 @@
 import os
 
 import pandas as pd
+import tqdm
 
 from vk.base.pipelines import BasePipeline
 from vk.utils.logger import logger
@@ -21,7 +22,7 @@ class Pipeline(BasePipeline):
         preds = []
         chunksize = 10 ** 6
         sub_ds = self.data_loader.processed_sub_path
-        for chunk in pd.read_csv(sub_ds, chunksize=chunksize):
+        for chunk in tqdm.tqdm(pd.read_csv(sub_ds, chunksize=chunksize)):
             chunk = reduce_df_mem_usage(chunk)
             chunk_preds = self.model_wrapper.predict(chunk)
             preds += list(chunk_preds)
