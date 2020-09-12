@@ -11,5 +11,5 @@ class ModelWrapper(model_wrappers.BaseModelWrapper):
         return self.model.predict_proba(dataset)[:, 1]
 
 
-class LGBMModelWrapper(ModelWrapper, model_wrappers.LGBMRegressorModelWrapper):
+class LGBMModelWrapper(ModelWrapper, model_wrappers.LgbmClassifierModelWrapper):
     pass
