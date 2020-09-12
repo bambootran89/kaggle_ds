@@ -76,7 +76,8 @@ class ExperimentManger:
             )
         sub = subfolders[-1]
         most_recent_run_dir = os.path.join(folder, sub)
-        return most_recent_run_dir
+        self.run_dir = most_recent_run_dir
+        return self.run_dir
 
     def get_most_recent_saved_model_path(self):
         model_dir = self.get_most_recent_run_dir()
