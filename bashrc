@@ -7,10 +7,6 @@ alias vk_mypy='2vk; mypy vk --ignore-missing-imports; cd -'
 alias vk_test='2vk; python3 -m pytest -s tests/; cd -'
 alias vk_build_proto='2vk; protoc -I=./ --python_out=./ ./vk/utils/protos/*.proto;'
 
-
-# TODO deprecate in favor of vk_train
-alias titanic_train='2vk; cd $VK/vk/titanic; python3 official_trainings.py --submit'
-
 function titanic_submit() {
     if [ $# -lt 2 ]; then
         kaggle competitions submit -c titanic -f $1 -m "Message"
@@ -40,7 +36,7 @@ alias sales_tune='2vk; cd $VK/vk/sales; python3 tuning.py --config_dir configs/x
 
 function new_project () {
     2vk;
-    ck vk;
+    cd vk;
     mkdir $1;
     cd $1;
     mkdir configs data data_tiny
