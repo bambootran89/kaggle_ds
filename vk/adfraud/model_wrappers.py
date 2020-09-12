@@ -7,7 +7,8 @@ class ModelWrapper(model_wrappers.BaseModelWrapper):
         self.metrics = self.config.metrics
 
     def predict(self, dataset):
-        return self.model.predict(dataset)
+        """prod of label being 1."""
+        return self.model.predict_proba(dataset)[:, 1]
 
 
 class LGBMModelWrapper(ModelWrapper, model_wrappers.LGBMRegressorModelWrapper):
