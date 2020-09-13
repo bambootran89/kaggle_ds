@@ -6,8 +6,9 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 
 from vk.adfraud import utils
-from vk.base.data_loaders import BaseDataLoader, encode_label_save_summary
+from vk.base.data_loaders import BaseDataLoader
 from vk.utils.dirs import create_dirs
+from vk.utils.features import encode_label_save_summary
 from vk.utils.logger import logger
 from vk.utils.utils import preview_file, reduce_df_mem_usage
 
