@@ -1,8 +1,10 @@
 import gc
 import os
+import typing
 
 import numpy as np
 import pandas as pd
+import tensorflow as tf
 from sklearn.model_selection import train_test_split
 
 from vk.adfraud import utils
@@ -390,3 +392,52 @@ class LgbmDataLoader(BaseAdfruadDataLoader):
     def get_sub_ds(self) -> pd.DataFrame:
         chunksize = 10 ** 6
         return pd.read_csv(self.processed_sub_path, chunksize=chunksize)
+
+
+class KerasDataLoader(BaseAdfruadDataLoader):
+    def __init__(self, config):
+        super(KerasDataLoader, self).__init__(config)
+
+    def get_train_ds(self, train_full: bool = False):
+        # TODO if train_full
+        if self.force_preprocess or not os.path.exists(self.processed_train_path):
+            self.preprocess()
+        return self._make_csv_dataset(self.processed_train_path, shuffle=True)
+
+    def get_val_ds(self):
+        return self._make_csv_dataset(self.processed_val_path, shuffle=False)
+
+    def get_sub_ds(self):
+        return self._make_csv_dataset(
+            self.processed_sub_path, shuffle=False, label_name=None
+        )
+
+    def _make_csv_dataset(
+        self,
+        filename: str,
+        shuffle: bool,
+        label_name="is_attributed",
+        num_epochs: int = 1,
+    ):
+        # assuming all features are string
+        select_columns: typing.List[str] = []
+        # column_defaults is assumed to be sorted in order of increasing column index
+        column_defaults: typing.List = []
+        select_columns += ["ip", "app", "device", "os", "channel"]
+        # force all columns to be strings
+        column_defaults += [""] * len(select_columns)
+        if label_name:
+            select_columns.append(label_name)
+            column_defaults.append(0)
+
+        return tf.data.experimental.make_csv_dataset(
+            filename,
+            batch_size=self.config.data_loader.batch_size,
+            column_names=None,
+            column_defaults=column_defaults,
+            label_name=label_name,
+            select_columns=select_columns,
+            shuffle=shuffle,
+            num_epochs=num_epochs,
+            shuffle_buffer_size=400000,
+        )
