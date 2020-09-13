@@ -4,8 +4,9 @@ import typing
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-from vk.base.data_loaders import BaseDataLoader, encode_label_save_summary
+from vk.base.data_loaders import BaseDataLoader
 from vk.utils.dataset import df_to_tf_dataset
+from vk.utils.features import encode_label_save_summary
 from vk.utils.logger import logger
 from vk.utils.utils import preview_file
 from vk.zimnat.create_tiny_data import TEST_FILENAME, TRAIN_FILENAME
