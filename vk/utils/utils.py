@@ -1,4 +1,5 @@
 import argparse
+import hashlib
 import os
 import pickle
 import random
@@ -215,3 +216,7 @@ def preview_file(filename: str) -> None:
     logger.info("Num lines:")
     out = subprocess.getoutput(f"wc -l {filename}")
     logger.info(out)
+
+
+def hash_str(s: str, num_hash_buckets: int) -> int:
+    return int(hashlib.sha256(s.encode("utf-8")).hexdigest(), 16) % num_hash_buckets

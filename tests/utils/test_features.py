@@ -4,7 +4,7 @@ import unittest
 
 import pandas as pd
 
-from vk.base import data_loaders
+from vk.utils import features
 
 
 class TestEncodeLabelSaveSummary(unittest.TestCase):
@@ -15,7 +15,7 @@ class TestEncodeLabelSaveSummary(unittest.TestCase):
         }
         data = pd.DataFrame(data_dict)
         with tempfile.TemporaryDirectory() as base_dir:
-            _ = data_loaders.encode_label_save_summary(data, base_dir, "col1")
+            _ = features.encode_label_save_summary(data, base_dir, "col1")
             filename = os.path.join(base_dir, "col1.csv")
             df = pd.read_csv(filename)
             expected_columns = ["original", "encoded", "count"]

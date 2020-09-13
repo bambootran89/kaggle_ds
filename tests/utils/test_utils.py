@@ -2,7 +2,7 @@ import random
 
 from qcore.asserts import AssertRaises, assert_eq
 
-from vk.utils.utils import get_first_k_lines, random_string
+from vk.utils.utils import get_first_k_lines, hash_str, random_string
 
 
 class TestRandomString:
@@ -49,3 +49,10 @@ class TestGetFirstKLines:
 
         assertion_error = assert_raises.expected_exception_found
         assert_eq(True, assertion_error.args[0].startswith("File has"))
+
+
+def tesh_hash_str():
+    s = "hello_world"
+    num_hash_buckets = 10 ** 8
+    expected = 48544497
+    assert_eq(expected, hash_str(s, num_hash_buckets))

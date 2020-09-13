@@ -2,7 +2,9 @@ config_name: "lgbm"
 data_loader {
     name: "vk.adfraud.data_loaders.LgbmDataLoader"
     data_dir: "./vk/adfraud/data_tiny"
-    force_preprocess: false
+    force_preprocess: true
+    features_to_drop: "click_time"
+    features_to_drop: "attributed_time"
 }
 model_wrapper {
     name: "vk.adfraud.model_wrappers.LGBMModelWrapper"

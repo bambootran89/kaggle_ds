@@ -27,7 +27,7 @@ model_wrapper {
         min_child_weight: 0
         min_child_samples: 200
         scale_pos_weight: 205
-        n_estimators: 300
+        n_estimators: 1000
     }
 }
 trainer {

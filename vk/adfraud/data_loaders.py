@@ -8,6 +8,7 @@ from sklearn.model_selection import train_test_split
 from vk.adfraud import utils
 from vk.base.data_loaders import BaseDataLoader
 from vk.utils.dirs import create_dirs
+from vk.utils.features import encode_label_save_summary
 from vk.utils.logger import logger
 from vk.utils.utils import preview_file, reduce_df_mem_usage
 
@@ -17,11 +18,11 @@ class LgbmDataLoader(BaseDataLoader):
         super(LgbmDataLoader, self).__init__(config)
         self.data_dir = self.config.data_loader.data_dir
         self.force_preprocess = self.config.data_loader.force_preprocess
-        preprocess_dir = os.path.join(self.data_dir, "preprocessed")
-        create_dirs([preprocess_dir])
-        self.processed_train_path = os.path.join(preprocess_dir, "train.csv")
-        self.processed_val_path = os.path.join(preprocess_dir, "val.csv")
-        self.processed_sub_path = os.path.join(preprocess_dir, "sub.csv")
+        self.preprocess_dir = os.path.join(self.data_dir, "preprocessed")
+        create_dirs([self.preprocess_dir])
+        self.processed_train_path = os.path.join(self.preprocess_dir, "train.csv")
+        self.processed_val_path = os.path.join(self.preprocess_dir, "val.csv")
+        self.processed_sub_path = os.path.join(self.preprocess_dir, "sub.csv")
         self.len_train = None
         self.TESTS_FILENAME = "test.csv"
         self.label_col = "is_attributed"
@@ -39,6 +40,9 @@ class LgbmDataLoader(BaseDataLoader):
     def preprocess(self):
         logger.info("Preprocessing data...")
         self.data = reduce_df_mem_usage(self._prepare())
+        self.data = reduce_df_mem_usage(
+            self._encode_category_features_save_summary(self.data)
+        )
         self.data = reduce_df_mem_usage(self._get_user_info(self.data))
         self.data = reduce_df_mem_usage(self._get_kernel_fe(self.data))
         self.data = reduce_df_mem_usage(self._get_hourly_app_info(self.data))
@@ -71,6 +75,12 @@ class LgbmDataLoader(BaseDataLoader):
             - 2 * df["hour"].isin(most_freq_hours_in_test_data)
             - 1 * df["hour"].isin(least_freq_hours_in_test_data)
         ).astype("uint8")
+        return df
+
+    def _encode_category_features_save_summary(self, df: pd.DataFrame) -> pd.DataFrame:
+        cat_features = ["ip", "os", "app", "device", "channel"]
+        for cat_feature in cat_features:
+            df = encode_label_save_summary(df, self.preprocess_dir, cat_feature)
         return df
 
     def _read_csv(self, input_filename: str) -> pd.DataFrame:
