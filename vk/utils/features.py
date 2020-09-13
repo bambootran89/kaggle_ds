@@ -134,6 +134,12 @@ class VocabHelper:
         assert sorted(self.data.columns) == sorted(self.columns), self.data.info()
         self._check_if_valid()
 
+    def get_encoded_values_from_csv(
+        self, csv_filename: str, num_val: int = 0, min_count: int = 0
+    ) -> typing.List:
+        self.load_from_csv(csv_filename)
+        return self.get_encoded_values(num_val, min_count)
+
     def get_encoded_values(self, num_val: int = 0, min_count: int = 0) -> typing.List:
         assert not (
             num_val > 0 and min_count > 0
