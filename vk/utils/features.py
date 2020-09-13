@@ -2,6 +2,8 @@ import typing
 
 import pandas as pd
 
+from vk.utils.utils import hash_str
+
 
 def hash_cross_features(
     data: pd.DataFrame, feature_lists: typing.List[str], num_hash_buckets: int
