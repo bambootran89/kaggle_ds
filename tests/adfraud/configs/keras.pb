@@ -4,6 +4,9 @@ data_loader {
     batch_size: 128,
     data_dir: "./vk/adfraud/data_tiny"
     force_preprocess: true
+    features_to_drop: "click_time"
+    features_to_drop: "attributed_time"
+    features_to_drop: "click_id"
 }
 model_wrapper {
     name: "vk.adfraud.model_wrappers.KerasModelWrapper"
