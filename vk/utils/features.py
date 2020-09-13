@@ -74,7 +74,7 @@ class VocabHelper:
         self.feature_name: str = ""
         # self.name_mapping: typing.Dict[str, int] = {}
         self.columns = ["original", "encoded", "count"]
-        self.dtype = {"encoded": np.int32, "count": np.int32}
+        self.dtype = {"encoded": np.int64, "count": np.int64}  # for tensorflow
         self.data = pd.DataFrame(columns=self.columns)
 
     def save_vocab_encode_feature(self, df: pd.DataFrame, feature_name: str):
