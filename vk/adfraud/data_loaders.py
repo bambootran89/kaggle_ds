@@ -79,8 +79,7 @@ class LgbmDataLoader(BaseDataLoader):
         cat_features = ["ip", "os", "app", "device", "channel"]
         for cat_feature in cat_features:
             vocab_helper = VocabHelper(base_dir=self.preprocess_dir)
-            vocab_helper.from_df(df, cat_feature)
-            vocab_helper.save_to_csv()
+            vocab_helper.save_vocab_encode_feature(df, cat_feature)
         return df
 
     def _read_csv(self, input_filename: str) -> pd.DataFrame:
