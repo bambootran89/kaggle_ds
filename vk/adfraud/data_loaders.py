@@ -38,19 +38,20 @@ class LgbmDataLoader(BaseDataLoader):
 
     def preprocess(self):
         logger.info("Preprocessing data...")
-        self.data = self.prepare()
-        self.data = self.get_user_info(self.data)
-        self.data = self.get_kernel_fe(self.data)
-        self.data = self.get_hourly_app_info(self.data)
-        self.data = self.get_click_time_info(self.data)
-        self.data = self.get_next_click_stat(self.data)
+        self.data = reduce_df_mem_usage(self._prepare())
+        self.data = reduce_df_mem_usage(self._get_user_info(self.data))
+        self.data = reduce_df_mem_usage(self._get_kernel_fe(self.data))
+        self.data = reduce_df_mem_usage(self._get_hourly_app_info(self.data))
+        self.data = reduce_df_mem_usage(self._get_click_time_info(self.data))
+        self.data = reduce_df_mem_usage(self._get_next_click_stat(self.data))
         # self.data = self.get_old_size(self.data)
         # self.data = self.get_old_unique(self.data)
         # self.data = self.get_yulia_fe(self.data)
         self.data = self.data.sort_values(by=["row_id"])
         self._split_and_save_datasets(self.data)
 
-    def prepare(self):
+    def _prepare(self):
+        # TODO: docstrings
         train_down_sample = self._read_csv(utils.TRAIN_DOWN_SAMPLE)
         test = pd.read_csv(
             os.path.join(self.data_dir, self.TESTS_FILENAME), dtype=self.dtypes
@@ -104,7 +105,9 @@ class LgbmDataLoader(BaseDataLoader):
     def get_sub_ds(self) -> pd.DataFrame:
         return reduce_df_mem_usage(pd.read_csv(self.processed_sub_path))
 
+    # TODO: docstrings + annotations
     def get_size(self, group_column, df):
+        # train_down_sample = self._read_csv(utils.TRAIN_DOWN_SAMPLE)
         # group_column: categorical columns to group on
         used_cols = group_column.copy()
         used_cols.extend(["row_id"])
@@ -123,7 +126,9 @@ class LgbmDataLoader(BaseDataLoader):
         gc.collect()
         return df
 
+    # TODO: docstrings + annotations
     def get_unique(self, df, grouping_col, target_col):
+        # train_down_sample = self._read_csv(utils.TRAIN_DOWN_SAMPLE)
         used_cols = grouping_col.copy()
         used_cols.extend(["row_id"])
         used_cols.extend(target_col)
@@ -148,7 +153,7 @@ class LgbmDataLoader(BaseDataLoader):
         gc.collect()
         return df
 
-    def get_user_info(self, df):
+    def _get_user_info(self, df):
         user = ["ip", "device", "os"]
         # get total count
         df = self.get_size(user, df)
@@ -174,10 +179,10 @@ class LgbmDataLoader(BaseDataLoader):
         df["user_app_oldness"] = df.groupby(user + ["app"]).cumcount(ascending=False)
         df.drop(["ip_device_os_size"], axis=1, inplace=True)
         gc.collect()
-        logger.info("get_user_info done")
+        logger.info("_get_user_info done")
         return df
 
-    def get_kernel_fe(self, df):
+    def _get_kernel_fe(self, df):
         df = self.get_size(["ip", "day", "in_test_hh"], df)
         df = self.get_size(["ip", "day", "hour"], df)
         df = self.get_size(["ip", "day", "hour", "app"], df)
@@ -187,11 +192,11 @@ class LgbmDataLoader(BaseDataLoader):
         df = self.get_size(["ip", "app", "os"], df)
         df = self.get_size(["ip", "device"], df)
         df = self.get_size(["app", "channel"], df)
-        logger.info("get_kernel_fe is done")
+        logger.info("_get_kernel_fe is done")
         gc.collect()
         return df
 
-    def get_hourly_app_info(self, df):
+    def _get_hourly_app_info(self, df):
         app = ["app", "day", "hour"]
         df = self.get_unique(df, app, ["ip"])
         new_name1 = (
@@ -202,10 +207,10 @@ class LgbmDataLoader(BaseDataLoader):
         df[new_name3] = df[new_name1] / df[new_name2]
         df = self.get_size(["ip", "app", "device", "os", "day", "hour"], df)
         gc.collect()
-        logger.info("get_hourly_app_info done")
+        logger.info("_get_hourly_app_info done")
         return df
 
-    def get_click_time_info(self, df):
+    def _get_click_time_info(self, df):
         df.click_time = pd.to_datetime(df.click_time, errors="ignore")
         used_cols = ["ip", "app", "device", "os", "click_time", "row_id"]
         all_df = df[used_cols]
@@ -258,10 +263,10 @@ class LgbmDataLoader(BaseDataLoader):
         df["last_click"] = np.array(all_df["last_click"])
         del all_df
         gc.collect()
-        logger.info("get_click_time_info done")
+        logger.info("_get_click_time_info done")
         return df
 
-    def get_next_click_stat(self, df):
+    def _get_next_click_stat(self, df):
         grouping_col = ["ip", "app", "device", "os"]
         target_col = ["next_click"]
 
@@ -306,7 +311,7 @@ class LgbmDataLoader(BaseDataLoader):
             df[new_name] = np.array(all_df[new_name])
         del all_df
         gc.collect()
-        logger.info("get_next_click_stat is done")
+        logger.info("_get_next_click_stat is done")
         return df
 
     def get_old_size(self, df):
