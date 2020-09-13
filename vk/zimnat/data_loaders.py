@@ -1,12 +1,13 @@
 import os
 import typing
 
+import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
 from vk.base.data_loaders import BaseDataLoader
 from vk.utils.dataset import df_to_tf_dataset
-from vk.utils.features import encode_label_save_summary
+from vk.utils.features import VocabHelper
 from vk.utils.logger import logger
 from vk.utils.utils import preview_file
 from vk.zimnat.create_tiny_data import TEST_FILENAME, TRAIN_FILENAME
@@ -22,12 +23,12 @@ class FactorizedDataLoader(BaseDataLoader):
         self.force_preprocess = self.config.data_loader.force_preprocess
 
         preprocess_name = "preprocessed_factorized"
-        self.preprocessed_dir = os.path.join(self.data_dir, preprocess_name)
-        if not os.path.isdir(self.preprocessed_dir):
-            os.makedirs(self.preprocessed_dir)
-        self.processed_train_path = os.path.join(self.preprocessed_dir, "train.csv")
-        self.processed_val_path = os.path.join(self.preprocessed_dir, "val.csv")
-        self.processed_sub_path = os.path.join(self.preprocessed_dir, "sub.csv")
+        self.preprocess_dir = os.path.join(self.data_dir, preprocess_name)
+        if not os.path.isdir(self.preprocess_dir):
+            os.makedirs(self.preprocess_dir)
+        self.processed_train_path = os.path.join(self.preprocess_dir, "train.csv")
+        self.processed_val_path = os.path.join(self.preprocess_dir, "val.csv")
+        self.processed_sub_path = os.path.join(self.preprocess_dir, "sub.csv")
         self.product_code_mapping: typing.Dict[str, int] = {}
         self.test_customer_ids: typing.Dict[str] = []
 
@@ -51,6 +52,7 @@ class FactorizedDataLoader(BaseDataLoader):
         return df_to_tf_dataset(pd.read_csv(self.processed_sub_path), label_col=None)
 
     def preprocess(self):
+        np.random.seed(42)
         data = self._get_merged_data()
         data = self._preprocess_cat_features(data)
         data = self._add_features(data)
@@ -69,7 +71,7 @@ class FactorizedDataLoader(BaseDataLoader):
         data = pd.concat([train_df, test_df], ignore_index=False)
         return data
 
-    def _preprocess_cat_features(self, data: pd.DataFrame) -> pd.DataFrame:
+    def _preprocess_cat_features(self, df: pd.DataFrame) -> pd.DataFrame:
         logger.info("Processing categorical features")
         cat_features = [
             "sex",
@@ -79,10 +81,9 @@ class FactorizedDataLoader(BaseDataLoader):
             "occupation_category_code",
         ]
         for cat_feature in cat_features:
-            data = encode_label_save_summary(
-                data, base_dir=self.preprocessed_dir, cat_feature=cat_feature
-            )
-        return data
+            vocab_helper = VocabHelper(base_dir=self.preprocess_dir)
+            vocab_helper.save_vocab_encode_feature(df, cat_feature)
+        return df
 
     def _add_features(self, data):
         logger.info("Adding features")
