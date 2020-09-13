@@ -13,9 +13,9 @@ from vk.utils.logger import logger
 from vk.utils.utils import preview_file, reduce_df_mem_usage
 
 
-class LgbmDataLoader(BaseDataLoader):
+class BaseAdfruadDataLoader(BaseDataLoader):
     def __init__(self, config):
-        super(LgbmDataLoader, self).__init__(config)
+        super(BaseAdfruadDataLoader, self).__init__(config)
         self.data_dir = self.config.data_loader.data_dir
         self.force_preprocess = self.config.data_loader.force_preprocess
         self.preprocess_dir = os.path.join(self.data_dir, "preprocessed")
@@ -102,17 +102,6 @@ class LgbmDataLoader(BaseDataLoader):
         preview_file(self.processed_sub_path)
         del test
         gc.collect()
-
-    def get_train_ds(self, train_full: bool = False) -> pd.DataFrame:
-        if self.force_preprocess or not os.path.exists(self.processed_train_path):
-            self.preprocess()
-        return reduce_df_mem_usage(pd.read_csv(self.processed_train_path))
-
-    def get_val_ds(self) -> pd.DataFrame:
-        return reduce_df_mem_usage(pd.read_csv(self.processed_val_path))
-
-    def get_sub_ds(self) -> pd.DataFrame:
-        return reduce_df_mem_usage(pd.read_csv(self.processed_sub_path))
 
     # TODO: docstrings + annotations
     def get_size(self, group_column, df):
@@ -383,3 +372,19 @@ class LgbmDataLoader(BaseDataLoader):
         df = self.get_size(["ip", "channel"], df)
         logger.info("get yulia fe is done")
         return df
+
+
+class LgbmDataLoader(BaseAdfruadDataLoader):
+    def __init__(self, config):
+        super(LgbmDataLoader, self).__init__(config)
+
+    def get_train_ds(self, train_full: bool = False) -> pd.DataFrame:
+        if self.force_preprocess or not os.path.exists(self.processed_train_path):
+            self.preprocess()
+        return reduce_df_mem_usage(pd.read_csv(self.processed_train_path))
+
+    def get_val_ds(self) -> pd.DataFrame:
+        return reduce_df_mem_usage(pd.read_csv(self.processed_val_path))
+
+    def get_sub_ds(self) -> pd.DataFrame:
+        return reduce_df_mem_usage(pd.read_csv(self.processed_sub_path))
