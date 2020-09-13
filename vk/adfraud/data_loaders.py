@@ -8,7 +8,7 @@ from sklearn.model_selection import train_test_split
 from vk.adfraud import utils
 from vk.base.data_loaders import BaseDataLoader
 from vk.utils.dirs import create_dirs
-from vk.utils.features import encode_label_save_summary
+from vk.utils.features import VocabHelper
 from vk.utils.logger import logger
 from vk.utils.utils import preview_file, reduce_df_mem_usage
 
@@ -40,9 +40,7 @@ class LgbmDataLoader(BaseDataLoader):
     def preprocess(self):
         logger.info("Preprocessing data...")
         self.data = reduce_df_mem_usage(self._prepare())
-        self.data = reduce_df_mem_usage(
-            self._encode_category_features_save_summary(self.data)
-        )
+        self.data = reduce_df_mem_usage(self._gen_vocabs(self.data))
         self.data = reduce_df_mem_usage(self._get_user_info(self.data))
         self.data = reduce_df_mem_usage(self._get_kernel_fe(self.data))
         self.data = reduce_df_mem_usage(self._get_hourly_app_info(self.data))
@@ -77,10 +75,12 @@ class LgbmDataLoader(BaseDataLoader):
         ).astype("uint8")
         return df
 
-    def _encode_category_features_save_summary(self, df: pd.DataFrame) -> pd.DataFrame:
+    def _gen_vocabs(self, df: pd.DataFrame) -> pd.DataFrame:
         cat_features = ["ip", "os", "app", "device", "channel"]
         for cat_feature in cat_features:
-            df = encode_label_save_summary(df, self.preprocess_dir, cat_feature)
+            vocab_helper = VocabHelper(base_dir=self.preprocess_dir)
+            vocab_helper.from_df(df, cat_feature)
+            vocab_helper.save_to_csv()
         return df
 
     def _read_csv(self, input_filename: str) -> pd.DataFrame:
