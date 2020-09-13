@@ -90,6 +90,7 @@ class BaseAdfruadDataLoader(BaseDataLoader):
         logger.info("Split data...")
         df = df.drop(columns=self.features_to_drop, axis=1)
         train, test = df.iloc[: self.len_train, :], df.iloc[self.len_train :, :]
+        train[self.label_col] = train[self.label_col].astype(int)
         train_split, val_split = train_test_split(train, test_size=0.1, random_state=42)
         logger.info("Writing preprocessed datasets...")
         train_split.to_csv(self.processed_train_path, index=False)
@@ -387,4 +388,5 @@ class LgbmDataLoader(BaseAdfruadDataLoader):
         return reduce_df_mem_usage(pd.read_csv(self.processed_val_path))
 
     def get_sub_ds(self) -> pd.DataFrame:
-        return reduce_df_mem_usage(pd.read_csv(self.processed_sub_path))
+        chunksize = 10 ** 6
+        return pd.read_csv(self.processed_sub_path, chunksize=chunksize)
