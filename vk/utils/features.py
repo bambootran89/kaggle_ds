@@ -77,12 +77,20 @@ class VocabHelper:
         self.dtype = {"encoded": np.int32, "count": np.int32}
         self.data = pd.DataFrame(columns=self.columns)
 
+    def save_vocab_encode_feature(self, df: pd.DataFrame, feature_name: str):
+        """Create vocab file, replace df[feature_name] by encoded version in place."""
+        self.from_df(df, feature_name)
+        self.save_to_csv()
+        df[feature_name] = df[feature_name].map(self.get_name_mapping())
+
     def from_df(self, df: pd.DataFrame, feature_name: str):
         self.feature_name = feature_name
         value_counts = dict(df[feature_name].value_counts())
         self.data = pd.DataFrame({"original": list(value_counts)})
         self.data["count"] = self.data["original"].map(value_counts)
-        self.data.sort_values("count", ascending=False, inplace=True)
+        self.data.sort_values(
+            ["count", "original"], ascending=[False, True], inplace=True
+        )
         self.data["encoded"] = range(len(self.data))
 
     def _check_if_valid(self):
