@@ -74,7 +74,7 @@ class VocabHelper:
         self.feature_name: str = ""
         # self.name_mapping: typing.Dict[str, int] = {}
         self.columns = ["original", "encoded", "count"]
-        self.dtype = {"encoded": np.int32, "count": np.int32}
+        self.dtype = {"encoded": np.int64, "count": np.int64}  # for tensorflow
         self.data = pd.DataFrame(columns=self.columns)
 
     def save_vocab_encode_feature(self, df: pd.DataFrame, feature_name: str):
@@ -133,6 +133,12 @@ class VocabHelper:
         self.data = pd.read_csv(os.path.join(self.base_dir, csv_filename))
         assert sorted(self.data.columns) == sorted(self.columns), self.data.info()
         self._check_if_valid()
+
+    def get_encoded_values_from_csv(
+        self, csv_filename: str, num_val: int = 0, min_count: int = 0
+    ) -> typing.List:
+        self.load_from_csv(csv_filename)
+        return self.get_encoded_values(num_val, min_count)
 
     def get_encoded_values(self, num_val: int = 0, min_count: int = 0) -> typing.List:
         assert not (

@@ -1,8 +1,10 @@
 import gc
 import os
+import typing
 
 import numpy as np
 import pandas as pd
+import tensorflow as tf
 from sklearn.model_selection import train_test_split
 
 from vk.adfraud import utils
@@ -13,9 +15,9 @@ from vk.utils.logger import logger
 from vk.utils.utils import preview_file, reduce_df_mem_usage
 
 
-class LgbmDataLoader(BaseDataLoader):
+class BaseAdfruadDataLoader(BaseDataLoader):
     def __init__(self, config):
-        super(LgbmDataLoader, self).__init__(config)
+        super(BaseAdfruadDataLoader, self).__init__(config)
         self.data_dir = self.config.data_loader.data_dir
         self.force_preprocess = self.config.data_loader.force_preprocess
         self.preprocess_dir = os.path.join(self.data_dir, "preprocessed")
@@ -90,6 +92,7 @@ class LgbmDataLoader(BaseDataLoader):
         logger.info("Split data...")
         df = df.drop(columns=self.features_to_drop, axis=1)
         train, test = df.iloc[: self.len_train, :], df.iloc[self.len_train :, :]
+        train[self.label_col] = train[self.label_col].astype(int)
         train_split, val_split = train_test_split(train, test_size=0.1, random_state=42)
         logger.info("Writing preprocessed datasets...")
         train_split.to_csv(self.processed_train_path, index=False)
@@ -102,17 +105,6 @@ class LgbmDataLoader(BaseDataLoader):
         preview_file(self.processed_sub_path)
         del test
         gc.collect()
-
-    def get_train_ds(self, train_full: bool = False) -> pd.DataFrame:
-        if self.force_preprocess or not os.path.exists(self.processed_train_path):
-            self.preprocess()
-        return reduce_df_mem_usage(pd.read_csv(self.processed_train_path))
-
-    def get_val_ds(self) -> pd.DataFrame:
-        return reduce_df_mem_usage(pd.read_csv(self.processed_val_path))
-
-    def get_sub_ds(self) -> pd.DataFrame:
-        return reduce_df_mem_usage(pd.read_csv(self.processed_sub_path))
 
     # TODO: docstrings + annotations
     def get_size(self, group_column, df):
@@ -383,3 +375,69 @@ class LgbmDataLoader(BaseDataLoader):
         df = self.get_size(["ip", "channel"], df)
         logger.info("get yulia fe is done")
         return df
+
+
+class LgbmDataLoader(BaseAdfruadDataLoader):
+    def __init__(self, config):
+        super(LgbmDataLoader, self).__init__(config)
+
+    def get_train_ds(self, train_full: bool = False) -> pd.DataFrame:
+        if self.force_preprocess or not os.path.exists(self.processed_train_path):
+            self.preprocess()
+        return reduce_df_mem_usage(pd.read_csv(self.processed_train_path))
+
+    def get_val_ds(self) -> pd.DataFrame:
+        return reduce_df_mem_usage(pd.read_csv(self.processed_val_path))
+
+    def get_sub_ds(self) -> pd.DataFrame:
+        chunksize = 10 ** 6
+        return pd.read_csv(self.processed_sub_path, chunksize=chunksize)
+
+
+class KerasDataLoader(BaseAdfruadDataLoader):
+    def __init__(self, config):
+        super(KerasDataLoader, self).__init__(config)
+
+    def get_train_ds(self, train_full: bool = False):
+        # TODO if train_full
+        if self.force_preprocess or not os.path.exists(self.processed_train_path):
+            self.preprocess()
+        return self._make_csv_dataset(self.processed_train_path, shuffle=True)
+
+    def get_val_ds(self):
+        return self._make_csv_dataset(self.processed_val_path, shuffle=False)
+
+    def get_sub_ds(self):
+        return self._make_csv_dataset(
+            self.processed_sub_path, shuffle=False, label_name=None
+        )
+
+    def _make_csv_dataset(
+        self,
+        filename: str,
+        shuffle: bool,
+        label_name="is_attributed",
+        num_epochs: int = 1,
+    ):
+        # assuming all features are string
+        select_columns: typing.List[str] = []
+        # column_defaults is assumed to be sorted in order of increasing column index
+        column_defaults: typing.List = []
+        select_columns += ["ip", "app", "device", "os", "channel"]
+        # force all columns to be strings
+        column_defaults += [""] * len(select_columns)
+        if label_name:
+            select_columns.append(label_name)
+            column_defaults.append(0)
+
+        return tf.data.experimental.make_csv_dataset(
+            filename,
+            batch_size=self.config.data_loader.batch_size,
+            column_names=None,
+            column_defaults=column_defaults,
+            label_name=label_name,
+            select_columns=select_columns,
+            shuffle=shuffle,
+            num_epochs=num_epochs,
+            shuffle_buffer_size=400000,
+        )

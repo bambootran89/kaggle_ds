@@ -29,6 +29,7 @@ class OnehotEncodingWithVocabList(keras.layers.Layer):
         self.col_name = col_name
         len_vocab = len(vocab_list)
         indices = tf.range(len_vocab, dtype=tf.int64)
+        vocab_list = [str(val) for val in vocab_list]
         table_init = tf.lookup.KeyValueTensorInitializer(vocab_list, indices)
         self.table = tf.lookup.StaticVocabularyTable(table_init, num_oov_buckets)
         self.depth = len_vocab + num_oov_buckets
