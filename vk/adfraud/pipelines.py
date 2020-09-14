@@ -15,3 +15,8 @@ class Pipeline(BasePipeline):
         )
         sample_submission["is_attributed"] = preds
         return sample_submission
+
+
+class TuningPipeline(BasePipeline):
+    def _create_submission_df(self):
+        pass
