@@ -19,14 +19,7 @@ class Top3pDataLoader(BaseDataLoader):
 
     def __init__(self, config):
         super(Top3pDataLoader, self).__init__(config)
-        self.data_dir = self.config.data_loader.data_dir
-        self.force_preprocess = self.config.data_loader.force_preprocess
         self.ignore_return = False
-        preprocess_dir = os.path.join(self.data_dir, "preprocessed")
-        utils.create_dirs([preprocess_dir])
-        self.processed_train_path = os.path.join(preprocess_dir, "train.csv")
-        self.processed_val_path = os.path.join(preprocess_dir, "val.csv")
-        self.processed_sub_path = os.path.join(preprocess_dir, "sub.csv")
         self.df_sales_train = None
         self.df_test = self._read_csv(utils.TESTS_FILENAME)
         self.df_items = None
@@ -49,11 +42,6 @@ class Top3pDataLoader(BaseDataLoader):
         return all_shops
 
     def get_train_ds(self, train_full: bool = False) -> pd.DataFrame:
-        # since preprocesing data is expensive, it's better to store preprocessed data
-        # in csv files then load them in later usages. set force_preprocess in config =
-        # true to force rerunning self.preprocess()
-        if self.force_preprocess or not os.path.exists(self.processed_train_path):
-            self.preprocess()
         train_ds = pd.read_csv(self.processed_train_path)
         if train_full:
             val_ds = self.get_val_ds()

@@ -17,24 +17,12 @@ class FactorizedDataLoader(BaseDataLoader):
     """DataLoader for DNN Matrix Factorization"""
 
     def __init__(self, config):
+        super(FactorizedDataLoader, self).__init__(config)
         self.label_col = "bought"
-        self.config = config
-        self.data_dir = self.config.data_loader.data_dir
-        self.force_preprocess = self.config.data_loader.force_preprocess
-
-        preprocess_name = "preprocessed_factorized"
-        self.preprocess_dir = os.path.join(self.data_dir, preprocess_name)
-        if not os.path.isdir(self.preprocess_dir):
-            os.makedirs(self.preprocess_dir)
-        self.processed_train_path = os.path.join(self.preprocess_dir, "train.csv")
-        self.processed_val_path = os.path.join(self.preprocess_dir, "val.csv")
-        self.processed_sub_path = os.path.join(self.preprocess_dir, "sub.csv")
         self.product_code_mapping: typing.Dict[str, int] = {}
         self.test_customer_ids: typing.Dict[str] = []
 
     def get_train_ds(self, train_full: bool = False):
-        if self.force_preprocess or not os.path.exists(self.processed_train_path):
-            self.preprocess()
         if not train_full:
             train_df = pd.read_csv(self.processed_train_path)
             return df_to_tf_dataset(train_df, self.label_col, shuffle=True)
