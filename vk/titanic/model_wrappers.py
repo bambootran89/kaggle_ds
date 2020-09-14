@@ -7,11 +7,13 @@ from tensorflow.keras.layers import Dense
 from vk.base import preprocessing_layers
 from vk.base.model_wrappers import BaseKerasModelWrapper
 from vk.utils.config import get_keras_optimizer
+from vk.utils.logger import logger
 
 
 class _Model(keras.Model):
-    def __init__(self):
+    def __init__(self, config):
         super(_Model, self).__init__()
+        self.batch_size = config.data_loader.batch_size
         self.embeddings = [
             preprocessing_layers.OnehotEncoding("Title", 6),
             preprocessing_layers.CategoryEmbedding("Embarked", 4, 2),
@@ -32,11 +34,20 @@ class _Model(keras.Model):
         x = self.d1(x)
         return self.d2(x)
 
+    def get_summary(self, x0):
+        x0 = x0.element_spec[0]
+        x0 = {
+            k: keras.Input(shape=1, batch_size=self.batch_size, dtype=v.dtype, name=k)
+            for k, v in x0.items()
+        }
+        summary_model = keras.Model(inputs=x0, outputs=self.call(x0))
+        summary_model.summary(print_fn=logger.info)
+
 
 class KerasModelWrapper(BaseKerasModelWrapper):
     def __init__(self, config):
         super().__init__(config)
-        self.model = _Model()
+        self.model = _Model(config)
         self.model.compile(
             loss=tf.keras.losses.BinaryCrossentropy(from_logits=True),
             metrics=self.metrics(name_prefix="train"),

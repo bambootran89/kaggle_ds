@@ -1,14 +1,17 @@
 import typing
 
 import tensorflow as tf
+from tensorflow import keras
 from tensorflow.keras.layers import Dense, Dot, Embedding
 
 from vk.base import model_wrappers, preprocessing_layers
+from vk.utils.logger import logger
 
 
 class _Model(tf.keras.Model):
-    def __init__(self):
+    def __init__(self, config):
         super(_Model, self).__init__()
+        self.batch_size = config.data_loader.batch_size
         self.user_embeddings = [
             preprocessing_layers.OnehotEncoding("sex", 2),
             preprocessing_layers.OnehotEncoding("branch_code", 9),
@@ -30,10 +33,19 @@ class _Model(tf.keras.Model):
         logit = self.dot_product([user, item])
         return logit
 
+    def get_summary(self, x0):
+        x0 = x0.element_spec[0]
+        x0 = {
+            k: keras.Input(shape=1, batch_size=self.batch_size, dtype=v.dtype, name=k)
+            for k, v in x0.items()
+        }
+        summary_model = keras.Model(inputs=x0, outputs=self.call(x0))
+        summary_model.summary(print_fn=logger.info)
+
 
 class KerasFactorizedModelWrapper(model_wrappers.BaseKerasModelWrapper):
     def __init__(self, config):
-        self.model = _Model()
+        self.model = _Model(config)
         self.model.compile(
             loss=tf.keras.losses.BinaryCrossentropy(from_logits=True),
             metrics=self.metrics(name_prefix="train"),

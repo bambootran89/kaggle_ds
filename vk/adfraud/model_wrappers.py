@@ -9,6 +9,7 @@ from tensorflow.keras import layers
 from vk.base import model_wrappers, preprocessing_layers
 from vk.base.model_wrappers import BaseKerasModelWrapper
 from vk.utils.features import VocabHelper
+from vk.utils.logger import logger
 from vk.utils.utils import reduce_df_mem_usage
 
 
@@ -35,6 +36,7 @@ class _Model(keras.Model):
     def __init__(self, config):
         super(_Model, self).__init__()
         data_dir = config.data_loader.data_dir
+        self.batch_size = config.data_loader.batch_size
         # hour_list = ["{0:02}".format(i) for i in range(24)]
         vocab_helper = VocabHelper(base_dir=os.path.join(data_dir, "preprocessed"))
         self.embeddings = [
@@ -75,6 +77,15 @@ class _Model(keras.Model):
         x = tf.concat([layer(x0) for layer in self.embeddings], axis=-1)
         x = self.d1(x)
         return tf.sigmoid(self.d2(x))
+
+    def get_summary(self, x0):
+        x0 = x0.element_spec[0]
+        x0 = {
+            k: keras.Input(shape=1, batch_size=self.batch_size, dtype=v.dtype, name=k)
+            for k, v in x0.items()
+        }
+        summary_model = keras.Model(inputs=x0, outputs=self.call(x0))
+        summary_model.summary(print_fn=logger.info)
 
 
 class KerasModelWrapper(BaseKerasModelWrapper):
