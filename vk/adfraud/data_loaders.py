@@ -9,7 +9,6 @@ from sklearn.model_selection import train_test_split
 
 from vk.adfraud import utils
 from vk.base.data_loaders import BaseDataLoader
-from vk.utils.dirs import create_dirs
 from vk.utils.features import VocabHelper
 from vk.utils.logger import logger
 from vk.utils.utils import preview_file, reduce_df_mem_usage
@@ -18,13 +17,6 @@ from vk.utils.utils import preview_file, reduce_df_mem_usage
 class BaseAdfruadDataLoader(BaseDataLoader):
     def __init__(self, config):
         super(BaseAdfruadDataLoader, self).__init__(config)
-        self.data_dir = self.config.data_loader.data_dir
-        self.force_preprocess = self.config.data_loader.force_preprocess
-        self.preprocess_dir = os.path.join(self.data_dir, "preprocessed")
-        create_dirs([self.preprocess_dir])
-        self.processed_train_path = os.path.join(self.preprocess_dir, "train.csv")
-        self.processed_val_path = os.path.join(self.preprocess_dir, "val.csv")
-        self.processed_sub_path = os.path.join(self.preprocess_dir, "sub.csv")
         self.len_train = None
         self.TESTS_FILENAME = "test.csv"
         self.label_col = "is_attributed"
@@ -382,8 +374,6 @@ class LgbmDataLoader(BaseAdfruadDataLoader):
         super(LgbmDataLoader, self).__init__(config)
 
     def get_train_ds(self, train_full: bool = False) -> pd.DataFrame:
-        if self.force_preprocess or not os.path.exists(self.processed_train_path):
-            self.preprocess()
         return reduce_df_mem_usage(pd.read_csv(self.processed_train_path))
 
     def get_val_ds(self) -> pd.DataFrame:
@@ -400,8 +390,6 @@ class KerasDataLoader(BaseAdfruadDataLoader):
 
     def get_train_ds(self, train_full: bool = False):
         # TODO if train_full
-        if self.force_preprocess or not os.path.exists(self.processed_train_path):
-            self.preprocess()
         return self._make_csv_dataset(self.processed_train_path, shuffle=True)
 
     def get_val_ds(self):
