@@ -4,6 +4,7 @@ import pandas as pd
 from sklearn.model_selection import GridSearchCV, RandomizedSearchCV
 from skopt import BayesSearchCV
 
+from vk.utils.config import pb_to_dict
 from vk.utils.utils import save_as_pickle
 
 
@@ -45,7 +46,7 @@ class GridSearcher(BaseSearcher):
         super(GridSearcher, self).__init__(
             estimator, tuning_params, cv, tuning_config, fit_params
         )
-        self.search_params = self.tuning_config.searcher.grid_params
+        self.search_params = pb_to_dict(self.tuning_config.searcher.grid_params)
         self.search = GridSearchCV(
             self.estimator,
             self.tuning_params,
