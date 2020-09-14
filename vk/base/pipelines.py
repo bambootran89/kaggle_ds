@@ -16,6 +16,7 @@ class BasePipeline(ABC):
         logger.info("=" * 80)
         self.config = process_config_pb(path_to_config)
         self.data_loader = self._get_data_loader()
+        self.data_loader.preprocess_if_needed()
         assert self.data_loader.label_col is not None, "label_col must be specified"
         self._get_model_wrapper()
         self.trainer = self._get_trainer()
