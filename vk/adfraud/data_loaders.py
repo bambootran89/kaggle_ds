@@ -40,9 +40,9 @@ class BaseAdfruadDataLoader(BaseDataLoader):
         self.data = reduce_df_mem_usage(self._get_hourly_app_info(self.data))
         self.data = reduce_df_mem_usage(self._get_click_time_info(self.data))
         self.data = reduce_df_mem_usage(self._get_next_click_stat(self.data))
-        # self.data = self.get_old_size(self.data)
-        # self.data = self.get_old_unique(self.data)
-        # self.data = self.get_yulia_fe(self.data)
+        self.data = reduce_df_mem_usage(self._get_old_size(self.data))
+        self.data = reduce_df_mem_usage(self._get_old_unique(self.data))
+        self.data = reduce_df_mem_usage(self._get_yulia_fe(self.data))
         self.data = self.data.sort_values(by=["row_id"])
         self._split_and_save_datasets(self.data)
 
@@ -170,8 +170,6 @@ class BaseAdfruadDataLoader(BaseDataLoader):
         # cumcount
         df["user_newness"] = df.groupby(user).cumcount()
         df["user_app_oldness"] = df.groupby(user + ["app"]).cumcount(ascending=False)
-        df.drop(["ip_device_os_size"], axis=1, inplace=True)
-        gc.collect()
         logger.info("_get_user_info done")
         return df
 
@@ -307,7 +305,7 @@ class BaseAdfruadDataLoader(BaseDataLoader):
         logger.info("_get_next_click_stat is done")
         return df
 
-    def get_old_size(self, df):
+    def _get_old_size(self, df):
         candidates = [["ip", "app", "device", "os"], ["app", "device", "os"]]
         df["minute"] = df.click_time.dt.minute.astype("uint8")
         df["second"] = df.click_time.dt.second.astype("uint8")
@@ -322,9 +320,6 @@ class BaseAdfruadDataLoader(BaseDataLoader):
                 c = df["ip_app_device_os_day_hour_minute_second_size"]
                 df["ip_app_device_os_size_hour/min_rate"] = a / b
                 df["ip_app_device_os_size_min/sec_rate"] = b / c
-                dropped = ["ip_app_device_os_day_hour_minute_second_size"]
-                df.drop(dropped, axis=1, inplace=True)
-                gc.collect()
             elif i == 1:
                 df = self.get_size(used + ["day", "hour"], df)
                 df = self.get_size(used + ["day", "hour", "minute"], df)
@@ -335,18 +330,10 @@ class BaseAdfruadDataLoader(BaseDataLoader):
                 df["app_device_os_size_hour/min_rate"] = a / b
                 df["app_device_os_size_hour/sec_rate"] = a / c
                 df["app_device_os_size_min/sec_rate"] = b / c
-                dropped = [
-                    "app_device_os_day_hour_minute_size",
-                    "app_device_os_day_hour_minute_second_size",
-                ]
-                df.drop(dropped, axis=1, inplace=True)
-                gc.collect()
-        df.drop(["minute", "second"], axis=1, inplace=True)
         logger.info("get old size done")
-        gc.collect()
         return df
 
-    def get_old_unique(self, df):
+    def _get_old_unique(self, df):
         # os
         df = self.get_size(["ip"], df)
         df = self.get_unique(df, ["ip"], ["os"])
@@ -356,13 +343,10 @@ class BaseAdfruadDataLoader(BaseDataLoader):
         df = self.get_unique(df, ["ip"], ["device"])
         new_name2 = "device_unique_count_on_ip" + "/" + "ip_size"
         df[new_name2] = df["device_unique_count_on_ip"] / df["ip_size"]
-
-        df.drop(["ip_size"], axis=1, inplace=True)
-        gc.collect()
         logger.info("get old unique done")
         return df
 
-    def get_yulia_fe(self, df):
+    def _get_yulia_fe(self, df):
         df = self.get_unique(df, ["ip", "device", "os", "day", "hour"], ["channel"])
         df = self.get_size(["ip", "channel"], df)
         logger.info("get yulia fe is done")

@@ -26,6 +26,6 @@ def load_last_model_create_submission(path_to_config: str) -> None:
 
 
 if __name__ == "__main__":
-    # train_lgbm()
+    train_lgbm()
     # train_keras()
-    tune_lgbm()
+    # tune_lgbm()
