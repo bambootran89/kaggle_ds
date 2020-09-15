@@ -82,7 +82,7 @@ def save_as_pickle(a, path, filename):
     file_path = os.path.join(path, filename)
     with open(file_path, "wb") as handle:
         pickle.dump(a, handle)
-    print(f"Save successfully at {file_path}.")
+    logger.info(f"Save successfully at {file_path}.")
 
 
 def load_pickle(path_to_obj):
