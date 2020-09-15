@@ -1,3 +1,5 @@
+import os
+
 from vk.base import experiment_manager
 from vk.base.pipelines import BaseTuningPipeline
 from vk.sales import submission_utils
@@ -10,17 +12,16 @@ def train_xgb():
 
 
 def tune_xgb(load_model_dir: str = None):
-    # TODO(tu): need to find better parameters, this pipeline results in a RMSE > 1.0
     config_file = "./configs/xgb_config.pb"
     tuning_config_file = "./configs/xgb_tuning/config_1.pb"
     pipeline = BaseTuningPipeline(config_file)
 
     if load_model_dir:
-        model_path = experiment_manager.get_saved_model_path(load_model_dir)
+        model_path = os.path.join(load_model_dir, "model_0")
         pipeline.load_model(model_path)
         print(f"Load model successfully at {model_path}.")
 
-    pipeline.hyperparam_tuning(tuning_config_file)
+    pipeline.tune_hyperparam(tuning_config_file)
 
 
 def train_lgbm():
@@ -34,11 +35,11 @@ def tune_lgbm(load_model_dir: str = None):
     pipeline = BaseTuningPipeline(config_file)
 
     if load_model_dir:
-        model_path = experiment_manager.get_saved_model_path(load_model_dir)
+        model_path = os.path.join(load_model_dir, "model_0")
         pipeline.load_model(model_path)
         print(f"Load model successfully at {model_path}.")
 
-    pipeline.hyperparam_tuning(tuning_config_file)
+    pipeline.tune_hyperparam(tuning_config_file)
 
 
 def train_lgbm_high_rmse_shops():

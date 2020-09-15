@@ -6,4 +6,4 @@ def test_tuning():
     tuning_config_1 = "./tests/sales/configs/test_tuning_config_1.pb"
 
     pipeline = BaseTuningPipeline(path_to_config)
-    pipeline.hyperparam_tuning(tuning_config_1)
+    pipeline.tune_hyperparam(tuning_config_1)

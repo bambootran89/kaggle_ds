@@ -11,7 +11,7 @@ def tune_lgbm():
     config_file = "./configs/lgbm_config.pb"
     tuning_config_file = "./configs/lgbm_tuning/config.pb"
     pipeline = BaseTuningPipeline(config_file)
-    pipeline.hyperparam_tuning(tuning_config_file)
+    pipeline.tune_hyperparam(tuning_config_file)
 
 
 def train_keras():

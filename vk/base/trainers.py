@@ -31,7 +31,7 @@ class BaseTrainer(ABC):
     def train(self, model_dir: str):
         pass
 
-    def hyperparam_tuning(self, path_to_tuning_config: str, model_dir: str):
+    def tune_hyperparam(self, path_to_tuning_config: str, model_dir: str):
         pass
 
 
@@ -115,7 +115,7 @@ class BaseBoostingTrainer(BaseTrainer):
         self.model_wrapper.show_feature_importance()
         save_as_pickle(self.model_wrapper.model, model_dir, self.save_model_name)
 
-    def hyperparam_tuning(self, path_to_tuning_config: str, model_dir: str) -> None:
+    def tune_hyperparam(self, path_to_tuning_config: str, model_dir: str) -> None:
         assert (
             self.train_params is not None
         ), "train_params must be declared in BaseBoostingTrainer subclasses"
