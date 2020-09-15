@@ -7,6 +7,10 @@ from vk.utils.config import process_config_pb
 
 
 class ExperimentManger:
+    LOG_FILENAME = "run.log"
+    CONFIG_FILENAME = "config.pb"
+    SUBMISSION_FILENAME = "submission.csv"
+
     def __init__(self, path_to_config: str, create_new: bool = True):
         """
         Args:
@@ -39,13 +43,13 @@ class ExperimentManger:
         self._copy_config_file()
 
     def get_submission_path(self):
-        return self._make_path("submission.csv")
+        return self._make_path(self.SUBMISSION_FILENAME)
 
     def get_log_path(self):
-        return self._make_path("run.log")
+        return self._make_path(self.LOG_FILENAME)
 
     def get_config_path(self):
-        return self._make_path("config.pb")
+        return self._make_path(self.CONFIG_FILENAME)
 
     def _make_path(self, filename: str) -> str:
         return os.path.join(self.run_dir, filename)
