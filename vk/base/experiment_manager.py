@@ -118,6 +118,7 @@ def get_config_path_from_model_path(model_path: str) -> str:
     ), f"{config_full_path} does not exists in the same directory as {model_path}"
     return config_full_path
 
+
 class TuningExpManager(ExperimentManger):
     def __init__(self, path_to_config: str, create_new: bool = True):
         super(TuningExpManager, self).__init__(path_to_config, create_new)
