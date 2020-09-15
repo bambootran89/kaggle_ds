@@ -1,4 +1,5 @@
-from vk.adfraud.pipelines import Pipeline, TuningPipeline
+from vk.adfraud.pipelines import Pipeline
+from vk.base.pipelines import BaseTuningPipeline
 
 
 def train_lgbm():
@@ -9,9 +10,8 @@ def train_lgbm():
 def tune_lgbm():
     config_file = "./configs/lgbm_config.pb"
     tuning_config_file = "./configs/lgbm_tuning/config.pb"
-    pipeline = TuningPipeline(config_file)
-    recent_dir = pipeline.get_most_recent_run_dir()
-    pipeline.hyperparam_tuning(tuning_config_file, recent_dir, "model_0")
+    pipeline = BaseTuningPipeline(config_file)
+    pipeline.hyperparam_tuning(tuning_config_file)
 
 
 def train_keras():

@@ -31,7 +31,7 @@ class BaseTrainer(ABC):
     def train(self, model_dir: str):
         pass
 
-    def hyperparam_tuning(self, path_to_tuning_config: str, model_dir: str, phase: str):
+    def hyperparam_tuning(self, path_to_tuning_config: str, model_dir: str):
         pass
 
 
@@ -114,9 +114,7 @@ class BaseBoostingTrainer(BaseTrainer):
         # save as model_0 to make it similar to keras saved models
         save_as_pickle(self.model_wrapper.model, model_dir, "model_0")
 
-    def hyperparam_tuning(
-        self, path_to_tuning_config: str, model_dir: str, phase: str
-    ) -> None:
+    def hyperparam_tuning(self, path_to_tuning_config: str, model_dir: str) -> None:
         assert (
             self.train_params is not None
         ), "train_params must be declared in BaseBoostingTrainer subclasses"
@@ -145,7 +143,7 @@ class BaseBoostingTrainer(BaseTrainer):
         ps = PredefinedSplit(val_fold)
         fit_params = {
             "eval_set": [(val_feature, val_label)],
-            "eval_metric": self.config.metrics,
+            "eval_metric": list(self.config.metrics),
             **self.train_params,
         }
 
@@ -164,7 +162,7 @@ class BaseBoostingTrainer(BaseTrainer):
 
         searcher.fit(cv_feature, cv_label)
         searcher.create_report()
-        searcher.save_model(model_dir, phase)
+        searcher.save_model(model_dir, "model_0")
 
 
 class LgbmTrainer(BaseBoostingTrainer):
