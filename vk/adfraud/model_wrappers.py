@@ -3,11 +3,10 @@ from typing import List
 
 import tensorflow as tf
 import tqdm
-from tensorflow import keras
 from tensorflow.keras import layers
 
 from vk.base import model_wrappers, preprocessing_layers
-from vk.base.model_wrappers import BaseKerasModelWrapper
+from vk.base.model_wrappers import BaseKerasModelWrapper, KerasModelWithTfData
 from vk.utils.features import VocabHelper
 from vk.utils.utils import reduce_df_mem_usage
 
@@ -31,9 +30,9 @@ class LGBMModelWrapper(ModelWrapper, model_wrappers.LgbmClassifierModelWrapper):
     pass
 
 
-class _Model(keras.Model):
+class _Model(KerasModelWithTfData):
     def __init__(self, config):
-        super(_Model, self).__init__()
+        super(_Model, self).__init__(config)
         data_dir = config.data_loader.data_dir
         # hour_list = ["{0:02}".format(i) for i in range(24)]
         vocab_helper = VocabHelper(base_dir=os.path.join(data_dir, "preprocessed"))

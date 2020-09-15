@@ -4,11 +4,12 @@ import tensorflow as tf
 from tensorflow.keras.layers import Dense, Dot, Embedding
 
 from vk.base import model_wrappers, preprocessing_layers
+from vk.base.model_wrappers import KerasModelWithTfData
 
 
-class _Model(tf.keras.Model):
-    def __init__(self):
-        super(_Model, self).__init__()
+class _Model(KerasModelWithTfData):
+    def __init__(self, config):
+        super(_Model, self).__init__(config)
         self.user_embeddings = [
             preprocessing_layers.OnehotEncoding("sex", 2),
             preprocessing_layers.OnehotEncoding("branch_code", 9),
@@ -33,7 +34,7 @@ class _Model(tf.keras.Model):
 
 class KerasFactorizedModelWrapper(model_wrappers.BaseKerasModelWrapper):
     def __init__(self, config):
-        self.model = _Model()
+        self.model = _Model(config)
         self.model.compile(
             loss=tf.keras.losses.BinaryCrossentropy(from_logits=True),
             metrics=self.metrics(name_prefix="train"),

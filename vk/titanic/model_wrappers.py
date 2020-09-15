@@ -1,17 +1,16 @@
 from typing import List
 
 import tensorflow as tf
-from tensorflow import keras
 from tensorflow.keras.layers import Dense
 
 from vk.base import preprocessing_layers
-from vk.base.model_wrappers import BaseKerasModelWrapper
+from vk.base.model_wrappers import BaseKerasModelWrapper, KerasModelWithTfData
 from vk.utils.config import get_keras_optimizer
 
 
-class _Model(keras.Model):
-    def __init__(self):
-        super(_Model, self).__init__()
+class _Model(KerasModelWithTfData):
+    def __init__(self, config):
+        super(_Model, self).__init__(config)
         self.embeddings = [
             preprocessing_layers.OnehotEncoding("Title", 6),
             preprocessing_layers.CategoryEmbedding("Embarked", 4, 2),
@@ -36,7 +35,7 @@ class _Model(keras.Model):
 class KerasModelWrapper(BaseKerasModelWrapper):
     def __init__(self, config):
         super().__init__(config)
-        self.model = _Model()
+        self.model = _Model(config)
         self.model.compile(
             loss=tf.keras.losses.BinaryCrossentropy(from_logits=True),
             metrics=self.metrics(name_prefix="train"),

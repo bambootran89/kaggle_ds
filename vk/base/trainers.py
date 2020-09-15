@@ -62,10 +62,11 @@ class KerasTrainer(BaseTrainer):
 
     def train(self, model_dir: str):
         callbacks = [_KerasSaveModelCallback(model_dir)]
-
+        train_data = self.data_loader.get_train_ds(self.train_full)
+        self.model_wrapper.model.get_summary(train_data)
         steps_per_epoch = None
         self.model_wrapper.model.fit(
-            self.data_loader.get_train_ds(self.train_full),
+            train_data,
             epochs=self.config.trainer.keras_params.num_epochs,
             steps_per_epoch=steps_per_epoch,
             verbose=self.config.trainer.keras_params.verbose_training,

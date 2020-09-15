@@ -4,6 +4,7 @@ from typing import Iterable, List, Optional
 import numpy as np
 import tensorflow as tf
 from lightgbm import LGBMClassifier, LGBMRegressor
+from tensorflow.keras import Input, Model
 from xgboost import XGBClassifier, XGBRegressor
 
 from vk.utils import term_visualize
@@ -189,3 +190,21 @@ class BaseKerasModelWrapper(BaseModelWrapper):
 
         logger.info(template.format(*format_list))
         return [metric.result().numpy() for metric in eval_metrics]
+
+
+class KerasModelWithTfData(Model):
+    def __init__(self, config):
+        super(KerasModelWithTfData, self).__init__()
+        self.batch_size = config.data_loader.batch_size
+
+    def call(self, x0):
+        pass
+
+    def get_summary(self, x0):
+        x0 = x0.element_spec[0]
+        x0 = {
+            k: Input(shape=1, batch_size=self.batch_size, dtype=v.dtype, name=k)
+            for k, v in x0.items()
+        }
+        summary_model = Model(inputs=x0, outputs=self.call(x0))
+        summary_model.summary(print_fn=logger.info)
