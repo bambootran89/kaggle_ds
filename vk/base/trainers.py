@@ -84,6 +84,8 @@ class BaseBoostingTrainer(BaseTrainer):
     ):
         super(BaseBoostingTrainer, self).__init__(model_wrapper, data_loader, config)
         self.train_params = None
+        # save as model_0 to make it similar to keras saved models
+        self.save_model_name = "model_0"
 
     @abstractmethod
     def _fit(
@@ -111,8 +113,7 @@ class BaseBoostingTrainer(BaseTrainer):
         )
         self._fit(train_data, val_data)
         self.model_wrapper.show_feature_importance()
-        # save as model_0 to make it similar to keras saved models
-        save_as_pickle(self.model_wrapper.model, model_dir, "model_0")
+        save_as_pickle(self.model_wrapper.model, model_dir, self.save_model_name)
 
     def hyperparam_tuning(self, path_to_tuning_config: str, model_dir: str) -> None:
         assert (
@@ -162,7 +163,7 @@ class BaseBoostingTrainer(BaseTrainer):
 
         searcher.fit(cv_feature, cv_label)
         searcher.create_report()
-        searcher.save_model(model_dir, "model_0")
+        searcher.save_model(model_dir, self.save_model_name)
 
 
 class LgbmTrainer(BaseBoostingTrainer):
