@@ -41,18 +41,6 @@ class BasePipeline(ABC):
         logger.info("Start training the model.")
         self.trainer.train(model_dir)
 
-    def hyperparam_tuning(self, path_to_tuning_config: str):
-        tuning_exp_manager = TuningExpManager(self.path_to_config)
-        tuning_exp_manager.create_new_tuning_dir(path_to_tuning_config)
-
-        logger.add(tuning_exp_manager.get_log_path())
-        model_dir = tuning_exp_manager.run_dir
-
-        logger.info("=" * 80)
-        logger.info(f"Start hyperparameter tuning with {path_to_tuning_config}")
-        logger.info("=" * 80)
-        self.trainer.hyperparam_tuning(path_to_tuning_config, model_dir)
-
     def load_model(self, model_path: str):
         self._get_model_wrapper()
         self.model_wrapper.load_model(model_path)
@@ -106,5 +94,20 @@ class BasePipeline(ABC):
 
 
 class BaseTuningPipeline(BasePipeline):
+    def __init__(self, path_to_config):
+        super(BaseTuningPipeline, self).__init__(path_to_config)
+        self.tuning_exp_manager = TuningExpManager(path_to_config)
+
+    def tune_hyperparam(self, path_to_tuning_config: str):
+        self.tuning_exp_manager.create_new_tuning_dir(path_to_tuning_config)
+
+        logger.add(self.tuning_exp_manager.get_log_path())
+        model_dir = self.tuning_exp_manager.run_dir
+
+        logger.info("=" * 80)
+        logger.info(f"Start hyperparameter tuning with {path_to_tuning_config}")
+        logger.info("=" * 80)
+        self.trainer.tune_hyperparam(path_to_tuning_config, model_dir)
+
     def _create_submission_df(self):
         pass
