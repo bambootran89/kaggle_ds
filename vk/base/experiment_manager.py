@@ -105,3 +105,12 @@ def get_sub_path_from_most_recent_run(config_path: str) -> str:
     """Return submission path from the most recent run with config = config_path."""
     experiment_manager = ExperimentManger(config_path, create_new=False)
     return experiment_manager.get_submission_path()
+
+
+def get_config_path_from_model_path(model_path: str) -> str:
+    run_dir = os.path.dirname(model_path)
+    config_full_path = os.path.join(run_dir, ExperimentManger.CONFIG_FILENAME)
+    assert os.path.exists(
+        config_full_path
+    ), f"{config_full_path} does not exists in the same directory as {model_path}"
+    return config_full_path
