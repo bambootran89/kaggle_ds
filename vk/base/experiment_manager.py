@@ -25,18 +25,21 @@ class ExperimentManger:
         self.config_name = self.config.config_name
         if not self.config_name:
             self.config_name = "unnamed"
-        if create_new:
-            self.run_dir = os.path.join(
-                self.root_dir, self.config_name + "_" + self._get_time_stamp()
-            )
-        else:
-            self.run_dir = self.get_most_recent_run_dir()
+        self.create_new = create_new
+        self.run_dir = self._get_run_dir()
 
     @staticmethod
     def _get_time_stamp() -> str:
         """Retmurn time stamp string in format 'YYmmdd_HHMMSS'.
         Example: 200907_123344"""
         return datetime.datetime.now().strftime("%Y%m%d_%H%M%S")[2:]
+
+    def _get_run_dir(self):
+        if not self.create_new:
+            return self.get_most_recent_run_dir()
+        return os.path.join(
+            self.root_dir, self.config_name + "_" + self._get_time_stamp()
+        )
 
     def create_new_run_dir(self):
         _make_dir_if_needed(self.run_dir)
@@ -114,3 +117,20 @@ def get_config_path_from_model_path(model_path: str) -> str:
         config_full_path
     ), f"{config_full_path} does not exists in the same directory as {model_path}"
     return config_full_path
+
+class TuningExperimentManager(ExperimentManger):
+    def __init__(self, path_to_config: str, create_new: bool = True):
+        super(TuningExperimentManager, self).__init__(path_to_config, create_new)
+        self.root_dir = os.path.join(self.root_dir, "tuning")
+        self.run_dir = self._get_run_dir()
+
+    def get_tuning_config_path(self):
+        return self._make_path("tuning_config.pb")
+
+    def _copy_tuning_config_file(self, path_to_tuning_config: str):
+        shutil.copyfile(path_to_tuning_config, self.get_tuning_config_path())
+
+    def create_new_tuning_dir(self, path_to_tuning_config: str):
+        _make_dir_if_needed(self.run_dir)
+        self._copy_config_file()
+        self._copy_tuning_config_file(path_to_tuning_config)
