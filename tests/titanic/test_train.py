@@ -15,7 +15,17 @@ def test_train_keras():
     assert_gt(metric, 0.7)
     pipeline.create_submission()
 
+    # test create pipeline from the saved model
+    # get model_path
+    model_path = pipeline.exp_manager.get_most_recent_saved_model_path()
+    del pipeline
+    pipeline2 = Pipeline.init_from_model_path(model_path)
+    pipeline2.load_model(model_path)
+    metric = pipeline2.model_wrapper.evaluate_ds(pipeline2.data_loader.get_val_ds())[0]
+    assert_gt(metric, 0.7)
+
 
 def test_train_lgbm():
     path_to_config = "./tests/titanic/test_lgbm_config.pb"
-    Pipeline(path_to_config).run()
+    pipeline = Pipeline(path_to_config)
+    pipeline.run()

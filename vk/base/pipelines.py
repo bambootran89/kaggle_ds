@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 
+from vk.base import experiment_manager
 from vk.base.data_loaders import BaseDataLoader
-from vk.base.experiment_manager import ExperimentManger
 from vk.base.trainers import BaseTrainer
 from vk.utils import factory, utils
 from vk.utils.config import process_config_pb
@@ -20,7 +20,12 @@ class BasePipeline(ABC):
         assert self.data_loader.label_col is not None, "label_col must be specified"
         self._get_model_wrapper()
         self.trainer = self._get_trainer()
-        self.exp_manager = ExperimentManger(path_to_config)
+        self.exp_manager = experiment_manager.ExperimentManger(path_to_config)
+
+    @classmethod
+    def init_from_model_path(cls, model_path: str):
+        """Initialize the pipeline by model path."""
+        return cls(experiment_manager.get_config_path_from_model_path(model_path))
 
     def run(self):
         self.exp_manager.create_new_run_dir()
