@@ -5,6 +5,7 @@ from sklearn.model_selection import GridSearchCV, RandomizedSearchCV
 from skopt import BayesSearchCV
 
 from vk.utils.config import pb_to_dict
+from vk.utils.logger import logger
 from vk.utils.utils import save_as_pickle
 
 
@@ -30,12 +31,12 @@ class BaseSearcher(ABC):
         cv_results = pd.DataFrame(self.search.cv_results_)
         cv_mean = abs(cv_results.loc[best_idx, "mean_test_score"])
         cv_std = cv_results.loc[best_idx, "std_test_score"]
-        print("----------------------")
-        print(model)
-        print("----------------------")
-        print("best params: ", self.search.best_params_)
-        print("----------------------")
-        print("cross_val: mean=", cv_mean, ", std=", cv_std)
+        logger.info("=" * 80)
+        logger.info(model)
+        logger.info("=" * 80)
+        logger.info(f"best params: {self.search.best_params_}")
+        logger.info("=" * 80)
+        logger.info(f"cross_val: mean={cv_mean}, std={cv_std}")
 
     def save_model(self, model_dir: str, phase: str):
         save_as_pickle(self.search.best_estimator_, model_dir, phase)
@@ -52,7 +53,7 @@ class GridSearcher(BaseSearcher):
             self.tuning_params,
             cv=self.cv,
             scoring=self.tuning_config.score,
-            **self.search_params
+            **self.search_params,
         )
 
     def fit(self, feature, label):
@@ -64,13 +65,13 @@ class RandomSearcher(BaseSearcher):
         super(RandomSearcher, self).__init__(
             estimator, tuning_params, cv, tuning_config, fit_params
         )
-        self.search_params = self.tuning_config.searcher.random_params
+        self.search_params = pb_to_dict(self.tuning_config.searcher.random_params)
         self.search = RandomizedSearchCV(
             self.estimator,
             self.tuning_params,
             cv=self.cv,
             scoring=self.tuning_config.score,
-            **self.search_params
+            **self.search_params,
         )
 
     def fit(self, feature, label):
@@ -82,7 +83,7 @@ class BayesSearcher(BaseSearcher):
         super(BayesSearcher, self).__init__(
             estimator, tuning_params, cv, tuning_config, fit_params
         )
-        self.search_params = self.tuning_config.searcher.bayes_params
+        self.search_params = pb_to_dict(self.tuning_config.searcher.bayes_params)
         self.tuning_params = {k: tuple(v) for k, v in self.tuning_params.items()}
         self.search = BayesSearchCV(
             self.estimator,
@@ -90,7 +91,7 @@ class BayesSearcher(BaseSearcher):
             cv=self.cv,
             fit_params=self.fit_params,
             scoring=self.tuning_config.score,
-            **self.search_params
+            **self.search_params,
         )
 
     def fit(self, feature, label):

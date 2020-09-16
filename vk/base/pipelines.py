@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 
 from vk.base import experiment_manager
 from vk.base.data_loaders import BaseDataLoader
+from vk.base.experiment_manager import ExperimentManger, TuningExpManager
 from vk.base.trainers import BaseTrainer
 from vk.utils import factory, utils
 from vk.utils.config import process_config_pb
@@ -14,13 +15,14 @@ class BasePipeline(ABC):
         logger.info("=" * 80)
         logger.info(f"Running with config {path_to_config}")
         logger.info("=" * 80)
+        self.path_to_config = path_to_config
         self.config = process_config_pb(path_to_config)
         self.data_loader = self._get_data_loader()
         self.data_loader.preprocess_if_needed()
         assert self.data_loader.label_col is not None, "label_col must be specified"
         self._get_model_wrapper()
         self.trainer = self._get_trainer()
-        self.exp_manager = experiment_manager.ExperimentManger(path_to_config)
+        self.exp_manager = ExperimentManger(path_to_config)
 
     @classmethod
     def init_from_model_path(cls, model_path: str):
@@ -38,11 +40,6 @@ class BasePipeline(ABC):
         model_dir = self.exp_manager.run_dir
         logger.info("Start training the model.")
         self.trainer.train(model_dir)
-
-    def hyperparam_tuning(self, path_to_tuning_config: str, exp_name: str, phase: str):
-        model_dir = self.exp_manager.run_dir
-        logger.info(f"Start hyperparameter tuning with {path_to_tuning_config}")
-        self.trainer.hyperparam_tuning(path_to_tuning_config, model_dir, phase)
 
     def load_model(self, model_path: str):
         self._get_model_wrapper()
@@ -93,4 +90,24 @@ class BasePipeline(ABC):
 
     def analysis_error(self):
         # TODO
+        pass
+
+
+class BaseTuningPipeline(BasePipeline):
+    def __init__(self, path_to_config):
+        super(BaseTuningPipeline, self).__init__(path_to_config)
+        self.tuning_exp_manager = TuningExpManager(path_to_config)
+
+    def tune_hyperparam(self, path_to_tuning_config: str):
+        self.tuning_exp_manager.create_new_tuning_dir(path_to_tuning_config)
+
+        logger.add(self.tuning_exp_manager.get_log_path())
+        model_dir = self.tuning_exp_manager.run_dir
+
+        logger.info("=" * 80)
+        logger.info(f"Start hyperparameter tuning with {path_to_tuning_config}")
+        logger.info("=" * 80)
+        self.trainer.tune_hyperparam(path_to_tuning_config, model_dir)
+
+    def _create_submission_df(self):
         pass

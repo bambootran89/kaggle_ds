@@ -1,7 +1,9 @@
+import os
+
 from vk.base import experiment_manager
+from vk.base.pipelines import BaseTuningPipeline
 from vk.sales import submission_utils
-from vk.sales.pipelines import Pipeline, TuningPipeline
-from vk.utils import utils
+from vk.sales.pipelines import Pipeline
 
 
 def train_xgb():
@@ -9,22 +11,17 @@ def train_xgb():
     Pipeline(path_to_config).run()
 
 
-def tune_xgb(load_name):
-    # TODO(tu): need to find better parameters, this pipeline results in a RMSE > 1.0
+def tune_xgb(load_model_dir: str = None):
     config_file = "./configs/xgb_config.pb"
     tuning_config_file = "./configs/xgb_tuning/config_1.pb"
-    exp_name = "default_tuning"
-    save_name = "phase_1"
-    pipeline = TuningPipeline(config_file)
+    pipeline = BaseTuningPipeline(config_file)
 
-    if load_name:
-        model_path = utils.get_model_path(
-            pipeline.model_wrapper.name, exp_name, load_name
-        )
+    if load_model_dir:
+        model_path = os.path.join(load_model_dir, "model_0")
         pipeline.load_model(model_path)
         print(f"Load model successfully at {model_path}.")
 
-    pipeline.hyperparam_tuning(tuning_config_file, exp_name=exp_name, phase=save_name)
+    pipeline.tune_hyperparam(tuning_config_file)
 
 
 def train_lgbm():
@@ -32,21 +29,17 @@ def train_lgbm():
     Pipeline(path_to_config).run()
 
 
-def tune_lgbm(load_name):
+def tune_lgbm(load_model_dir: str = None):
     config_file = "./configs/lgbm_config.pb"
     tuning_config_file = "./configs/lgbm_tuning/config_1.pb"
-    save_name = "phase_1"
-    exp_name = "default_tuning"
-    pipeline = TuningPipeline(config_file)
+    pipeline = BaseTuningPipeline(config_file)
 
-    if load_name:
-        model_path = utils.get_model_path(
-            pipeline.model_wrapper.name, exp_name, load_name
-        )
+    if load_model_dir:
+        model_path = os.path.join(load_model_dir, "model_0")
         pipeline.load_model(model_path)
         print(f"Load model successfully at {model_path}.")
 
-    pipeline.hyperparam_tuning(tuning_config_file, exp_name, save_name)
+    pipeline.tune_hyperparam(tuning_config_file)
 
 
 def train_lgbm_high_rmse_shops():
