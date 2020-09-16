@@ -5,7 +5,7 @@ from vk.base.data_loaders import BaseDataLoader
 from vk.base.experiment_manager import ExperimentManger, TuningExpManager
 from vk.base.trainers import BaseTrainer
 from vk.utils import factory, utils
-from vk.utils.config import process_config_pb
+from vk.utils.config import process_config_pb, process_stack_config_pb
 from vk.utils.dataset import extract_feature_label
 from vk.utils.logger import logger
 
@@ -117,3 +117,9 @@ class BaseTuningPipeline(BasePipeline):
 
     def _create_submission_df(self):
         pass
+
+
+class BaseStackingPipeline:
+    def __init__(self, path_to_config: str):
+        self.config = process_stack_config_pb(path_to_config)
+        # TODO: create stacking pipeline
