@@ -1,7 +1,11 @@
 import os
 from abc import ABC, abstractmethod
 
+import pandas as pd
+from pandas_profiling import ProfileReport
+
 from vk.utils.dirs import create_dirs
+from vk.utils.logger import logger
 
 
 class BaseDataLoader(ABC):
@@ -16,6 +20,10 @@ class BaseDataLoader(ABC):
         self.processed_train_path = os.path.join(self.preprocess_dir, "train.csv")
         self.processed_val_path = os.path.join(self.preprocess_dir, "val.csv")
         self.processed_sub_path = os.path.join(self.preprocess_dir, "sub.csv")
+        self.train_profile_path = os.path.join(
+            self.preprocess_dir, "train_profile.html"
+        )
+        self.val_profile_path = os.path.join(self.preprocess_dir, "val_profile.html")
 
     def preprocess_if_needed(self):
         if (
@@ -25,6 +33,13 @@ class BaseDataLoader(ABC):
             or not os.path.exists(self.processed_sub_path)
         ):
             self.preprocess()
+
+        if self.config.data_loader.gen_profiling and (
+            not os.path.exists(self.train_profile_path)
+            or not os.path.exists(self.val_profile_path)
+        ):
+            _gen_profiling(self.processed_train_path, self.train_profile_path)
+            _gen_profiling(self.processed_val_path, self.val_profile_path)
 
     @abstractmethod
     def preprocess(self):
@@ -42,3 +57,15 @@ class BaseDataLoader(ABC):
     @abstractmethod
     def get_sub_ds(self):
         pass
+
+
+def _gen_profiling(csv_path: str, html_path: str) -> None:
+    logger.info(f"Profiling {csv_path}")
+    df_train = pd.read_csv(csv_path)
+    profile = ProfileReport(
+        df_train,
+        title=f"Profiling Report for {csv_path}",
+        explorative=True,
+        minimal=True,
+    )
+    profile.to_file(html_path)
