@@ -158,23 +158,23 @@ class LgbmDataLoader(BaseDataLoader):
             train = df_train
             val = df_train
 
-        self.train = train
-        self.val = val
-        self.sub = df_test
-        self.feature_names = self.sub.columns.tolist()
+        train.to_csv(self.processed_train_path, index=False)
+        val.to_csv(self.processed_val_path, index=False)
+        df_test.to_csv(self.processed_sub_path, index=False)
+        self.feature_names = df_test.columns.tolist()
 
     def get_train_ds(self, train_full: bool = False):
         if not train_full:
-            return self.train
+            return pd.read_csv(self.processed_train_path)
         else:
             # TODO: merge to datasets here
             raise NotImplementedError
 
     def get_val_ds(self):
-        return self.val
+        return pd.read_csv(self.processed_val_path)
 
     def get_sub_ds(self):
-        return self.sub
+        return pd.read_csv(self.processed_sub_path)
 
     def get_label_col(self):
         return self.label_col
