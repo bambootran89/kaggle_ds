@@ -1,6 +1,8 @@
 data_loader {
     name: 'vk.titanic.data_loaders.LgbmDataLoader'
     data_dir: './vk/titanic/data'
+    force_preprocess: true
+    gen_profiling: true
 }
 model_wrapper {
     name: 'vk.base.model_wrappers.LgbmClassifierModelWrapper'
