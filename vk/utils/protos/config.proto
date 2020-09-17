@@ -5,7 +5,7 @@ package vk.utils.protos;
 import "vk/utils/protos/model_wrapper.proto";
 import "vk/utils/protos/trainer.proto";
 
-// Next id: 7
+// Next id: 8
 message DataLoader {
     required string name = 1; // name of DataLoader class
     required string data_dir = 2;
@@ -13,6 +13,7 @@ message DataLoader {
     optional bool force_preprocess = 3 [default = false];
     repeated string features_to_drop = 4;
     optional int32 batch_size = 5;
+    optional bool gen_profiling = 7 [default = false];
 }
 
 message Saver {
