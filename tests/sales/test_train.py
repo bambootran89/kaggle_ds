@@ -38,3 +38,8 @@ def test_train_lgbm_high_rmse_shops():
 def test_train_lgbm_poisson():
     path_to_config = "./tests/sales/configs/test_lgbm_config_poisson.pb"
     Pipeline(path_to_config).run()
+
+
+def test_train_catboost():
+    path_to_config = "./tests/sales/configs/test_catboost_config.pb"
+    Pipeline(path_to_config).run()

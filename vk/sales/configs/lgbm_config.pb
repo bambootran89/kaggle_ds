@@ -1,7 +1,7 @@
 config_name: "lgbm"
 data_loader {
     name: "vk.sales.data_loaders.Top3pDataLoader"
-    data_dir: "data_tiny"
+    data_dir: "data"
     force_preprocess: false
 }
 model_wrapper {
@@ -24,7 +24,6 @@ model_wrapper {
         subsample_for_bin: 100000
         random_state: 42
     }
-
 }
 trainer {
     name: "vk.base.trainers.LgbmTrainer"
@@ -36,6 +35,3 @@ trainer {
     }
 }
 metrics: "rmse"
-saver {
-    submission_name: "lgbm_submission"
-}

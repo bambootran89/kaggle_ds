@@ -30,6 +30,3 @@ trainer {
     # train_full: true
 }
 metrics: "rmse"
-saver {
-    submission_name: "lgbm_poisson"
-}

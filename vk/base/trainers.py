@@ -142,12 +142,7 @@ class BaseBoostingTrainer(BaseTrainer):
         val_fold = [-1] * len(train_label) + [0] * len(val_label)
 
         ps = PredefinedSplit(val_fold)
-        fit_params = {
-            "eval_set": [(val_feature, val_label)],
-            "eval_metric": list(self.config.metrics),
-            **self.train_params,
-        }
-
+        fit_params = self._get_fit_params(val_feature, val_label)
         searcher_cls = factory.create(tuning_config.searcher.name)
         searcher = searcher_cls(
             self.model_wrapper.model,
@@ -164,6 +159,48 @@ class BaseBoostingTrainer(BaseTrainer):
         searcher.fit(cv_feature, cv_label)
         searcher.create_report()
         searcher.save_model(model_dir, self.save_model_name)
+
+    def _get_fit_params(self, val_feature, val_label):
+        fit_params = {
+            "eval_set": [(val_feature, val_label)],
+            "eval_metric": list(self.config.metrics),
+            **self.train_params,
+        }
+        return fit_params
+
+
+class CatboostTrainer(BaseBoostingTrainer):
+    def __init__(
+        self,
+        model_wrapper: model_wrappers.BaseModelWrapper,
+        data_loader: data_loaders.BaseDataLoader,
+        config,
+    ):
+        super(CatboostTrainer, self).__init__(model_wrapper, data_loader, config)
+        self.train_params = pb_to_dict(self.config.trainer.catboost_params)
+
+    def _fit(
+        self,
+        train_data: Tuple[pd.DataFrame, pd.Series],
+        val_data: Tuple[pd.DataFrame, pd.Series],
+    ):
+        train_feature, train_label = train_data
+        val_feature, val_label = val_data
+        self.model_wrapper.model.fit(
+            X=train_feature,
+            y=train_label,
+            eval_set=[(train_feature, train_label), (val_feature, val_label)],
+            **self.train_params,
+        )
+
+    def _get_fit_params(self, val_feature, val_label):
+        fit_params = super()._get_fit_params(val_feature, val_label)
+        # remove eval_metric in order to work with fit_params in searcher
+        fit_params.pop("eval_metric", None)
+        return fit_params
+
+    def _get_tuning_params(self, tuning_config):
+        return pb_to_dict(tuning_config.catboost_tuning_params)
 
 
 class LgbmTrainer(BaseBoostingTrainer):

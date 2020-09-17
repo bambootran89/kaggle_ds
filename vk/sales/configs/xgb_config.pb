@@ -1,7 +1,4 @@
   config_name: "xgb"
-  saver {
-    submission_name: "xgboost_submission"
-  }
   data_loader {
     name: "vk.sales.data_loaders.Top3pDataLoader"
     data_dir: "data/"
