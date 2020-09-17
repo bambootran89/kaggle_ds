@@ -7,9 +7,8 @@ model_wrapper {
     name: "vk.sales.model_wrappers.XGBModelWrapper"
     xgb_params {
         max_depth: 5
-        n_estimators: 200
+        n_estimators: 20
         max_depth: 18
-        n_estimators: 1000
         min_child_weight: 0.75
         colsample_bytree: 0.8
         subsample: 0.6
