@@ -1,7 +1,7 @@
 from google.protobuf import json_format, text_format
 from tensorflow.keras import optimizers
 
-from vk.utils.protos import config_pb2, stack_config_pb2, tuning_config_pb2
+from vk.utils.protos import config_pb2, tuning_config_pb2
 
 
 def process_config_pb(config_pb_file: str, is_tuning_config: bool = False):
@@ -11,13 +11,6 @@ def process_config_pb(config_pb_file: str, is_tuning_config: bool = False):
             if not is_tuning_config
             else tuning_config_pb2.TuningConfig()
         )
-        pb = text_format.MergeLines(f, config)
-    return pb
-
-
-def process_stack_config_pb(config_pb_file: str):
-    with open(config_pb_file, "r") as f:
-        config = stack_config_pb2.StackingModel()
         pb = text_format.MergeLines(f, config)
     return pb
 
