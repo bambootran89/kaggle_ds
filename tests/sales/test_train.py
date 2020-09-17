@@ -1,6 +1,7 @@
 from qcore.asserts import assert_lt
 
-from vk.sales.pipelines import Pipeline
+from vk.base.pipelines import BaseModelStackingPipeline
+from vk.sales.pipelines import Pipeline, StackingPipeline
 from vk.utils.dataset import extract_feature_label
 
 
@@ -43,3 +44,18 @@ def test_train_lgbm_poisson():
 def test_train_catboost():
     path_to_config = "./tests/sales/configs/test_catboost_config.pb"
     Pipeline(path_to_config).run()
+
+
+def test_train_stacking():
+    base_path_to_configs = [
+        "./tests/sales/configs/stacking/base_xgb_config.pb",
+        "./tests/sales/configs/stacking/base_lgbm_config.pb",
+    ]
+    meta_path_to_config = "./tests/sales/configs/stacking/meta_lgbm_config.pb"
+    base_model_paths = []
+    for config_path in base_path_to_configs:
+        pipeline = BaseModelStackingPipeline(config_path)
+        pipeline.run()
+        base_model_paths.append(pipeline.exp_manager.get_most_recent_saved_model_path())
+    stacking_pipeline = StackingPipeline(meta_path_to_config, base_model_paths)
+    stacking_pipeline.run()

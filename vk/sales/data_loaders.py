@@ -235,21 +235,13 @@ class Top3pDataLoader(BaseDataLoader):
         self.data = self._delete_first_months(self.data)
 
     def _split_and_save_datasets(self):
-<<<<<<< HEAD
         logger.info("Spliting data ...")
-=======
-        logger.info("Split datas")
->>>>>>> add stacking classes for sales
         df_train = self.data[self.data.date_block_num < 33]
         df_val = self.data[self.data.date_block_num == 33]
         df_sub = self.data[self.data.date_block_num == 34].drop(
             ["item_cnt_month"], axis=1
         )
-<<<<<<< HEAD
         logger.info("Writing to dataset ...")
-=======
-        logger.info("Write to dataset")
->>>>>>> add stacking classes for sales
         df_train.to_csv(self.processed_train_path, index=False)
         df_val.to_csv(self.processed_val_path, index=False)
         df_sub.to_csv(self.processed_sub_path, index=False)
