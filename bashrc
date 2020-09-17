@@ -17,10 +17,6 @@ function titanic_submit() {
     echo 'check submissions at https://www.kaggle.com/c/titanic/submissions'
 }
 
-# TODO: can we remove --submit?
-# TODO deprecate in favor of vk_train
-alias sales_train='2vk; cd $VK/vk/sales; python3 official_trainings.py --submit'
-
 function sales_submit() {
     if [ $# -lt 2 ]; then
         kaggle competitions submit -c competitive-data-science-predict-future-sales -f $1 -m "Message"
@@ -41,7 +37,7 @@ function adfraud_submit() {
     echo 'check submissions at https://www.kaggle.com/c/talkingdata-adtracking-fraud-detection/submissions'
 }
 
-
+# TODO deprecate
 alias sales_tune='2vk; cd $VK/vk/sales; python3 tuning.py --config_dir configs/xgb_config.json --save_name phase_1 --tuning_dir configs/xgb_tuning/config_1.json; cd -'
 
 
