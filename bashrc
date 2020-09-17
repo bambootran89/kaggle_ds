@@ -53,5 +53,6 @@ function new_project () {
 
 function vk_train () {
     2vk;
-    cd $VK/vk/$1; python3 official_trainings.py
+    cd $VK/vk/$1; python3 official_trainings.py;
+    cd -
 }
