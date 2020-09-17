@@ -64,6 +64,35 @@ class BaseDataLoader(ABC):
         pass
 
 
+class MetaModelStackingDataLoader(BaseDataLoader):
+    def __init__(self, config):
+        super(MetaModelStackingDataLoader, self).__init__(config)
+        self.train_ds = None
+        self.val_ds = None
+
+    @abstractmethod
+    def preprocess(self):
+        """Clean, impute, normalize, engineer features and split datasets."""
+        pass
+
+    def get_train_ds(self, train_full: bool = False):
+        return self.train_ds
+
+    def get_val_ds(self):
+        return self.val_ds
+
+    @abstractmethod
+    def get_sub_ds(self):
+        pass
+
+    @abstractmethod
+    def get_base_features(self):
+        pass
+
+    @abstractmethod
+    def process_ds(self, data):
+        pass
+
 def _gen_profiling(csv_path: str, html_path: str) -> None:
     logger.info(f"Profiling {csv_path}")
     df_train = pd.read_csv(csv_path)
