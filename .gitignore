@@ -126,3 +126,6 @@ vk/*/data
 
 # proto pb2.py
 *_pb2.py
+
+# profileing html
+*.html
