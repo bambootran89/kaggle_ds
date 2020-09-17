@@ -3,7 +3,7 @@ import os
 import numpy as np
 from loguru import logger
 
-from vk.base.pipelines import BasePipeline
+from vk.base.pipelines import BasePipeline, BaseStackingPipeline
 
 
 class Pipeline(BasePipeline):
@@ -39,3 +39,15 @@ class Pipeline(BasePipeline):
             logger.info(rmse.head(20))
             rmse.to_csv(os.path.join(analysis_error_dir, f"{i}_rmse.csv"))
             logger.info("Saving in file: {}_rmse.csv", i)
+
+
+class StackingPipeline(BaseStackingPipeline):
+    def _create_submission_df(self):
+        meta_sub_features = self._get_meta_features(self.get_sub_ds())
+        preds = self.model_wrapper.predict(meta_sub_features)
+        submission = self.data_loader.df_test["ID"].to_frame()
+        submission["item_cnt_month"] = preds
+        return submission
+
+    def _analysis_error(self):
+        pass
