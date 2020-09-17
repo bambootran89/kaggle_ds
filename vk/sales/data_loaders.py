@@ -9,6 +9,7 @@ from sklearn.preprocessing import LabelEncoder
 
 from vk.base.data_loaders import BaseDataLoader
 from vk.sales import utils
+from vk.utils.logger import logger
 from vk.utils.utils import reduce_df_mem_usage
 
 
@@ -228,13 +229,13 @@ class Top3pDataLoader(BaseDataLoader):
         self.data = self._delete_first_months(self.data)
 
     def _split_and_save_datasets(self):
-        print("Split datas")
+        logger.info("Spliting data ...")
         df_train = self.data[self.data.date_block_num < 33]
         df_val = self.data[self.data.date_block_num == 33]
         df_sub = self.data[self.data.date_block_num == 34].drop(
             ["item_cnt_month"], axis=1
         )
-        print("Write to dataset")
+        logger.info("Writing to dataset ...")
         df_train.to_csv(self.processed_train_path, index=False)
         df_val.to_csv(self.processed_val_path, index=False)
         df_sub.to_csv(self.processed_sub_path, index=False)
@@ -304,7 +305,7 @@ class Top3pDataLoader(BaseDataLoader):
     ) -> pd.DataFrame:
         # Define a lag feature function
         for col in cols:
-            print(f"Processing {col}")
+            logger.info(f"Processing {col}")
             tmp = data[self.main_cols + [col]]
             for i in lags:
                 shifted = tmp.copy()
@@ -468,7 +469,7 @@ class Top3pDataLoader(BaseDataLoader):
         return data
 
     def _add_revenue_features(self, data: pd.DataFrame) -> pd.DataFrame:
-        print(
+        logger.info(
             """
         # Add total shop revenue per month to matix df.
         # Add lag values of revenue per month.
@@ -505,7 +506,7 @@ class Top3pDataLoader(BaseDataLoader):
         return data
 
     def _add_month_day_features(self, data: pd.DataFrame) -> pd.DataFrame:
-        print(
+        logger.info(
             """
         # Add month and number of days in each month to data df.
         """
@@ -517,7 +518,7 @@ class Top3pDataLoader(BaseDataLoader):
         return data
 
     def _add_first_sale_features(self, data: pd.DataFrame) -> pd.DataFrame:
-        print(
+        logger.info(
             """
         # Add the month of each shop and item first sale.
         """
@@ -540,3 +541,18 @@ class Top3pDataLoader(BaseDataLoader):
     def _clip_label(self, data: pd.DataFrame) -> pd.DataFrame:
         data[self.label_col] = np.clip(data[self.label_col], 0, 20)
         return data
+
+
+class CatboostDataLoader(Top3pDataLoader):
+    def __init__(self, config):
+        super(CatboostDataLoader, self).__init__(config)
+
+    def get_train_ds(self, train_full: bool = False) -> pd.DataFrame:
+        train_ds = super().get_train_ds(train_full)
+        train_ds[self.label_col] = train_ds[self.label_col].astype(np.float32)
+        return train_ds
+
+    def get_val_ds(self) -> pd.DataFrame:
+        val_ds = super().get_val_ds()
+        val_ds[self.label_col] = val_ds[self.label_col].astype(np.float32)
+        return val_ds

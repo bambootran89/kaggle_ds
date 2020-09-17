@@ -118,6 +118,9 @@ vk/*/data
 !vk/sales/data/last_sell_shops.csv
 !vk/sales/data/last_sell_shop_item.csv
 
+# catboost
+**/catboost_info
+
 # Pycharm
 .idea/
 

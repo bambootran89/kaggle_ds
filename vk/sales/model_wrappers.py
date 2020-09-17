@@ -33,3 +33,7 @@ class XGBModelWrapper(ModelWrapper, model_wrappers.XGBRegressorModelWrapper):
 
 class LGBMModelWrapper(ModelWrapper, model_wrappers.LGBMRegressorModelWrapper):
     pass
+
+
+class CatboostModelWrapper(ModelWrapper, model_wrappers.CatboostRegressorModelWrapper):
+    pass

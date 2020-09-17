@@ -18,6 +18,11 @@ message TrainerXgbParams{
     optional int32 early_stopping_rounds = 2;
 }
 
+message TrainerCatboostParams{
+    optional bool verbose = 1;
+    optional int32 early_stopping_rounds = 2;
+}
+
 message Trainer {
     required string name = 1;
     // train on full dataset or not (full = train + val)
@@ -26,5 +31,6 @@ message Trainer {
         TrainerKerasParams keras_params = 2;
         TrainerLgbmParams lgbm_params = 3;
         TrainerXgbParams xgb_params = 4;
+        TrainerCatboostParams catboost_params = 6;
     }
 }

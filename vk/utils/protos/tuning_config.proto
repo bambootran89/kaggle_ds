@@ -35,11 +35,28 @@ message LgbmTuningParams{
     repeated float reg_lambda = 12;
 }
 
+message CatboostTuningParams{
+    repeated string od_type = 1;
+    repeated int32 max_depth = 2;
+    repeated int32 n_estimators = 3;
+    repeated float learning_rate = 4;
+    repeated string loss_function = 5;
+    repeated int32 depth = 6;
+    repeated int32 od_wait = 7;
+    repeated int32 l2_leaf_reg = 8;
+    repeated int32 one_hot_max_size = 9;
+    repeated int32 min_data_in_leaf = 10;
+    repeated int32 bagging_temperature = 11;
+    repeated int32 border_count = 12;
+    repeated int32 max_ctr_complexity = 13;
+}
+
 message TuningConfig{
     required Searcher searcher = 1;
     oneof tuning_params{
         XgbTuningParams xgb_tuning_params = 2;
         LgbmTuningParams lgbm_tuning_params = 3;
+        CatboostTuningParams catboost_tuning_params = 5;
     }
     required string score = 4;
 }

@@ -4,6 +4,7 @@ from vk.base import experiment_manager
 from vk.base.pipelines import BaseTuningPipeline
 from vk.sales import submission_utils
 from vk.sales.pipelines import Pipeline
+from vk.utils.logger import logger
 
 
 def train_xgb():
@@ -19,7 +20,7 @@ def tune_xgb(load_model_dir: str = None):
     if load_model_dir:
         model_path = os.path.join(load_model_dir, "model_0")
         pipeline.load_model(model_path)
-        print(f"Load model successfully at {model_path}.")
+        logger.info(f"Load model successfully at {model_path}.")
 
     pipeline.tune_hyperparam(tuning_config_file)
 
@@ -37,7 +38,7 @@ def tune_lgbm(load_model_dir: str = None):
     if load_model_dir:
         model_path = os.path.join(load_model_dir, "model_0")
         pipeline.load_model(model_path)
-        print(f"Load model successfully at {model_path}.")
+        logger.info(f"Load model successfully at {model_path}.")
 
     pipeline.tune_hyperparam(tuning_config_file)
 
@@ -66,7 +67,25 @@ def ensemble(train_again: bool):
         sub_path_dst=submission_paths[0],
         sub_path_res=lgbm_merge_path,
     )
-    print(f"Final submission was saved to {lgbm_merge_path}")
+    logger.info(f"Final submission was saved to {lgbm_merge_path}")
+
+
+def train_catboost():
+    path_to_config = "configs/catboost_config.pb"
+    Pipeline(path_to_config).run()
+
+
+def tune_catboost(load_model_dir: str = None):
+    config_file = "./configs/catboost_config.pb"
+    tuning_config_file = "./configs/catboost_tuning/config.pb"
+    pipeline = BaseTuningPipeline(config_file)
+
+    if load_model_dir:
+        model_path = os.path.join(load_model_dir, "model_0")
+        pipeline.load_model(model_path)
+        logger.info(f"Load model successfully at {model_path}.")
+
+    pipeline.tune_hyperparam(tuning_config_file)
 
 
 if __name__ == "__main__":
@@ -74,5 +93,6 @@ if __name__ == "__main__":
     # train_lgbm()
     # train_lgbm_high_rmse_shops()
     # train_multi_model_xgb()
-    # ensemble(train_again=True)
     ensemble(train_again=True)
+    # train_catboost()
+    # tune_catboost()

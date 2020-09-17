@@ -38,9 +38,6 @@ trainer {
     }
 }
 metrics: "rmse"
-saver {
-    submission_name: "lgbm_poission_hard_shops"
-}
 
 sales_config {
     shops_to_train: "./configs/high_rmse_shops.csv"

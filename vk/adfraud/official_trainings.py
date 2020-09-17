@@ -19,6 +19,11 @@ def train_keras():
     Pipeline(path_to_config).run()
 
 
+def train_catboost():
+    path_to_config = "./configs/catboost.pb"
+    Pipeline(path_to_config).run()
+
+
 def load_last_model_create_submission(path_to_config: str) -> None:
     pipeline = Pipeline(path_to_config)
     pipeline.load_most_recent_saved_model()

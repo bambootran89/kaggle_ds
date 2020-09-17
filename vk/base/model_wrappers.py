@@ -3,6 +3,7 @@ from typing import Iterable, List, Optional
 
 import numpy as np
 import tensorflow as tf
+from catboost import CatBoostClassifier, CatBoostRegressor
 from lightgbm import LGBMClassifier, LGBMRegressor
 from tensorflow.keras import Input, Model
 from xgboost import XGBClassifier, XGBRegressor
@@ -82,14 +83,30 @@ class BaseLgbmModelWrapper(BaseModelWrapper):
         term_visualize.show_feature_importance(data)
 
 
-class LgbmClassifierModelWrapper(BaseLgbmModelWrapper):
-    def build_model(self):
-        return LGBMClassifier(**self.params)
+class BaseCatboostModelWrapper(BaseModelWrapper):
+    def __init__(self, config):
+        super(BaseCatboostModelWrapper, self).__init__(config)
+        self.params = pb_to_dict(self.config.model_wrapper.catboost_params)
+        self.task_type = "GPU" if is_gpu_available() else "CPU"
+        self.eval_metric = self.config.metrics[0]
+        self.model = self.build_model()
 
-
-class LGBMRegressorModelWrapper(BaseLgbmModelWrapper):
+    @abstractmethod
     def build_model(self):
-        return LGBMRegressor(**self.params)
+        pass
+
+    def predict(self, data):
+        return self.model.predict(data)
+
+    def evaluate_ds(self, dataset):
+        pass
+
+    def load_model(self, model_path: str):
+        self.model = load_pickle(model_path)
+
+    def show_feature_importance(self, importance_type: str = "gain") -> None:
+        # TODO: create a BaseCatboostModelWrapper
+        pass
 
 
 class BaseXgbModelWrapper(BaseModelWrapper):
@@ -113,6 +130,21 @@ class BaseXgbModelWrapper(BaseModelWrapper):
         )
 
 
+class LgbmClassifierModelWrapper(BaseLgbmModelWrapper):
+    def build_model(self):
+        return LGBMClassifier(**self.params)
+
+
+class LGBMRegressorModelWrapper(BaseLgbmModelWrapper):
+    def build_model(self):
+        return LGBMRegressor(**self.params)
+
+
+class CatboostClassifierModelWrapper(BaseCatboostModelWrapper):
+    def build_model(self):
+        return CatBoostClassifier(**self.params)
+
+
 class XGBRegressorModelWrapper(BaseXgbModelWrapper):
     def build_model(self):
         return XGBRegressor(tree_method=self.tree_method, **self.params)
@@ -121,6 +153,13 @@ class XGBRegressorModelWrapper(BaseXgbModelWrapper):
 class XGBClassifierModelWrapper(BaseXgbModelWrapper):
     def build_model(self):
         return XGBClassifier(tree_method=self.tree_method, **self.params)
+
+
+class CatboostRegressorModelWrapper(BaseCatboostModelWrapper):
+    def build_model(self):
+        return CatBoostRegressor(
+            task_type=self.task_type, eval_metric=self.eval_metric, **self.params
+        )
 
 
 class BaseKerasModelWrapper(BaseModelWrapper):
