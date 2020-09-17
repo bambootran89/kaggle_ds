@@ -5,7 +5,7 @@
 alias vk_flake8='2vk; flake8 vk/ tests/; cd -'
 alias vk_mypy='2vk; mypy vk --ignore-missing-imports; cd -'
 alias vk_test='2vk; python3 -m pytest -s tests/; cd -'
-alias vk_build_proto='2vk; protoc -I=./ --python_out=./ ./vk/utils/protos/*.proto;'
+alias vk_build_proto='cd $VK; protoc -I=./ --python_out=./ ./vk/utils/protos/*.proto;'
 
 function titanic_submit() {
     if [ $# -lt 2 ]; then
