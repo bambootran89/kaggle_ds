@@ -93,6 +93,7 @@ class MetaModelStackingDataLoader(BaseDataLoader):
     def process_ds(self, data):
         pass
 
+
 def _gen_profiling(csv_path: str, html_path: str) -> None:
     logger.info(f"Profiling {csv_path}")
     df_train = pd.read_csv(csv_path)

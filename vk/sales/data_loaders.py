@@ -580,16 +580,14 @@ class Top3pBaseModelDataLoader(Top3pDataLoader):
         return reduce_df_mem_usage(self.drop_features(self.filter_shops(train_ds)))
 
 
-class Top3pMetaModelDataLoader(Top3pDataLoader, MetaModelStackingDataLoader):
+class Top3pMetaModelDataLoader(MetaModelStackingDataLoader, Top3pDataLoader):
     def __init__(self, config):
         super(Top3pMetaModelDataLoader, self).__init__(config)
-        self.split_train_data_threshold = 28
+        self.date_block_threshold = 28
 
     def _get_base_ds(self):
         stack_ds = pd.read_csv(self.processed_train_path)
-        stack_ds = stack_ds[
-            stack_ds["date_block_num"] >= self.split_train_data_threshold
-        ]
+        stack_ds = stack_ds[stack_ds["date_block_num"] >= self.date_block_threshold]
 
         val_ds = pd.read_csv(self.processed_val_path)
         stack_ds = pd.concat([stack_ds, val_ds])
@@ -617,8 +615,8 @@ class Top3pMetaModelDataLoader(Top3pDataLoader, MetaModelStackingDataLoader):
         logger.info("Preview meta val data")
         logger.info(self.val_ds.head(10))
 
-    def get_train_ds(self, train_full: bool = False) -> pd.DataFrame:
-        return MetaModelStackingDataLoader.get_train_ds(self)
+    def get_sub_ds(self):
+        pass
 
-    def get_val_ds(self) -> pd.DataFrame:
-        return MetaModelStackingDataLoader.get_val_ds(self)
+    def preprocess(self):
+        pass
