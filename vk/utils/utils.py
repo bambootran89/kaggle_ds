@@ -1,4 +1,3 @@
-import argparse
 import hashlib
 import os
 import pickle
@@ -15,59 +14,6 @@ import pandas as pd
 from vk.utils.logger import logger
 
 MODEL_DIR_ROOT = "./saved_models"
-
-
-def get_args():
-    argparser = argparse.ArgumentParser(description=__doc__)
-    argparser.add_argument(
-        "-cd",
-        "--config_dir",
-        dest="config",
-        metavar="C",
-        default=None,
-        help="The Configuration file",
-    )
-
-    argparser.add_argument(
-        "-e",
-        "--evaluate",
-        dest="evaluate",
-        metavar="C",
-        default=False,
-        help="Option to evaluate on test data",
-    )
-
-    argparser.add_argument(
-        "-s",
-        "--submit",
-        dest="submit",
-        action="store_true",
-        help="Option to submit the predictions to competition",
-    )
-
-    argparser.add_argument(
-        "-t",
-        "--testing",
-        dest="testing",
-        metavar="C",
-        default=False,
-        help="Option to test with tiny data first",
-    )
-
-    argparser.add_argument(
-        "-sn", "--save_name", dest="save_name", default="final", help="Save model name"
-    )
-
-    argparser.add_argument(
-        "-td", "--tuning_dir", dest="tuning", default=None, help="Tuning config file"
-    )
-
-    argparser.add_argument(
-        "-ln", "--load_name", dest="load_name", default=None, help="Load model name"
-    )
-
-    args = argparser.parse_args()
-    return args
 
 
 def save_as_pickle(a, path, filename):
