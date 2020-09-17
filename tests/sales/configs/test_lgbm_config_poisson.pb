@@ -8,8 +8,8 @@ model_wrapper {
     lgbm_params {
         objective: 'poisson'
         learning_rate: 0.1
-        n_estimators: 100
-        num_leaves: 10
+        n_estimators: 2
+        num_leaves: 2
     }
 }
 trainer {

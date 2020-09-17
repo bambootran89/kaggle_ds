@@ -6,7 +6,7 @@ model_wrapper {
     name: 'vk.base.model_wrappers.LgbmClassifierModelWrapper'
     lgbm_params {
         learning_rate: 0.07
-        n_estimators: 50
+        n_estimators: 2
     }
 }
 metrics: 'acc'

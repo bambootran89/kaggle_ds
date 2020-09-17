@@ -7,9 +7,10 @@ searcher {
   }
 }
 xgb_tuning_params {
+  max_depth: 2
   max_depth: 3
-  max_depth: 10
+  min_child_weight: 2
   min_child_weight: 3
-  min_child_weight: 6
+  n_estimators: 2
 }
 score: "neg_root_mean_squared_error"

@@ -20,7 +20,7 @@ def test_train_load_xgboost():
     )
 
     eval_results = pipeline.model_wrapper.evaluate_ds(tuple([feature, label]))
-    assert_lt(eval_results["rmse"], 1.0)
+    assert_lt(eval_results["rmse"], 1.3)
 
 
 def test_train_lgbm():
