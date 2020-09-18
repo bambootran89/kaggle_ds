@@ -91,9 +91,12 @@ class BasePipeline(ABC):
     def _analysis_error(self):
         pass
 
-    def analysis_error(self):
-        # TODO
-        pass
+    def analysis_error(self, model_path=None):
+        if model_path is not None:
+            self.load_model(model_path)
+            logger.info(f"Load model successfully at {model_path}")
+        logger.info(f"Error Analysis")
+        self._analysis_error()
 
 
 class BaseTuningPipeline(BasePipeline):
