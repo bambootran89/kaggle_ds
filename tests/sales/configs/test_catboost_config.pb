@@ -2,7 +2,7 @@
   data_loader {
     name: "vk.sales.data_loaders.CatboostDataLoader"
     data_dir: "./vk/sales/data_tiny"
-    force_preprocess: true
+    force_preprocess: false
   }
 
   model_wrapper {
