@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from typing import List
 
 from vk.base import experiment_manager
-from vk.base.data_loaders import BaseDataLoader, MetaModelStackingDataLoader
+from vk.base.data_loaders import BaseDataLoader, ModelStackingDataLoader
 from vk.base.experiment_manager import ExperimentManger, TuningExpManager
 from vk.base.trainers import BaseTrainer
 from vk.utils import factory, utils
@@ -137,7 +137,7 @@ class BaseStackingPipeline(BasePipeline):
         self.trainer = self._get_trainer()
         self.base_model_paths = base_model_paths
 
-    def _get_data_loader(self) -> MetaModelStackingDataLoader:
+    def _get_data_loader(self) -> ModelStackingDataLoader:
         return factory.create(self.config.data_loader.name)(self.config)
 
     def _get_meta_features(self, base_features):
@@ -155,8 +155,10 @@ class BaseStackingPipeline(BasePipeline):
         logger.add(self.exp_manager.get_log_path())
         base_features = self.data_loader.get_base_features()
         meta_features = self._get_meta_features(base_features)
-        self.data_loader.process_ds(meta_features)
+        self.data_loader.process_meta_ds(meta_features)
         self.train()
+        self.create_submission()
 
+    @abstractmethod
     def _create_submission_df(self):
         pass

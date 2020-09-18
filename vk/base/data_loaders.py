@@ -64,34 +64,24 @@ class BaseDataLoader(ABC):
         pass
 
 
-class MetaModelStackingDataLoader(BaseDataLoader):
+class ModelStackingDataLoader(BaseDataLoader):
     def __init__(self, config):
-        super(MetaModelStackingDataLoader, self).__init__(config)
-        self.train_ds = None
-        self.val_ds = None
-
-    @abstractmethod
-    def preprocess(self):
-        """Clean, impute, normalize, engineer features and split datasets."""
-        pass
-
-    def get_train_ds(self, train_full: bool = False):
-        return self.train_ds
-
-    def get_val_ds(self):
-        return self.val_ds
-
-    @abstractmethod
-    def get_sub_ds(self):
-        pass
+        super(ModelStackingDataLoader, self).__init__(config)
 
     @abstractmethod
     def get_base_features(self):
+        """
+        Returns:
+            Features for base models predict in order to generate meta features.
+        """
         pass
 
     @abstractmethod
-    def process_ds(self, data):
-        pass
+    def process_meta_ds(self, meta_features):
+        """
+        create meta_ds
+        Split meta_ds and assign to self.train_ds, self.val_ds
+        """
 
 
 def _gen_profiling(csv_path: str, html_path: str) -> None:
