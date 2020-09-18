@@ -2,6 +2,7 @@ import os
 
 import numpy as np
 from loguru import logger
+import pandas as pd
 
 from vk.base.pipelines import BasePipeline, BaseStackingPipeline
 
@@ -43,7 +44,7 @@ class Pipeline(BasePipeline):
 
 class StackingPipeline(BaseStackingPipeline):
     def _create_submission_df(self):
-        meta_sub_features = self._get_meta_features(self.get_sub_ds())
+        meta_sub_features = pd.DataFrame(self._get_meta_features(self.get_sub_ds()))
         preds = self.model_wrapper.predict(meta_sub_features)
         submission = self.data_loader.df_test["ID"].to_frame()
         submission["item_cnt_month"] = preds

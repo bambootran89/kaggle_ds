@@ -1,6 +1,6 @@
 config_name: "meta_lgbm"
 data_loader {
-    name: "vk.sales.data_loaders.Top3pMetaModelDataLoader"
+    name: "vk.sales.data_loaders.MetaModelDataLoader"
     data_dir: "./vk/sales/data_tiny"
     force_preprocess: false
 }
