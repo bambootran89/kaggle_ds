@@ -10,7 +10,7 @@ model_wrapper {
     name: "vk.adfraud.model_wrappers.LGBMModelWrapper"
     lgbm_params {
         learning_rate: 0.01
-        n_estimators: 300
+        n_estimators: 2
     }
 }
 trainer {
