@@ -45,6 +45,11 @@ class ExperimentManger:
         _make_dir_if_needed(self.run_dir)
         self._copy_config_file()
 
+    def create_analysis_error_dir(self):
+        analysis_error_dir = os.path.join(self.run_dir, "analysis_error")
+        _make_dir_if_needed(analysis_error_dir)
+        return analysis_error_dir
+
     def get_submission_path(self):
         return self._make_path(self.SUBMISSION_FILENAME)
 

@@ -1,3 +1,8 @@
+import os
+
+import numpy as np
+from loguru import logger
+
 from vk.base.pipelines import BasePipeline
 
 
@@ -11,4 +16,26 @@ class Pipeline(BasePipeline):
         return submission
 
     def _analysis_error(self):
-        pass
+        feature, true_labels = self.data_loader.get_feature_and_label_val()
+        preds = self.model_wrapper.predict(feature)
+        analysis_error_dir = self.exp_manager.create_analysis_error_dir()
+        if not os.path.exists(analysis_error_dir):
+            os.mkdir(analysis_error_dir)
+        df = feature
+        df["true_labels"] = true_labels
+        df["preds"] = preds
+
+        df["se"] = np.square(df["preds"] - df["true_labels"])
+        mse = df.groupby(["shop_id", "item_id"])["se"].mean()
+        rmse = np.sqrt(mse).sort_values(ascending=False)
+        logger.info(rmse.head(20))
+        rmse.to_csv(os.path.join(analysis_error_dir, "shop_item_rmse.csv"))
+
+        # Save rmse of shop and item individually
+        list_group = ["shop", "item"]
+        for i in list_group:
+            mse = df.groupby(f"{i}_id").mean()["se"]
+            rmse = np.sqrt(mse).sort_values(ascending=False)
+            logger.info(rmse.head(20))
+            rmse.to_csv(os.path.join(analysis_error_dir, f"{i}_rmse.csv"))
+            logger.info("Saving in file: {}_rmse.csv", i)
