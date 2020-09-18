@@ -3,7 +3,7 @@ data_loader {
     name: "vk.adfraud.data_loaders.KerasDataLoader"
     batch_size: 128,
     data_dir: "./vk/adfraud/data_tiny"
-    force_preprocess: true
+    force_preprocess: false
     features_to_drop: "click_time"
     features_to_drop: "attributed_time"
     features_to_drop: "click_id"
