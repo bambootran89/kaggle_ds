@@ -54,6 +54,9 @@ class Top3pDataLoader(BaseDataLoader):
             self.drop_features(self.filter_shops(pd.read_csv(self.processed_val_path)))
         )
 
+    def get_feature_and_label_val(self):
+        pass
+
     def get_sub_ds(self) -> pd.DataFrame:
         return reduce_df_mem_usage(
             self.drop_features(self.filter_shops(pd.read_csv(self.processed_sub_path)))

@@ -45,6 +45,9 @@ class Pipeline(BasePipeline):
         sample_sub_df = override_df(df, sample_sub_df, id_cols=["ID X PCODE"])
         return sample_sub_df
 
+    def _analysis_error(self):
+        pass
+
 
 # TODO: move to a common place
 def override_df(

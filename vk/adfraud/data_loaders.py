@@ -363,6 +363,9 @@ class LgbmDataLoader(BaseAdfruadDataLoader):
     def get_val_ds(self) -> pd.DataFrame:
         return reduce_df_mem_usage(pd.read_csv(self.processed_val_path))
 
+    def get_feature_and_label_val(self):
+        pass
+
     def get_sub_ds(self) -> pd.DataFrame:
         chunksize = 10 ** 6
         return pd.read_csv(self.processed_sub_path, chunksize=chunksize)
@@ -378,6 +381,9 @@ class KerasDataLoader(BaseAdfruadDataLoader):
 
     def get_val_ds(self):
         return self._make_csv_dataset(self.processed_val_path, shuffle=False)
+
+    def get_feature_and_label_val(self):
+        pass
 
     def get_sub_ds(self):
         return self._make_csv_dataset(

@@ -9,3 +9,6 @@ class Pipeline(BasePipeline):
         submission = df_test[df_test["shop_id"].isin(shops_to_train)]["ID"].to_frame()
         submission["item_cnt_month"] = preds
         return submission
+
+    def _analysis_error(self):
+        pass

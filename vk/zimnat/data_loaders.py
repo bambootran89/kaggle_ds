@@ -36,6 +36,9 @@ class FactorizedDataLoader(BaseDataLoader):
     def get_val_ds(self):
         return df_to_tf_dataset(pd.read_csv(self.processed_val_path), self.label_col)
 
+    def get_feature_and_label_val(self):
+        pass
+
     def get_sub_ds(self):
         return df_to_tf_dataset(pd.read_csv(self.processed_sub_path), label_col=None)
 
