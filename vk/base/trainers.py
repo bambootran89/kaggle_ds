@@ -12,7 +12,7 @@ from vk.utils import factory
 from vk.utils.config import pb_to_dict, process_config_pb
 from vk.utils.dataset import extract_feature_label
 from vk.utils.logger import logger
-from vk.utils.utils import save_as_pickle
+from vk.utils.utils import is_gpu_available, save_as_pickle
 
 
 class BaseTrainer(ABC):
@@ -186,11 +186,13 @@ class CatboostTrainer(BaseBoostingTrainer):
     ):
         train_feature, train_label = train_data
         val_feature, val_label = val_data
+        # Multiple eval sets are not supported on GPU for CatBoost
+        if not is_gpu_available:
+            eval_set = [(train_feature, train_label), (val_feature, val_label)]
+        else:
+            eval_set = [(val_feature, val_label)]
         self.model_wrapper.model.fit(
-            X=train_feature,
-            y=train_label,
-            eval_set=[(train_feature, train_label), (val_feature, val_label)],
-            **self.train_params,
+            X=train_feature, y=train_label, eval_set=eval_set, **self.train_params
         )
 
     def _get_fit_params(self, val_feature, val_label):
