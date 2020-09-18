@@ -15,3 +15,6 @@ class Pipeline(BasePipeline):
         )
         sample_submission["is_attributed"] = preds
         return sample_submission
+
+    def _analysis_error(self):
+        pass

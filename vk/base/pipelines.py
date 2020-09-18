@@ -88,6 +88,9 @@ class BasePipeline(ABC):
     def get_sub_ds(self):
         return self.data_loader.get_sub_ds()
 
+    def _analysis_error(self):
+        pass
+
     def analysis_error(self):
         # TODO
         pass

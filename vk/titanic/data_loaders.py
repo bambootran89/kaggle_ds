@@ -46,6 +46,9 @@ class TfDataLoader(BaseDataLoader):
     def get_val_ds(self):
         return df_to_tf_dataset(self.val, self.label_col)
 
+    def get_feature_and_label_val(self):
+        pass
+
     def get_sub_ds(self):
         return df_to_tf_dataset(self.sub, label_col=None, shuffle=False)
 
@@ -175,6 +178,9 @@ class LgbmDataLoader(BaseDataLoader):
 
     def get_sub_ds(self):
         return pd.read_csv(self.processed_sub_path)
+
+    def get_feature_and_label_val(self):
+        pass
 
     def get_label_col(self):
         return self.label_col

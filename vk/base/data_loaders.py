@@ -58,6 +58,10 @@ class BaseDataLoader(ABC):
     def get_sub_ds(self):
         pass
 
+    @abstractmethod
+    def get_feature_and_label_val(self):
+        pass
+
 
 def _gen_profiling(csv_path: str, html_path: str) -> None:
     logger.info(f"Profiling {csv_path}")
