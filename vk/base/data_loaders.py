@@ -60,6 +60,7 @@ class BaseDataLoader(ABC):
 
     @abstractmethod
     def get_feature_and_label_val(self):
+        """Split feature and label of validation data to analysis error"""
         pass
 
 
