@@ -8,8 +8,8 @@
   model_wrapper {
     name: "vk.sales.model_wrappers.CatboostModelWrapper"
     catboost_params {
-        max_depth: 8
-        n_estimators: 300
+        max_depth: 2
+        n_estimators: 2
     }
   }
   trainer {
