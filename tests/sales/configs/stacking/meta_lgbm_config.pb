@@ -8,7 +8,7 @@ model_wrapper {
     name: "vk.sales.model_wrappers.LGBMModelWrapper"
     lgbm_params {
         learning_rate: 0.07
-        n_estimators: 100
+        n_estimators: 20
     }
 }
 trainer {
