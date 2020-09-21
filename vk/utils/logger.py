@@ -9,14 +9,14 @@ logger.add(
 
 def lgbm_format_eval_result(value, show_stdv=True):
     if len(value) == 4:
-        return "%s's %s: %g" % (value[0], value[1], value[2])
+        return "{0}'s {1}:{2:.5f}".format(value[0], value[1], value[2])
     elif len(value) == 5:
         if show_stdv:
-            return "%s's %s: %g + %g" % (value[0], value[1], value[2], value[4])
-        else:
-            return "%s's %s: %g" % (value[0], value[1], value[2])
-    else:
-        raise ValueError("Wrong metric value")
+            return "{0}'s {1}:{2:.5f}+{3:.5f}".format(
+                value[0], value[1], value[2], value[4]
+            )
+        return "{0}'s {1}:{2:.5f}".format(value[0], value[1], value[2])
+    raise ValueError("Wrong metric value")
 
 
 def xgb_format_eval_result(value, show_stdv=True):
@@ -62,6 +62,6 @@ def boosting_logger_eval(model: str, period: int = 1, show_stdv: bool = True):
             result = "\t".join(
                 [format_result_func(x, show_stdv) for x in env.evaluation_result_list]
             )
-            logger.info("[%d]\t%s" % (env.iteration + 1, result))
+            logger.info(f"[{env.iteration}] {result}")
 
     return _callback
