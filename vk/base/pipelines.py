@@ -1,7 +1,8 @@
 from abc import ABC, abstractmethod
+from typing import List
 
 from vk.base import experiment_manager
-from vk.base.data_loaders import BaseDataLoader
+from vk.base.data_loaders import BaseDataLoader, ModelStackingDataLoader
 from vk.base.experiment_manager import ExperimentManger, TuningExpManager
 from vk.base.trainers import BaseTrainer
 from vk.utils import factory, utils
@@ -115,5 +116,49 @@ class BaseTuningPipeline(BasePipeline):
         logger.info("=" * 80)
         self.trainer.tune_hyperparam(path_to_tuning_config, model_dir)
 
+    def _create_submission_df(self):
+        pass
+
+
+class BaseModelStackingPipeline(BasePipeline):
+    def run(self):
+        self.exp_manager.create_new_run_dir()
+        logger.add(self.exp_manager.get_log_path())
+        self.train()
+
+    def _create_submission_df(self):
+        pass
+
+
+class BaseStackingPipeline(BasePipeline):
+    def __init__(self, path_to_config: str, base_model_paths: List[str]):
+        super(BaseStackingPipeline, self).__init__(path_to_config)
+        self.data_loader = self._get_data_loader()
+        self.trainer = self._get_trainer()
+        self.base_model_paths = base_model_paths
+
+    def _get_data_loader(self) -> ModelStackingDataLoader:
+        return factory.create(self.config.data_loader.name)(self.config)
+
+    def _get_meta_features(self, base_features):
+        meta_features = {}
+        for model_path in self.base_model_paths:
+            base_pipeline = BaseModelStackingPipeline.init_from_model_path(model_path)
+            run_dir = base_pipeline.exp_manager.run_dir
+            base_pipeline.load_model(model_path)
+            meta_feature = base_pipeline.model_wrapper.predict(base_features)
+            meta_features[run_dir] = meta_feature
+        return meta_features
+
+    def run(self):
+        self.exp_manager.create_new_run_dir()
+        logger.add(self.exp_manager.get_log_path())
+        base_features = self.data_loader.get_base_features()
+        meta_features = self._get_meta_features(base_features)
+        self.data_loader.process_meta_ds(meta_features)
+        self.train()
+        self.create_submission()
+
+    @abstractmethod
     def _create_submission_df(self):
         pass

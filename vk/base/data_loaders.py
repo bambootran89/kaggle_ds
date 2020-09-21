@@ -64,6 +64,26 @@ class BaseDataLoader(ABC):
         pass
 
 
+class ModelStackingDataLoader(BaseDataLoader):
+    def __init__(self, config):
+        super(ModelStackingDataLoader, self).__init__(config)
+
+    @abstractmethod
+    def get_base_features(self):
+        """
+        Returns:
+            Features for base models predict in order to generate meta features.
+        """
+        pass
+
+    @abstractmethod
+    def process_meta_ds(self, meta_features):
+        """
+        create meta_ds
+        Split meta_ds and assign to self.train_ds, self.val_ds
+        """
+
+
 def _gen_profiling(csv_path: str, html_path: str) -> None:
     logger.info(f"Profiling {csv_path}")
     df_train = pd.read_csv(csv_path)

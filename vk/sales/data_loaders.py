@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from sklearn.preprocessing import LabelEncoder
 
-from vk.base.data_loaders import BaseDataLoader
+from vk.base.data_loaders import BaseDataLoader, ModelStackingDataLoader
 from vk.sales import utils
 from vk.utils.dataset import extract_feature_label
 from vk.utils.logger import logger
@@ -562,3 +562,83 @@ class CatboostDataLoader(Top3pDataLoader):
         val_ds = super().get_val_ds()
         val_ds[self.label_col] = val_ds[self.label_col].astype(np.float32)
         return val_ds
+
+
+class Top3pStackingDataLoader(Top3pDataLoader):
+    def __init__(self, config):
+        super(Top3pStackingDataLoader, self).__init__(config)
+        self.date_block_threshold = 28
+
+    def _split_ds(self, is_meta_model: bool) -> pd.DataFrame:
+        ds = pd.read_csv(self.processed_train_path)
+        if is_meta_model:
+            return ds[ds["date_block_num"] >= 28]
+        return ds[ds["date_block_num"] < 28]
+
+
+class BaseModelDataLoader(Top3pStackingDataLoader):
+    def get_train_ds(self, train_full: bool = False) -> pd.DataFrame:
+        train_ds = self._split_ds(is_meta_model=False)
+        if train_full:
+            val_ds = self.get_val_ds()
+            train_ds = pd.concat([train_ds, val_ds])
+        # for catboost
+        train_ds = reduce_df_mem_usage(self.drop_features(self.filter_shops(train_ds)))
+        train_ds[self.label_col] = train_ds[self.label_col].astype(np.float32)
+        return train_ds
+
+    def get_val_ds(self) -> pd.DataFrame:
+        # for catboost
+        val_ds = super().get_val_ds()
+        val_ds[self.label_col] = val_ds[self.label_col].astype(np.float32)
+        return val_ds
+
+
+class MetaModelDataLoader(ModelStackingDataLoader, Top3pStackingDataLoader):
+    def __init__(self, config):
+        super(MetaModelDataLoader, self).__init__(config)
+        self.train_ds = None
+        self.val_ds = None
+
+    def _get_base_ds(self) -> pd.DataFrame:
+        stack_ds = self._split_ds(is_meta_model=True)
+
+        val_ds = pd.read_csv(self.processed_val_path)
+        stack_ds = pd.concat([stack_ds, val_ds])
+        return reduce_df_mem_usage(self.drop_features(self.filter_shops(stack_ds)))
+
+    def get_base_features(self) -> pd.DataFrame:
+        train_base_ds = self._get_base_ds()
+        return train_base_ds.drop(columns=[self.label_col])
+
+    def process_meta_ds(self, data: typing.Dict[str, pd.Series]):
+        df_data = pd.DataFrame(data=data)
+        stack_ds = self._get_base_ds().reset_index()
+        df_data[self.label_col] = stack_ds[self.label_col]
+        df_data["date_block_num"] = stack_ds["date_block_num"]
+        self.train_ds = df_data[df_data["date_block_num"] < 33].drop(
+            columns="date_block_num"
+        )
+        self.val_ds = df_data[df_data["date_block_num"] == 33].drop(
+            columns="date_block_num"
+        )
+        # preview
+        logger.info("Preview meta train data")
+        logger.info(self.train_ds.head(10))
+        logger.info("=" * 80)
+        logger.info("Preview meta val data")
+        logger.info(self.val_ds.head(10))
+
+    def get_train_ds(self, train_full: bool = False):
+        if train_full:
+            return pd.concat([self.train_ds, self.val_ds])
+        return self.train_ds
+
+    def get_val_ds(self):
+        return self.val_ds
+
+    def get_sub_ds(self):
+        return Top3pStackingDataLoader.get_sub_ds(self)
+
+    def preprocess(self):
+        pass
