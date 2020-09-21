@@ -4,14 +4,14 @@ from abc import ABC, abstractmethod
 from typing import Dict, List, Tuple
 
 import pandas as pd
-import tensorflow as tf
 from sklearn.model_selection import PredefinedSplit
+from tensorflow.keras.callbacks import Callback
 
 from vk.base import data_loaders, model_wrappers
 from vk.utils import factory
 from vk.utils.config import pb_to_dict, process_config_pb
 from vk.utils.dataset import extract_feature_label
-from vk.utils.logger import logger
+from vk.utils.logger import boosting_logger_eval, logger
 from vk.utils.utils import save_as_pickle
 
 
@@ -35,15 +35,26 @@ class BaseTrainer(ABC):
         pass
 
 
-class _KerasSaveModelCallback(tf.keras.callbacks.Callback):
+class _KerasSaveModelCallback(Callback):
     def __init__(self, model_dir):
         self.model_dir = model_dir
 
     def on_epoch_end(self, epoch, logs):
-        logger.info("\nval/train: {:2f}".format(logs["val_loss"] / logs["loss"]))
         save_path = os.path.join(self.model_dir, f"model_{epoch}")
         logger.info(f"Saving model to {save_path}")
         self.model.save_weights(save_path)
+
+
+class _LoggingCallback(Callback):
+    """
+    Callback that logs message at end of epoch.
+    """
+    def on_epoch_end(self, epoch, logs):
+        msg = "Epoch: %i, %s" % (
+            epoch,
+            ", ".join("%s: %f" % (k, v) for k, v in logs.items()),
+        )
+        logger.info(msg)
 
 
 class KerasTrainer(BaseTrainer):
@@ -61,7 +72,7 @@ class KerasTrainer(BaseTrainer):
         self.val_acc: List[float] = []
 
     def train(self, model_dir: str):
-        callbacks = [_KerasSaveModelCallback(model_dir)]
+        callbacks = [_KerasSaveModelCallback(model_dir), _LoggingCallback()]
         train_data = self.data_loader.get_train_ds(self.train_full)
         self.model_wrapper.model.get_summary(train_data)
         steps_per_epoch = None
@@ -183,6 +194,7 @@ class LgbmTrainer(BaseBoostingTrainer):
         fit_params = {
             "eval_set": [train_data, val_data],
             "eval_names": ["train", "val"],
+            "callbacks": [boosting_logger_eval(model="lgbm")],
             **pb_to_dict(self.config.trainer.lgbm_params),
         }
         return fit_params
@@ -195,6 +207,7 @@ class XGBTrainer(BaseBoostingTrainer):
     def _get_fit_params(self, train_data, val_data):
         fit_params = {
             "eval_set": [train_data, val_data],
+            "callbacks": [boosting_logger_eval(model="xgb")],
             **pb_to_dict(self.config.trainer.xgb_params),
         }
         return fit_params

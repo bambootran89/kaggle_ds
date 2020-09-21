@@ -32,10 +32,11 @@ class BasePipeline(ABC):
 
     def run(self):
         self.exp_manager.create_new_run_dir()
-        logger.add(self.exp_manager.get_log_path())
+        handler_id = logger.add(self.exp_manager.get_log_path())
         self.train()
         self.analysis_error()
         self.create_submission()
+        logger.remove(handler_id)
 
     def train(self):
         model_dir = self.exp_manager.run_dir
@@ -108,13 +109,14 @@ class BaseTuningPipeline(BasePipeline):
     def tune_hyperparam(self, path_to_tuning_config: str):
         self.tuning_exp_manager.create_new_tuning_dir(path_to_tuning_config)
 
-        logger.add(self.tuning_exp_manager.get_log_path())
+        handler_id = logger.add(self.tuning_exp_manager.get_log_path())
         model_dir = self.tuning_exp_manager.run_dir
 
         logger.info("=" * 80)
         logger.info(f"Start hyperparameter tuning with {path_to_tuning_config}")
         logger.info("=" * 80)
         self.trainer.tune_hyperparam(path_to_tuning_config, model_dir)
+        logger.remove(handler_id)
 
     def _create_submission_df(self):
         pass
@@ -123,8 +125,9 @@ class BaseTuningPipeline(BasePipeline):
 class BaseModelStackingPipeline(BasePipeline):
     def run(self):
         self.exp_manager.create_new_run_dir()
-        logger.add(self.exp_manager.get_log_path())
+        handler_id = logger.add(self.exp_manager.get_log_path())
         self.train()
+        logger.remove(handler_id)
 
     def _create_submission_df(self):
         pass
@@ -152,12 +155,13 @@ class BaseStackingPipeline(BasePipeline):
 
     def run(self):
         self.exp_manager.create_new_run_dir()
-        logger.add(self.exp_manager.get_log_path())
+        handler_id = logger.add(self.exp_manager.get_log_path())
         base_features = self.data_loader.get_base_features()
         meta_features = self._get_meta_features(base_features)
         self.data_loader.process_meta_ds(meta_features)
         self.train()
         self.create_submission()
+        logger.remove(handler_id)
 
     @abstractmethod
     def _create_submission_df(self):
