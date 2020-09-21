@@ -64,5 +64,4 @@ def boosting_logger_eval(model: str, period: int = 1, show_stdv: bool = True):
             )
             logger.info("[%d]\t%s" % (env.iteration + 1, result))
 
-    _callback.order = 10
     return _callback
