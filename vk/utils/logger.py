@@ -33,18 +33,18 @@ def boosting_logger_eval(model: str, period: int = 1, show_stdv: bool = True):
     """
     Create a callback that prints the evaluation results for xgboost and lgbm.
 
-    Parameters
-    ----------
-    model: str, model name, lgbm or xgb
-    period : int, optional (default=1)
-        The period to print the evaluation results.
-    show_stdv : bool, optional (default=True)
-        Whether to show stdv (if provided).
+    Args:
+        model (str): model name, lgbm or xgb
+        period (int, optional):
+            The period to print the evaluation results.
+            Defaults to 1
+        show_stdv (bool, optional):
+            Whether to show stdv (if provided).
+            Default to True
 
-    Returns
-    -------
-    callback : function
-        The callback that prints the evaluation results every ``period`` iteration(s).
+    Returns:
+        function: The callback that prints the evaluation results
+            every ``period`` iteration(s).
     """
     if model == "lgbm":
         format_result_func = lgbm_format_eval_result
