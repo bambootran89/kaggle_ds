@@ -49,6 +49,7 @@ class _LoggingCallback(Callback):
     """
     Callback that logs message at end of epoch.
     """
+
     def on_epoch_end(self, epoch, logs):
         msg = "Epoch: %i, %s" % (
             epoch,
@@ -194,6 +195,7 @@ class LgbmTrainer(BaseBoostingTrainer):
         fit_params = {
             "eval_set": [train_data, val_data],
             "eval_names": ["train", "val"],
+            "eval_metric": self.config.metrics,
             "callbacks": [boosting_logger_eval(model="lgbm")],
             **pb_to_dict(self.config.trainer.lgbm_params),
         }
@@ -207,6 +209,7 @@ class XGBTrainer(BaseBoostingTrainer):
     def _get_fit_params(self, train_data, val_data):
         fit_params = {
             "eval_set": [train_data, val_data],
+            "eval_metric": list(self.config.metrics),
             "callbacks": [boosting_logger_eval(model="xgb")],
             **pb_to_dict(self.config.trainer.xgb_params),
         }
