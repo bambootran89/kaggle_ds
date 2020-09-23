@@ -27,7 +27,8 @@ class ModelWrapper(model_wrappers.BaseModelWrapper):
 
 
 class LGBMModelWrapper(ModelWrapper, model_wrappers.LgbmClassifierModelWrapper):
-    pass
+    def predict_ds(self, dataset):
+        return self.model.predict_proba(dataset)[:, 1]
 
 
 class _Model(KerasModelWithTfData):
@@ -100,3 +101,6 @@ class KerasModelWrapper(BaseKerasModelWrapper):
     def post_predict(self, predictions):
         # prediction is logits, need to convert it to probability
         return tf.sigmoid(predictions)
+
+    def predict_ds(self, dataset):
+        return self.predict(dataset)

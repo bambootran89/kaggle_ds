@@ -9,6 +9,7 @@ from sklearn.model_selection import train_test_split
 
 from vk.adfraud import utils
 from vk.base.data_loaders import BaseDataLoader
+from vk.utils.dataset import extract_feature_label
 from vk.utils.features import VocabHelper
 from vk.utils.logger import logger
 from vk.utils.utils import preview_file, reduce_df_mem_usage
@@ -364,7 +365,9 @@ class LgbmDataLoader(BaseAdfruadDataLoader):
         return reduce_df_mem_usage(pd.read_csv(self.processed_val_path))
 
     def get_feature_and_label_val(self):
-        pass
+        val_df = self.get_val_ds()
+        feature, true_label = extract_feature_label(val_df, self.label_col)
+        return feature, true_label
 
     def get_sub_ds(self) -> pd.DataFrame:
         chunksize = 10 ** 6
@@ -383,7 +386,14 @@ class KerasDataLoader(BaseAdfruadDataLoader):
         return self._make_csv_dataset(self.processed_val_path, shuffle=False)
 
     def get_feature_and_label_val(self):
-        pass
+        val_df = reduce_df_mem_usage(pd.read_csv(self.processed_val_path))
+        true_label = val_df.pop(self.label_col)
+        return (
+            self._make_csv_dataset(
+                self.processed_val_path, shuffle=False, label_name=None
+            ),
+            true_label,
+        )
 
     def get_sub_ds(self):
         return self._make_csv_dataset(
