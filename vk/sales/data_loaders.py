@@ -48,12 +48,16 @@ class DataLoader(BaseDataLoader):
         if train_full:
             val_ds = self.get_val_ds()
             train_ds = pd.concat([train_ds, val_ds])
-        return reduce_df_mem_usage(self.drop_features(self.filter_shops(train_ds)))
+        train_ds = reduce_df_mem_usage(self.drop_features(self.filter_shops(train_ds)))
+        train_ds[self.label_col] = train_ds[self.label_col].astype(np.float32)
+        return train_ds
 
     def get_val_ds(self) -> pd.DataFrame:
-        return reduce_df_mem_usage(
+        val_ds = reduce_df_mem_usage(
             self.drop_features(self.filter_shops(pd.read_csv(self.processed_val_path)))
         )
+        val_ds[self.label_col] = val_ds[self.label_col].astype(np.float32)
+        return val_ds
 
     def get_feature_and_label_val(self):
         val_df = self.get_val_ds()

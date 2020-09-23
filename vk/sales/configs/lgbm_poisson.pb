@@ -9,7 +9,7 @@ model_wrapper {
     name: "vk.sales.model_wrappers.LGBMModelWrapper"
     lgbm_params {
         learning_rate: 0.1
-        n_estimators: 1600
+        n_estimators: 2600
         objective: "poisson"
         num_leaves: 13
         colsample_bytree: 0.8234
