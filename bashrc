@@ -51,8 +51,13 @@ function new_project () {
     touch pipelines.py
 }
 
+function _mark {
+    export $1="`pwd`";
+}
+
 function vk_train () {
+    _mark _tmp
     2vk;
     cd $VK/vk/$1; python3 official_trainings.py;
-    cd -
+    cd $_tmp
 }
