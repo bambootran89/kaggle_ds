@@ -5,6 +5,7 @@ import numpy as np
 import tensorflow as tf
 from catboost import CatBoostClassifier, CatBoostRegressor
 from lightgbm import LGBMClassifier, LGBMRegressor
+from sklearn.linear_model import ElasticNet, Lasso, Ridge
 from tensorflow.keras import Input, Model
 from xgboost import XGBClassifier, XGBRegressor
 
@@ -120,6 +121,12 @@ class BaseXgbModelWrapper(BaseModelWrapper):
     def build_model(self):
         pass
 
+    def predict(self, data):
+        return self.model.predict(data)
+
+    def evaluate_ds(self, dataset):
+        pass
+
     def load_model(self, model_path: str):
         self.model = load_pickle(model_path)
 
@@ -128,6 +135,33 @@ class BaseXgbModelWrapper(BaseModelWrapper):
         term_visualize.show_feature_importance(
             self.model.get_booster().get_score(importance_type=importance_type)
         )
+
+
+class BaseSklearnModelWrapper(BaseModelWrapper):
+    def __init__(self, config):
+        super(BaseSklearnModelWrapper, self).__init__(config)
+        self.params = self.get_params()
+        self.model = self.build_model()
+
+    @abstractmethod
+    def build_model(self):
+        pass
+
+    @abstractmethod
+    def get_params(self):
+        pass
+
+    def predict(self, data):
+        return self.model.predict(data)
+
+    def evaluate_ds(self, dataset):
+        pass
+
+    def load_model(self, model_path: str):
+        self.model = load_pickle(model_path)
+
+    def show_feature_importance(self, importance_type: str = "gain"):
+        pass
 
 
 class LgbmClassifierModelWrapper(BaseLgbmModelWrapper):
@@ -160,6 +194,30 @@ class CatboostRegressorModelWrapper(BaseCatboostModelWrapper):
         return CatBoostRegressor(
             task_type=self.task_type, eval_metric=self.eval_metric, **self.params
         )
+
+
+class RidgeModelWrapper(BaseSklearnModelWrapper):
+    def get_params(self):
+        return pb_to_dict(self.config.model_wrapper.ridge_params)
+
+    def build_model(self):
+        return Ridge(**self.params)
+
+
+class LassoModelWrapper(BaseSklearnModelWrapper):
+    def get_params(self):
+        return pb_to_dict(self.config.model_wrapper.lasso_params)
+
+    def build_model(self):
+        return Lasso(**self.params)
+
+
+class ElasticNetModelWrapper(BaseSklearnModelWrapper):
+    def get_params(self):
+        return pb_to_dict(self.config.model_wrapper.elastic_params)
+
+    def build_model(self):
+        return ElasticNet(**self.params)
 
 
 class BaseKerasModelWrapper(BaseModelWrapper):

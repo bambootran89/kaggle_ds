@@ -219,5 +219,35 @@ class XGBTrainer(BaseBoostingTrainer):
         return pb_to_dict(tuning_config.xgb_tuning_params)
 
 
+class SklearnTrainer(BaseTrainer):
+    def __init__(
+        self,
+        model_wrapper: model_wrappers.BaseModelWrapper,
+        data_loader: data_loaders.BaseDataLoader,
+        config,
+    ):
+        super(SklearnTrainer, self).__init__(model_wrapper, data_loader, config)
+        # save as model_0 to make it similar to keras saved models
+        self.save_model_name = "model_0"
+        self.fit_params = pb_to_dict(self.config.trainer.sklearn_params)
+
+    def train(self, model_dir: str) -> None:
+        assert (
+            self.data_loader.label_col is not None
+        ), "self.data_loader.label_col must be declared in BaseDataLoader subclasses."
+        train_feature, train_label = extract_feature_label(
+            self.data_loader.get_train_ds(self.train_full), self.data_loader.label_col
+        )
+        val_data = extract_feature_label(
+            self.data_loader.get_val_ds(), self.data_loader.label_col
+        )
+
+        self.model_wrapper.model.fit(X=train_feature, y=train_label, **self.fit_params)
+        eval_val_result = self.model_wrapper.evaluate_ds(val_data)
+        if eval_val_result is not None:
+            logger.info(f"Validation result: {eval_val_result}")
+        save_as_pickle(self.model_wrapper.model, model_dir, self.save_model_name)
+
+
 def _convert_second(seconds):
     return str(datetime.timedelta(seconds=int(seconds)))
