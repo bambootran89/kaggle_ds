@@ -63,6 +63,27 @@ message ModelWrapperCatboostParams {
     optional string od_type = 14;
 }
 
+message ModelWrapperRidgeParams {
+    optional float alpha = 1;
+    optional bool normalize = 2;
+    optional float tol = 3;
+}
+
+message ModelWrapperLassoParams {
+    optional float alpha = 1;
+    optional bool normalize = 2;
+    optional float tol = 3;
+    optional int32 max_iter = 4;
+}
+
+message ModelWrapperElasticNetParams {
+    optional float alpha = 1;
+    optional bool normalize = 2;
+    optional float tol = 3;
+    optional int32 max_iter = 4;
+    optional float l1_ratio = 5;
+}
+
 message ModelWrapper {
     required string name = 1;
 
@@ -71,5 +92,8 @@ message ModelWrapper {
         ModelWrapperLgbmParams lgbm_params = 3;
         ModelWrapperXgbParams xgb_params = 4;
         ModelWrapperCatboostParams catboost_params = 5;
+        ModelWrapperRidgeParams ridge_params = 6;
+        ModelWrapperLassoParams lasso_params = 7;
+        ModelWrapperElasticNetParams elastic_params = 8;
     }
 }
