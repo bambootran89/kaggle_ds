@@ -24,6 +24,7 @@ class BaseDataLoader(ABC):
             self.preprocess_dir, "train_profile.html"
         )
         self.val_profile_path = os.path.join(self.preprocess_dir, "val_profile.html")
+        self.sub_profile_path = os.path.join(self.preprocess_dir, "sub_profile.html")
 
     def preprocess_if_needed(self):
         if (
@@ -37,9 +38,11 @@ class BaseDataLoader(ABC):
         if self.config.data_loader.gen_profiling and (
             not os.path.exists(self.train_profile_path)
             or not os.path.exists(self.val_profile_path)
+            or not os.path.exists(self.sub_profile_path)
         ):
             _gen_profiling(self.processed_train_path, self.train_profile_path)
             _gen_profiling(self.processed_val_path, self.val_profile_path)
+            _gen_profiling(self.processed_sub_path, self.sub_profile_path)
 
     @abstractmethod
     def preprocess(self):
