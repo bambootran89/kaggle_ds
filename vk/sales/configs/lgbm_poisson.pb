@@ -3,6 +3,7 @@ data_loader {
     name: "vk.sales.data_loaders.DataLoader"
     data_dir: "data"
     force_preprocess: false
+    gen_profiling: true
 }
 model_wrapper {
     name: "vk.sales.model_wrappers.LGBMModelWrapper"
