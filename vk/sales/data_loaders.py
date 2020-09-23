@@ -14,13 +14,13 @@ from vk.utils.logger import logger
 from vk.utils.utils import reduce_df_mem_usage
 
 
-class Top3pDataLoader(BaseDataLoader):
+class DataLoader(BaseDataLoader):
     """Follow top 3% Kaggle
     https://www.kaggle.com/gordotron85/future-sales-xgboost-top-3.
     """
 
     def __init__(self, config):
-        super(Top3pDataLoader, self).__init__(config)
+        super(DataLoader, self).__init__(config)
         self.ignore_return = False
         self.df_sales_train = None
         self.df_test = self._read_csv(utils.TESTS_FILENAME)
@@ -549,7 +549,7 @@ class Top3pDataLoader(BaseDataLoader):
         return data
 
 
-class CatboostDataLoader(Top3pDataLoader):
+class CatboostDataLoader(DataLoader):
     def __init__(self, config):
         super(CatboostDataLoader, self).__init__(config)
 
@@ -564,9 +564,9 @@ class CatboostDataLoader(Top3pDataLoader):
         return val_ds
 
 
-class Top3pStackingDataLoader(Top3pDataLoader):
+class StackingDataLoader(DataLoader):
     def __init__(self, config):
-        super(Top3pStackingDataLoader, self).__init__(config)
+        super(StackingDataLoader, self).__init__(config)
         self.date_block_threshold = 28
 
     def _split_ds(self, is_meta_model: bool) -> pd.DataFrame:
@@ -576,7 +576,7 @@ class Top3pStackingDataLoader(Top3pDataLoader):
         return ds[ds["date_block_num"] < 28]
 
 
-class BaseModelDataLoader(Top3pStackingDataLoader):
+class BaseModelDataLoader(StackingDataLoader):
     def get_train_ds(self, train_full: bool = False) -> pd.DataFrame:
         train_ds = self._split_ds(is_meta_model=False)
         if train_full:
@@ -594,7 +594,7 @@ class BaseModelDataLoader(Top3pStackingDataLoader):
         return val_ds
 
 
-class MetaModelDataLoader(ModelStackingDataLoader, Top3pStackingDataLoader):
+class MetaModelDataLoader(ModelStackingDataLoader, StackingDataLoader):
     def __init__(self, config):
         super(MetaModelDataLoader, self).__init__(config)
         self.train_ds = None
@@ -638,7 +638,7 @@ class MetaModelDataLoader(ModelStackingDataLoader, Top3pStackingDataLoader):
         return self.val_ds
 
     def get_sub_ds(self):
-        return Top3pStackingDataLoader.get_sub_ds(self)
+        return StackingDataLoader.get_sub_ds(self)
 
     def preprocess(self):
         pass
