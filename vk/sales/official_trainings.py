@@ -50,7 +50,7 @@ def train_lgbm_high_rmse_shops():
 
 def ensemble(train_again: bool):
     config_paths = ["./configs/lgbm_poisson.pb", "./configs/lgbm_poisson_hard_shops.pb"]
-    lgbm_merge_path = "./submissions/ensembled_lgbm.csv"
+    lgbm_merge_path = "./experiments/ensembled_lgbm.csv"
 
     if train_again:
         for config_path in config_paths:
