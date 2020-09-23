@@ -1,6 +1,6 @@
   config_name: "xgb"
   data_loader {
-    name: "vk.sales.data_loaders.Top3pDataLoader"
+    name: "vk.sales.data_loaders.DataLoader"
     data_dir: "data/"
     force_preprocess: false
   }

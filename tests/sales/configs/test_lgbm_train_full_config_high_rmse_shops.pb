@@ -1,5 +1,5 @@
 data_loader {
-    name: "vk.sales.data_loaders.Top3pDataLoader"
+    name: "vk.sales.data_loaders.DataLoader"
     data_dir: "./vk/sales/data_tiny"
     force_preprocess: false
 }
