@@ -81,7 +81,7 @@ class KerasTrainer(BaseTrainer):
             train_data,
             epochs=self.config.trainer.keras_params.num_epochs,
             steps_per_epoch=steps_per_epoch,
-            verbose=self.config.trainer.keras_params.verbose_training,
+            verbose=False,
             validation_data=self.data_loader.get_val_ds(),
             callbacks=callbacks,
         )

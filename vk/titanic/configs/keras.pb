@@ -18,7 +18,6 @@ trainer {
     name: "vk.base.trainers.KerasTrainer"
     keras_params{
         num_epochs: 15
-        verbose_training: true
     }
 }
 metrics: "acc"
