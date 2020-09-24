@@ -553,21 +553,6 @@ class DataLoader(BaseDataLoader):
         return data
 
 
-class CatboostDataLoader(DataLoader):
-    def __init__(self, config):
-        super(CatboostDataLoader, self).__init__(config)
-
-    def get_train_ds(self, train_full: bool = False) -> pd.DataFrame:
-        train_ds = super().get_train_ds(train_full)
-        train_ds[self.label_col] = train_ds[self.label_col].astype(np.float32)
-        return train_ds
-
-    def get_val_ds(self) -> pd.DataFrame:
-        val_ds = super().get_val_ds()
-        val_ds[self.label_col] = val_ds[self.label_col].astype(np.float32)
-        return val_ds
-
-
 class StackingDataLoader(DataLoader):
     def __init__(self, config):
         super(StackingDataLoader, self).__init__(config)
