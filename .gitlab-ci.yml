@@ -6,7 +6,6 @@ before_script:
   - python -V # Print out python version for debugging
   - pip install -r requirements.txt
   - python setup.py install
-  - pip install flake8
 
 stages:
   - flake8_mypy_pytest
