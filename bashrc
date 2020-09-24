@@ -4,7 +4,7 @@
 
 alias vk_flake8='2vk; flake8 vk/ tests/; cd -'
 alias vk_mypy='2vk; mypy vk --ignore-missing-imports; cd -'
-alias vk_test='2vk; python3 -m pytest -s tests/; cd -'
+alias vk_test='2vk; python3 -m pytest -s tests/; rm -rf experiments/; cd -'
 alias vk_build_proto='cd $VK; protoc -I=./ --python_out=./ ./vk/utils/protos/*.proto;'
 
 function titanic_submit() {
@@ -51,13 +51,8 @@ function new_project () {
     touch pipelines.py
 }
 
-function _mark {
-    export $1="`pwd`";
-}
-
 function vk_train () {
-    _mark _tmp
     2vk;
     cd $VK/vk/$1; python3 official_trainings.py;
-    cd $_tmp
+    cd -
 }
