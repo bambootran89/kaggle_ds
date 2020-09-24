@@ -1,13 +1,13 @@
 import typing
 
 import tensorflow as tf
+from tensorflow.keras import Model
 from tensorflow.keras.layers import Dense, Dot, Embedding
 
 from vk.base import model_wrappers, preprocessing_layers
-from vk.base.model_wrappers import KerasModelWithTfData
 
 
-class _Model(KerasModelWithTfData):
+class _Model(Model):
     def __init__(self, config):
         super(_Model, self).__init__(config)
         self.user_embeddings = [

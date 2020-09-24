@@ -3,10 +3,10 @@ from typing import List
 
 import tensorflow as tf
 import tqdm
-from tensorflow.keras import layers
+from tensorflow.keras import Model, layers
 
 from vk.base import model_wrappers, preprocessing_layers
-from vk.base.model_wrappers import BaseKerasModelWrapper, KerasModelWithTfData
+from vk.base.model_wrappers import BaseKerasModelWrapper
 from vk.utils.features import VocabHelper
 from vk.utils.utils import reduce_df_mem_usage
 
@@ -31,7 +31,7 @@ class LGBMModelWrapper(ModelWrapper, model_wrappers.LgbmClassifierModelWrapper):
         return self.model.predict_proba(dataset)[:, 1]
 
 
-class _Model(KerasModelWithTfData):
+class _Model(Model):
     def __init__(self, config):
         super(_Model, self).__init__(config)
         data_dir = config.data_loader.data_dir
