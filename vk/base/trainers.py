@@ -85,6 +85,7 @@ class KerasTrainer(BaseTrainer):
             validation_data=self.data_loader.get_val_ds(),
             callbacks=callbacks,
         )
+        self.model_wrapper.model.summary(print_fn=logger.info)
 
 
 class BaseBoostingTrainer(BaseTrainer):
