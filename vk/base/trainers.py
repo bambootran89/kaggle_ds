@@ -45,6 +45,16 @@ class _KerasSaveModelCallback(Callback):
         self.model.save_weights(save_path)
 
 
+class _KerasSaveModelSummaryCallback(Callback):
+    def __init__(self):
+        self.called = False
+
+    def on_batch_end(self, batch, logs):
+        if not self.called:
+            self.model.summary(print_fn=logger.info)
+        self.called = True
+
+
 class _LoggingCallback(Callback):
     """
     Callback that logs message at end of epoch.
@@ -73,9 +83,12 @@ class KerasTrainer(BaseTrainer):
         self.val_acc: List[float] = []
 
     def train(self, model_dir: str):
-        callbacks = [_KerasSaveModelCallback(model_dir), _LoggingCallback()]
+        callbacks = [
+            _KerasSaveModelCallback(model_dir),
+            _LoggingCallback(),
+            _KerasSaveModelSummaryCallback(),
+        ]
         train_data = self.data_loader.get_train_ds(self.train_full)
-        self.model_wrapper.model.get_summary(train_data)
         steps_per_epoch = None
         self.model_wrapper.model.fit(
             train_data,
@@ -85,7 +98,6 @@ class KerasTrainer(BaseTrainer):
             validation_data=self.data_loader.get_val_ds(),
             callbacks=callbacks,
         )
-        self.model_wrapper.model.summary(print_fn=logger.info)
 
 
 class BaseBoostingTrainer(BaseTrainer):

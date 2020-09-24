@@ -1,14 +1,15 @@
 from typing import List
 
 import tensorflow as tf
+from tensorflow.keras import Model
 from tensorflow.keras.layers import Dense
 
 from vk.base import preprocessing_layers
-from vk.base.model_wrappers import BaseKerasModelWrapper, KerasModelWithTfData
+from vk.base.model_wrappers import BaseKerasModelWrapper
 from vk.utils.config import get_keras_optimizer
 
 
-class _Model(KerasModelWithTfData):
+class _Model(Model):
     def __init__(self, config):
         super(_Model, self).__init__(config)
         self.embeddings = [
