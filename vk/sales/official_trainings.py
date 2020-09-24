@@ -31,7 +31,7 @@ def train_lgbm():
 
 
 def tune_lgbm(load_model_dir: str = None):
-    config_file = "./configs/lgbm_config.pb"
+    config_file = "./configs/lgbm_poisson.pb"
     tuning_config_file = "./configs/lgbm_tuning/config_1.pb"
     pipeline = BaseTuningPipeline(config_file)
 

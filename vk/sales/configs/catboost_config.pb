@@ -1,6 +1,6 @@
 config_name: "catboost"
 data_loader {
-    name: "vk.sales.data_loaders.CatboostDataLoader"
+    name: "vk.sales.data_loaders.DataLoader"
     data_dir: "data"
     force_preprocess: false
 }
