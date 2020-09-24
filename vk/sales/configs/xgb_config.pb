@@ -24,9 +24,5 @@
     name: "vk.base.trainers.XGBTrainer"
     # uncomment the next line to train on full dataset
     # train_full: true
-    xgb_params {
-        verbose: true
-        early_stopping_rounds: 100
-    }
   }
   metrics: 'rmse'
