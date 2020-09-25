@@ -45,7 +45,7 @@ def override_submission(sub_path_src: str, sub_path_dst: str, sub_path_res: str)
 def create_weighted_average_submission(
     list_submission_paths: typing.List[str],
     weights: typing.Union[typing.List[float], None] = None,
-    res_submission_path: str = "submissions/ensemble.csv",
+    res_submission_path: str = "./experiments/ensemble.csv",
 ) -> None:
     assert len(list_submission_paths) >= 2, list_submission_paths
     if weights is None:

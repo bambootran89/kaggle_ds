@@ -52,15 +52,20 @@ message ModelWrapperCatboostParams {
     optional int32 n_estimators = 3;
     optional float learning_rate = 4;
     optional int32 random_state = 5 [default = 42];
-    optional string loss_function = 6;
-    optional int32 depth = 7;
-    optional int32 l2_leaf_reg = 8;
+    optional string objective = 6;
+    optional float subsample = 7;
+    optional float reg_lambda = 8;
     optional int32 one_hot_max_size = 9;
-    optional int32 min_data_in_leaf = 10;
+    optional int32 min_child_samples = 10;
     optional int32 bagging_temperature = 11;
     optional int32 border_count = 12;
     optional int32 max_ctr_complexity = 13;
     optional string od_type = 14;
+    optional int32 num_leaves = 15;
+    optional string bootstrap_type = 16;
+    optional float colsample_bylevel = 17;
+    optional float od_pval = 19;
+    optional string grow_policy = 20;
 }
 
 message ModelWrapperRidgeParams {
