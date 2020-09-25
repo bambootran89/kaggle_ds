@@ -1,8 +1,8 @@
 syntax = "proto2";
 
-package vk.utils.protos;
+package vk.base.protos;
 
-import "vk/utils/protos/keras_optimizer.proto";
+import "vk/base/protos/keras_optimizer.proto";
 
 
 message ModelWrapperKerasParams {
