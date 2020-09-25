@@ -105,8 +105,13 @@ class BaseCatboostModelWrapper(BaseModelWrapper):
         self.model = load_pickle(model_path)
 
     def show_feature_importance(self, importance_type: str = "gain") -> None:
-        # TODO: create a BaseCatboostModelWrapper
-        pass
+        data = {
+            feature: importance
+            for (feature, importance) in zip(
+                self.feature_names, self.model.get_feature_importance()
+            )
+        }
+        term_visualize.show_feature_importance(data)
 
 
 class BaseXgbModelWrapper(BaseModelWrapper):
