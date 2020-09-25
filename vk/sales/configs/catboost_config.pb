@@ -7,18 +7,16 @@ data_loader {
 model_wrapper {
     name: "vk.sales.model_wrappers.CatboostModelWrapper"
     catboost_params {
-        learning_rate: 0.002
-        n_estimators: 1000
+        learning_rate: 0.1
+        reg_lambda: 5
+        n_estimators: 1500
         random_state: 42
-        loss_function: "RMSE"
-        od_wait: 25
-        depth: 5
-        l2_leaf_reg: 1
-        one_hot_max_size: 200
-        min_data_in_leaf: 1
-        bagging_temperature: 1
-        border_count: 32
-        max_ctr_complexity: 2
+        objective: "Poisson"
+        num_leaves: 13
+        min_child_samples: 299
+        subsample: 0.855
+        bootstrap_type: "Poisson"
+        grow_policy: "Lossguide"
     }
 }
 trainer {
@@ -26,7 +24,6 @@ trainer {
     # train_full: true
     catboost_params {
         verbose: true
-        early_stopping_rounds: 20
     }
 }
-metrics: "RMSE"
+metrics: "Poisson"

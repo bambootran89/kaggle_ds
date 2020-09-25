@@ -21,6 +21,7 @@ message TrainerXgbParams{
 message TrainerCatboostParams{
     optional bool verbose = 1;
     optional int32 early_stopping_rounds = 2;
+    optional bool use_best_model = 3;
 }
 
 message TrainerSklearnParams {

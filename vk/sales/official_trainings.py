@@ -70,6 +70,28 @@ def ensemble(train_again: bool):
     logger.info(f"Final submission was saved to {lgbm_merge_path}")
 
 
+def ensemble_avg(train_again: bool):
+    config_paths = ["./configs/lgbm_poisson.pb", "./configs/catboost_config.pb"]
+    ensemble_path = "./experiments/ensembled_avg.csv"
+
+    if train_again:
+        for config_path in config_paths:
+            pipeline = Pipeline(config_path)
+            pipeline.run()
+
+    submission_paths = [
+        experiment_manager.get_sub_path_from_most_recent_run(config_path)
+        for config_path in config_paths
+    ]
+
+    submission_utils.create_weighted_average_submission(
+        list_submission_paths=submission_paths,
+        weights=[2 / 3, 1 / 3],
+        res_submission_path=ensemble_path,
+    )
+    logger.info(f"Final submission was saved to {ensemble_path}")
+
+
 def train_catboost():
     path_to_config = "configs/catboost_config.pb"
     Pipeline(path_to_config).run()
@@ -90,9 +112,10 @@ def tune_catboost(load_model_dir: str = None):
 
 if __name__ == "__main__":
     # train_xgb()
-    train_lgbm()  # LB 0.83905
+    # train_lgbm()  # LB 0.83905
     # train_lgbm_high_rmse_shops()
     # train_multi_model_xgb()
     # ensemble(train_again=True)
     # train_catboost()
     # tune_catboost()
+    ensemble_avg(train_again=True)  # LB 0.83246
