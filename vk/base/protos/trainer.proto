@@ -1,6 +1,6 @@
 syntax = "proto2";
 
-package vk.utils.protos;
+package vk.base.protos;
 
 // Next_id = 3
 message TrainerKerasParams{

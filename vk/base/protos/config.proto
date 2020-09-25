@@ -1,9 +1,9 @@
 syntax = "proto2";
 
-package vk.utils.protos;
+package vk.base.protos;
 
-import "vk/utils/protos/model_wrapper.proto";
-import "vk/utils/protos/trainer.proto";
+import "vk/base/protos/model_wrapper.proto";
+import "vk/base/protos/trainer.proto";
 
 // Next id: 8
 message DataLoader {
