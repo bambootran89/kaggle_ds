@@ -85,7 +85,9 @@ class BasePipeline(ABC):
         return factory.create(self.config.data_loader.name)(self.config)
 
     def _get_model_wrapper(self):
-        self.model_wrapper = factory.create(self.config.model_wrapper.name)(self.config)
+        self.model_wrapper = factory.create(self.config.model_wrapper.name)(
+            self.config, self.data_loader
+        )
 
     def get_sub_ds(self):
         return self.data_loader.get_sub_ds()

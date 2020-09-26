@@ -12,8 +12,8 @@ from vk.utils.utils import reduce_df_mem_usage
 
 
 class ModelWrapper(model_wrappers.BaseModelWrapper):
-    def __init__(self, config):
-        super(ModelWrapper, self).__init__(config)
+    def __init__(self, config, data_loader):
+        super(ModelWrapper, self).__init__(config, data_loader)
         self.metrics = self.config.metrics
 
     def predict(self, dataset):
@@ -78,8 +78,8 @@ class _Model(Model):
 
 
 class KerasModelWrapper(BaseKerasModelWrapper):
-    def __init__(self, config):
-        super(KerasModelWrapper, self).__init__(config)
+    def __init__(self, config, data_loader):
+        super(KerasModelWrapper, self).__init__(config, data_loader)
         self.model = _Model(config)
         self.model.compile(
             loss=tf.keras.losses.BinaryCrossentropy(from_logits=False),
