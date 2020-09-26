@@ -34,8 +34,8 @@ class _Model(Model):
 
 
 class KerasModelWrapper(BaseKerasModelWrapper):
-    def __init__(self, config):
-        super().__init__(config)
+    def __init__(self, config, data_loader):
+        super().__init__(config, data_loader)
         self.model = _Model(config)
         self.model.compile(
             loss=tf.keras.losses.BinaryCrossentropy(from_logits=True),

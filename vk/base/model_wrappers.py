@@ -15,7 +15,7 @@ from vk.utils.utils import is_gpu_available, load_pickle
 
 
 class BaseModelWrapper(ABC):
-    def __init__(self, config):
+    def __init__(self, config, data_loader):
         self.config = config
         self.model = None
         self._feature_names = None
@@ -54,8 +54,8 @@ class BaseModelWrapper(ABC):
 
 
 class BaseLgbmModelWrapper(BaseModelWrapper):
-    def __init__(self, config):
-        super(BaseLgbmModelWrapper, self).__init__(config)
+    def __init__(self, config, data_loader):
+        super(BaseLgbmModelWrapper, self).__init__(config, data_loader)
         self.params = pb_to_dict(self.config.model_wrapper.lgbm_params)
         self.model = self.build_model()
 
@@ -84,8 +84,8 @@ class BaseLgbmModelWrapper(BaseModelWrapper):
 
 
 class BaseCatboostModelWrapper(BaseModelWrapper):
-    def __init__(self, config):
-        super(BaseCatboostModelWrapper, self).__init__(config)
+    def __init__(self, config, data_loader):
+        super(BaseCatboostModelWrapper, self).__init__(config, data_loader)
         self.params = pb_to_dict(self.config.model_wrapper.catboost_params)
         self.task_type = "GPU" if is_gpu_available() else "CPU"
         self.eval_metric = self.config.metrics[0]
@@ -115,8 +115,8 @@ class BaseCatboostModelWrapper(BaseModelWrapper):
 
 
 class BaseXgbModelWrapper(BaseModelWrapper):
-    def __init__(self, config):
-        super(BaseXgbModelWrapper, self).__init__(config)
+    def __init__(self, config, data_loader):
+        super(BaseXgbModelWrapper, self).__init__(config, data_loader)
         self.params = pb_to_dict(self.config.model_wrapper.xgb_params)
         self.tree_method = "gpu_hist" if is_gpu_available() else "auto"
         self.model = self.build_model()
@@ -142,8 +142,8 @@ class BaseXgbModelWrapper(BaseModelWrapper):
 
 
 class BaseSklearnModelWrapper(BaseModelWrapper):
-    def __init__(self, config):
-        super(BaseSklearnModelWrapper, self).__init__(config)
+    def __init__(self, config, data_loader):
+        super(BaseSklearnModelWrapper, self).__init__(config, data_loader)
         self.params = self.get_params()
         self.model = self.build_model()
 
@@ -225,8 +225,8 @@ class ElasticNetModelWrapper(BaseSklearnModelWrapper):
 
 
 class BaseKerasModelWrapper(BaseModelWrapper):
-    def __init__(self, config):
-        super().__init__(config)
+    def __init__(self, config, data_loader):
+        super().__init__(config, data_loader)
         self.model: Optional[tf.keras.Model, None] = None
         self.params = self.config.model_wrapper.keras_params
 
