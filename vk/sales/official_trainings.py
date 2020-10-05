@@ -28,6 +28,8 @@ def tune_xgb(load_model_dir: str = None):
 def train_lgbm():
     path_to_config = "configs/lgbm_poisson.pb"
     Pipeline(path_to_config).run()
+    submit_path = experiment_manager.get_sub_path_from_most_recent_run(path_to_config)
+    submission_utils.postprocess_submission(submit_path)
 
 
 def tune_lgbm(load_model_dir: str = None):
@@ -112,10 +114,10 @@ def tune_catboost(load_model_dir: str = None):
 
 if __name__ == "__main__":
     # train_xgb()
-    # train_lgbm()  # LB 0.83905
+    train_lgbm()  # LB 0.82190
     # train_lgbm_high_rmse_shops()
     # train_multi_model_xgb()
     # ensemble(train_again=True)
     # train_catboost()
     # tune_catboost()
-    ensemble_avg(train_again=True)  # LB 0.83246
+    # ensemble_avg(train_again=True)  # LB 0.83246

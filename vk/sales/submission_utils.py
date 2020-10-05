@@ -2,14 +2,19 @@ import typing
 
 import pandas as pd
 
+from vk.utils.logger import logger
+
 
 def postprocess_submission(submission_path: str, threshold_months: int = 0):
+    logger.info("Post Processing ...")
     assert submission_path.endswith(".csv"), submission_path
     shops_to_erase = _get_stop_shops(threshold_months)
     new_df = erase_stop_shops(submission_path, shops_to_erase)
+    new_df = fix_fallout4(new_df)
+    new_df = fix_digital(new_df)
     new_submission_path = submission_path.replace(".csv", "_post.csv")
     new_df.to_csv(new_submission_path, index=False)
-    print(f"post submission was saved to {new_submission_path}")
+    logger.info(f"post submission was saved to {new_submission_path}")
 
 
 def _get_stop_shops(threshold_months: int = 0) -> typing.List[int]:
@@ -21,12 +26,13 @@ def _get_stop_shops(threshold_months: int = 0) -> typing.List[int]:
 
 
 def erase_stop_shops(submission_path: str, shops_to_erase: typing.List[int]):
+    logger.info("Erase stop shops")
     """Zero out predictions of shops that stop selling."""
     df_sub_old = pd.read_csv(submission_path)
     df_test = pd.read_csv("data/test.csv")
     assert len(df_test) == len(df_sub_old)
     df_sub_new = df_sub_old.merge(df_test, on="ID")
-    df_sub_new[df_sub_new.shop_id.isin(shops_to_erase)] == 0
+    df_sub_new.loc[df_sub_new.shop_id.isin(shops_to_erase), "item_cnt_month"] = 0.0
     return df_sub_new.drop(["shop_id", "item_id"], axis=1)
 
 
@@ -67,6 +73,74 @@ def create_weighted_average_submission(
 
         df[pred_col] += weight * df_2[pred_col]
     df.to_csv(res_submission_path, index=False)
+
+
+def fix_fallout4(submit_df: pd.DataFrame) -> pd.DataFrame:
+    logger.info("Fix fallout4 items")
+    items = pd.read_csv("./data/items.csv")
+    df_test = pd.read_csv("./data/test.csv")
+    submit_df = submit_df.merge(df_test, on="ID")
+
+    fallout4_items = items[items.item_name.str.contains("Fallout 4")].item_id.unique()
+    fallout4_digital_items = items[
+        (items.item_name.str.contains("Fallout 4")) & (items.item_category_id == 31)
+    ].item_id.unique()
+    fallout4_non_digital_items = items[
+        (items.item_name.str.contains("Fallout 4")) & (items.item_category_id != 31)
+    ].item_id.unique()
+
+    submit_df.loc[submit_df["item_id"].isin(fallout4_items), "item_cnt_month"] = 20.0
+    submit_df.loc[
+        (
+            (submit_df["item_id"].isin(fallout4_digital_items))
+            & (submit_df.shop_id != 55)
+        ),
+        "item_cnt_month",
+    ] = 0.0
+    submit_df.loc[
+        (
+            (submit_df["item_id"].isin(fallout4_non_digital_items))
+            & (submit_df.shop_id == 55)
+        ),
+        "item_cnt_month",
+    ] = 0.0
+    return submit_df.drop(["shop_id", "item_id"], axis=1)
+
+
+def fix_digital(submit_df: pd.DataFrame) -> pd.DataFrame:
+    logger.info("Fix digital items")
+    items = pd.read_csv("./data/items.csv")
+    df_test = pd.read_csv("./data/test.csv")
+    submit_df = submit_df.merge(df_test, on="ID")
+
+    cond_digital_items = (
+        (items.item_name.str.contains("Цифровая версия"))
+        | (items.item_name.str.contains(r"\[Цифровая"))
+        | (items.item_category_id.isin([31, 44, 54, 76, 78]))
+    )
+    cond_mix_items = (cond_digital_items) & (
+        (items.item_name.str.contains("ИгроМир 2015"))
+        | (items.item_name.str.contains("Комплект предзаказа"))
+    )
+    digital_items = items[cond_digital_items]
+    non_digital_items = items[~cond_digital_items]
+    mix_items = items[cond_mix_items]
+
+    # internet shop sells only digital items
+    sel_cond = (submit_df["shop_id"] == 55) & (
+        submit_df["item_id"].isin(non_digital_items["item_id"])
+    )
+
+    submit_df.loc[sel_cond, "item_cnt_month"] = 0.0
+    # non-internet shops sell only non-digital or mixed items
+    sel_cond = (
+        (submit_df.shop_id != 55)
+        & (submit_df.item_id.isin(digital_items.item_id))
+        & ~(submit_df.item_id.isin(mix_items))
+    )
+
+    submit_df.loc[sel_cond, "item_cnt_month"] = 0.0
+    return submit_df.drop(["shop_id", "item_id"], axis=1)
 
 
 if __name__ == "__main__":
