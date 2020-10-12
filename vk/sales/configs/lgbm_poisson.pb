@@ -29,5 +29,9 @@ trainer {
     name: "vk.base.trainers.LgbmTrainer"
     # uncomment the next line to train on full dataset
     # train_full: true
+    lgbm_params {
+        verbose: true
+        # early_stopping_rounds: 300
+    }
 }
 metrics: "rmse"
