@@ -1,6 +1,7 @@
 import os
 import re
 import typing
+import calendar
 from itertools import product
 
 import numpy as np
@@ -236,7 +237,15 @@ class DataLoader(BaseDataLoader):
         self.data = self._add_month_day_features(self.data)
         self.data = self._add_first_sale_features(self.data)
         self.data = self._clip_label(self.data)
-        self.data = self._delete_first_months(self.data)
+        # self.data = self._delete_first_months(self.data)
+        self.data = self._fill_na(self.data)
+
+    def _fill_na(self, data: pd.DataFrame) -> pd.DataFrame:
+        for col in data.columns:
+            if ('_lag_' in col) & (data[col].isnull().any()):
+                if ('item_cnt' in col):
+                    data[col].fillna(0, inplace=True)
+        return data
 
     def _split_and_save_datasets(self):
         logger.info("Spliting data ...")
@@ -525,6 +534,16 @@ class DataLoader(BaseDataLoader):
         data["month"] = data["date_block_num"] % 12
         days = pd.Series([31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31])
         data["days"] = data["month"].map(days).astype(np.int8)
+
+        def weekends(date_block_num):
+            month = date_block_num % 12 + 1
+            year = 2013 + date_block_num // 12
+            return len([1 for i in calendar.monthcalendar(year, month) if i[6] != 0])
+
+        # number of weekends
+        data['weekends'] = data['date_block_num'].apply(
+            lambda x: weekends(x)
+        ).astype(np.int8)
         return data
 
     def _add_first_sale_features(self, data: pd.DataFrame) -> pd.DataFrame:
