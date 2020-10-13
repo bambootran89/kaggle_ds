@@ -114,7 +114,7 @@ def tune_catboost(load_model_dir: str = None):
 
 if __name__ == "__main__":
     # train_xgb()
-    train_lgbm()  # LB 0.82190
+    train_lgbm()  # LB 0.78506
     # train_lgbm_high_rmse_shops()
     # train_multi_model_xgb()
     # ensemble(train_again=True)

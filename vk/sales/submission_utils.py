@@ -146,13 +146,12 @@ def fix_digital(submit_df: pd.DataFrame) -> pd.DataFrame:
 
 def fix_items(submit_df: pd.DataFrame) -> pd.DataFrame:
     raw_test = pd.read_csv("./data/test.csv")
-    sub3 = pd.read_csv("./data/submission084269.csv")
 
     logger.info("Fix news game items")
     for i in raw_test.loc[
         raw_test.item_id.isin([7862, 22102, 2426, 2966, 2427])
     ].ID.values:
-        submit_df["item_cnt_month"][i] = sub3["item_cnt_month"][i] / 2
+        submit_df["item_cnt_month"][i] = submit_df["item_cnt_month"][i] / 2
 
     logger.info("Fix ONE DIRECTION new album items")
     for i in raw_test.loc[raw_test.item_id == 5320].ID.values:
@@ -160,7 +159,7 @@ def fix_items(submit_df: pd.DataFrame) -> pd.DataFrame:
 
     logger.info("Fix Need for Speed(hot game) items")
     for i in raw_test.loc[raw_test.item_id.isin([5268])].ID.values:
-        submit_df["item_cnt_month"][i] = sub3["item_cnt_month"][i] * 3
+        submit_df["item_cnt_month"][i] = submit_df["item_cnt_month"][i] * 3
 
     submit_df["item_cnt_month"] = submit_df["item_cnt_month"].clip(0, 20)
 
