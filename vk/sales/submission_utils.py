@@ -12,6 +12,7 @@ def postprocess_submission(submission_path: str, threshold_months: int = 0):
     new_df = erase_stop_shops(submission_path, shops_to_erase)
     new_df = fix_fallout4(new_df)
     new_df = fix_digital(new_df)
+    new_df = fix_items(new_df)
     new_submission_path = submission_path.replace(".csv", "_post.csv")
     new_df.to_csv(new_submission_path, index=False)
     logger.info(f"post submission was saved to {new_submission_path}")
@@ -141,6 +142,28 @@ def fix_digital(submit_df: pd.DataFrame) -> pd.DataFrame:
 
     submit_df.loc[sel_cond, "item_cnt_month"] = 0.0
     return submit_df.drop(["shop_id", "item_id"], axis=1)
+
+
+def fix_items(submit_df: pd.DataFrame) -> pd.DataFrame:
+    raw_test = pd.read_csv("./data/test.csv")
+
+    logger.info("Fix news game items")
+    for i in raw_test.loc[
+        raw_test.item_id.isin([7862, 22102, 2426, 2966, 2427])
+    ].ID.values:
+        submit_df["item_cnt_month"][i] = submit_df["item_cnt_month"][i] / 2
+
+    logger.info("Fix ONE DIRECTION new album items")
+    for i in raw_test.loc[raw_test.item_id == 5320].ID.values:
+        submit_df["item_cnt_month"][i] = submit_df["item_cnt_month"][i] * 8
+
+    logger.info("Fix Need for Speed(hot game) items")
+    for i in raw_test.loc[raw_test.item_id.isin([5268])].ID.values:
+        submit_df["item_cnt_month"][i] = submit_df["item_cnt_month"][i] * 3
+
+    submit_df["item_cnt_month"] = submit_df["item_cnt_month"].clip(0, 20)
+
+    return submit_df
 
 
 if __name__ == "__main__":
