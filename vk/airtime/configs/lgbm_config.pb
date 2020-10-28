@@ -1,0 +1,22 @@
+config_name: "lgbm"
+data_loader {
+    name: "vk.airtime.data_loaders.BaseAirtimeCreditDataLoader"
+    data_dir: "data"
+    force_preprocess: false
+}
+model_wrapper {
+    name: "vk.airtime.model_wrappers.LGBMModelWrapper"
+    lgbm_params {
+        objective: 'binary'
+        learning_rate: 0.01
+        n_estimators: 1000
+    }
+}
+trainer {
+    name: "vk.base.trainers.LgbmTrainer"
+    lgbm_params {
+        verbose: true
+        early_stopping_rounds: 200
+    }
+}
+metrics: "auc"
