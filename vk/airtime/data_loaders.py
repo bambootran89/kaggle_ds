@@ -13,7 +13,7 @@ LOWBALANCE = "lowbalance.csv"
 MEMBER_LOG = "member_log.csv"
 MSC = "msc.csv"
 REVENUE = "revenue.csv"
-SUBCRIBER = "subcriber.csv"
+SUBSCRIBER = "subscriber.csv"
 TOPUP = "topup.csv"
 
 

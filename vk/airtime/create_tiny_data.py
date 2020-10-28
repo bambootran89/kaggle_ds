@@ -9,7 +9,7 @@ class TinyDataset:
     def __init__(self):
         self.input_dir = "./data"
         self.output_dir = "./data_tiny"
-        self.num_record = 100
+        self.num_record = 1000
         self.file_list = (["airtime_load.csv", "lowbalance.csv", "member_log.csv",
                            "msc.csv", "revenue.csv", "subscriber.csv", "topup.csv"])
 

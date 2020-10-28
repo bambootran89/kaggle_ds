@@ -7,7 +7,7 @@ data_loader {
 model_wrapper {
     name: "vk.airtime.model_wrappers.LGBMModelWrapper"
     lgbm_params {
-        objective: 'binary'
+        objective: "binary"
         learning_rate: 0.01
         n_estimators: 1000
     }
