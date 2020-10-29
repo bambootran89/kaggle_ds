@@ -1,4 +1,5 @@
 import os
+import typing
 
 import pandas as pd
 from sklearn.model_selection import train_test_split
@@ -22,6 +23,7 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
         super(BaseAirtimeCreditDataLoader, self).__init__(config)
         self.label_col = "is_bad_loan"
         self.full_data = None
+        self.groupby_cols = ["MSISDN", "month_block"]
 
     def preprocess(self):
         logger.info("Preprocessing data...")
@@ -31,71 +33,129 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
 
     def _engineer_features(self):
         self.full_data = self._initialize_data()
+        self.full_data = self._add_credit_amount_features(self.full_data)
         self.full_data = self._add_revenue_features(self.full_data)
         self.full_data = self._add_topup_features(self.full_data)
+        self.full_data = self._add_lowbalance_features(self.full_data)
         self.full_data = self._fill_na(self.full_data)
 
     def _initialize_data(self):
         logger.info("Initialize data...")
         airtime = pd.read_csv(os.path.join(self.data_dir, AIRTIME_LOAD))
         member_log = pd.read_csv(os.path.join(self.data_dir, MEMBER_LOG))
-        airtime = airtime.merge(member_log, on=["TRANSACTION_ID", "MSISDN"])
-        airtime[self.label_col] = (airtime["DEBT_CREDIT"] != 0) | (
-            airtime["DEBT_FEE"] != 0
+        member_log[self.label_col] = (member_log["DEBT_CREDIT"] != 0) | (
+            member_log["DEBT_FEE"] != 0
         )
-        airtime[self.label_col] = airtime[self.label_col].apply(lambda x: 1 if x else 0)
+        member_log[self.label_col] = member_log[self.label_col].apply(
+            lambda x: 1 if x else 0
+        )
 
-        # Add credit amount count per msisdn.
-        logger.info("Add credit amount count per msisdn feature...")
-        msisdn_credit_info = (
-            airtime.groupby("MSISDN")
-            .agg(credit_amount_count=("CREDIT_AMOUNT", "count"))
-            .reset_index()
+        credit_info = airtime.merge(
+            member_log[["TRANSACTION_ID", "MSISDN", self.label_col]],
+            on=["TRANSACTION_ID", "MSISDN"],
         )
-        airtime = airtime.merge(msisdn_credit_info, on=["MSISDN"])
-        return airtime[
-            ["MSISDN", "CREDIT_AMOUNT", "credit_amount_count", self.label_col]
-        ].drop_duplicates()
+        credit_info["TIME"] = pd.to_datetime(credit_info["TIME"])
+        credit_info["month_block"] = credit_info["TIME"].dt.to_period("M")
 
-    @staticmethod
-    def _add_count_feature(
-        data: pd.DataFrame, src_df: pd.DataFrame, count_col: str, feature_name: str
-    ):
-        # Count feature groupby MSISDN
-        msisdn_src_count = src_df[src_df["MSISDN"].isin(data["MSISDN"])]
-        msisdn_src_count = (
-            msisdn_src_count.groupby("MSISDN")
-            .agg(count=(count_col, "count"))
-            .reset_index()
-        )
-        msisdn_src_count.rename(columns={"count": feature_name}, inplace=True)
-        return data.merge(msisdn_src_count, on="MSISDN", how="left")
+        # In current revenue dataset, max of time is 2020-07-31
+        credit_info = credit_info[credit_info["TIME"] <= "2020-08-01"]
+
+        return credit_info.drop(columns=["TRANSACTION_ID", "FEE_AMOUNT", "TIME"])
+
+    def _add_lag_features(
+        self, data: pd.DataFrame, lags: typing.List[int], cols: typing.List[str]
+    ) -> pd.DataFrame:
+        for col in cols:
+            tmp = data[self.groupby_cols + [col]].drop_duplicates()
+            for i in lags:
+                shifted = tmp.copy()
+                shifted.columns = self.groupby_cols + [col + "_lag_" + str(i)]
+                shifted["month_block"] = shifted.month_block + i
+                data = pd.merge(data, shifted, on=self.groupby_cols, how="left")
+        return data
 
     @staticmethod
     def _fill_na(data: pd.DataFrame):
-        return data.fillna(0.0)
+        return data.fillna(0)
+
+    def _add_credit_amount_features(self, data: pd.DataFrame):
+        logger.info("Add credit amount features...")
+
+        group = (
+            data.groupby(self.groupby_cols)
+            .agg(
+                ca_month_count=("CREDIT_AMOUNT", "count"),
+                ca_month_mean=("CREDIT_AMOUNT", "mean"),
+            )
+            .reset_index()
+        )
+
+        data = data.merge(group, on=self.groupby_cols)
+        data = self._add_lag_features(data, [1, 2], ["ca_month_count", "ca_month_mean"])
+        return data
 
     def _add_revenue_features(self, data: pd.DataFrame):
         revenue = pd.read_csv(os.path.join(self.data_dir, REVENUE))
-        revenue = revenue[revenue["MSISDN"].isin(data["MSISDN"])]
+        revenue["TIME"] = pd.to_datetime(revenue["TIME"], format="%Y%m%d")
         revenue = revenue[revenue["C2"] != 0]
-        # Add revenue count per msisdn.
-        logger.info("Add revenue count per msisdn feature...")
-        return self._add_count_feature(data, revenue, "C2", "revenue_count")
+        revenue["month_block"] = revenue["TIME"].dt.to_period("M")
+        # Add revenue features.
+        logger.info("Add revenue features...")
+        group = (
+            revenue.groupby(self.groupby_cols)
+            .agg(revenue_month_count=("C2", "count"), revenue_month_sum=("C2", "sum"))
+            .reset_index()
+        )
+        data = data.merge(group, on=self.groupby_cols)
+        data = self._add_lag_features(
+            data, [1], ["revenue_month_count", "revenue_month_sum"]
+        )
+        return data
 
     def _add_topup_features(self, data: pd.DataFrame):
-        logger.info("Add topup features")
         topup = pd.read_csv(os.path.join(self.data_dir, TOPUP))
         topup = topup[topup["TIME"].str.contains("-")][["MSISDN", "C2", "C3", "TIME"]]
+        topup["TIME"] = pd.to_datetime(topup["TIME"])
         topup = topup.drop_duplicates()
-        topup = topup[topup["MSISDN"].isin(data["MSISDN"])]
-        # Add topup count per msisdn.
-        logger.info("Add topup count per msisdn feature...")
-        return self._add_count_feature(data, topup, "C2", "topup_count")
+        topup["month_block"] = topup["TIME"].dt.to_period("M")
+        # Add topup features.
+        logger.info("Add topup features...")
+        group = (
+            topup.groupby(self.groupby_cols)
+            .agg(topup_month_count=("C2", "count"), topup_month_sum=("C2", "sum"))
+            .reset_index()
+        )
+        data = data.merge(group, on=self.groupby_cols)
+        data = self._add_lag_features(
+            data, [1], ["topup_month_count", "topup_month_sum"]
+        )
+        return data
+
+    def _add_lowbalance_features(self, data: pd.DataFrame):
+        lowbalance = pd.read_csv(os.path.join(self.data_dir, LOWBALANCE))
+        lowbalance["TIME"] = pd.to_datetime(lowbalance["TIME"])
+        lowbalance = lowbalance.drop_duplicates()
+        lowbalance["month_block"] = lowbalance["TIME"].dt.to_period("M")
+        # Add lowbalance features.
+        logger.info("Add lowbalance features...")
+        group = (
+            lowbalance.groupby(self.groupby_cols)
+            .agg(
+                lowbalance_month_count=("C2", "count"),
+                lowbalance_month_sum=("C2", "sum"),
+            )
+            .reset_index()
+        )
+        data = data.merge(group, on=self.groupby_cols)
+        data = self._add_lag_features(
+            data, [1], ["lowbalance_month_count", "lowbalance_month_sum"]
+        )
+        return data
 
     def _split_and_save_datasets(self):
         logger.info("Split data...")
-        self.full_data = self.full_data.drop(columns=["MSISDN"])
+        self.full_data = self.full_data.drop(columns=self.groupby_cols)
+
         train, test = train_test_split(
             self.full_data,
             stratify=self.full_data[self.label_col],
