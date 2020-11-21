@@ -10,6 +10,7 @@ class ExperimentManger:
     LOG_FILENAME = "run.log"
     CONFIG_FILENAME = "config.pb"
     SUBMISSION_FILENAME = "submission.csv"
+    MODEL_ANALYSIS_DIR = "model_analysis"
 
     def __init__(self, path_to_config: str, create_new: bool = True):
         """
@@ -58,6 +59,11 @@ class ExperimentManger:
 
     def get_config_path(self):
         return self._make_path(self.CONFIG_FILENAME)
+
+    def get_model_analysis_dir(self):
+        res = self._make_path(self.MODEL_ANALYSIS_DIR)
+        _make_dir_if_needed(res)
+        return res
 
     def _make_path(self, filename: str) -> str:
         return os.path.join(self.run_dir, filename)
