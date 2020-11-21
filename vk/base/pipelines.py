@@ -4,6 +4,7 @@ from typing import List
 from vk.base import experiment_manager
 from vk.base.data_loaders import BaseDataLoader, ModelStackingDataLoader
 from vk.base.experiment_manager import ExperimentManger, TuningExpManager
+from vk.base.model_analysis import ModelAnalysis
 from vk.base.trainers import BaseTrainer
 from vk.utils import factory, utils
 from vk.utils.config import process_config_pb
@@ -101,6 +102,16 @@ class BasePipeline(ABC):
             logger.info(f"Load model successfully at {model_path}")
         logger.info(f"Error Analysis")
         self._analysis_error()
+
+    def analyze_model(self, cols_to_slice):
+        logger.info(f"Model Analysis")
+        ModelAnalysis(
+            self.data_loader,
+            self.model_wrapper,
+            cols_to_slice,
+            metric_names=self.config.eval_metrics,
+            output_dir=self.exp_manager.get_model_analysis_dir(),
+        ).analyze()
 
 
 class BaseTuningPipeline(BasePipeline):
