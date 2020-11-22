@@ -5,7 +5,7 @@ from sklearn import metrics as sk_metrics
 
 class BaseMetric:
     name: str = ""
-    # Users often need to analyze the model on each feature to see the model quality,
+    # Users often need to analyze the model on a feature to check the model quality,
     # fairness and biases. In order to tell the model performs better or worse in a
     # particular group, it is neccessary to know if a higher metric score is better or
     # worst. This attribute must be specified in all subclasses.
