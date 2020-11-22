@@ -1,5 +1,5 @@
 import os
-from typing import Dict, List
+from typing import Dict, List, Union
 
 import pandas as pd
 
@@ -43,8 +43,8 @@ class ModelAnalysis:
     def analyze(self):
         preds = self._get_predictions()
         df_with_pred = self._get_df_with_pred(preds)
-        for feature in self.features_to_analyze:
-            self._analyze_on_feature(df_with_pred, feature)
+        for feature_name in self.features_to_analyze:
+            self._analyze_on_feature(df_with_pred, feature_name)
 
     def _get_predictions(self):
         dataset = self.data_loader.get_val_ds()
@@ -61,24 +61,52 @@ class ModelAnalysis:
         df.to_csv(self._get_df_pred_csv_path(), index=False)
         return df
 
-    def _analyze_on_feature(self, df_with_pred, feature):
-        grouped = df_with_pred.groupby(feature)
-        res_dict = self._init_empty_dict_res(feature)
-        for name, group in grouped:
-            res_dict[feature].append(name)
-            res_dict["sample_count"].append(len(group))
-            labels = group[self.label_col]
-            preds = group[self.pred_col]
-            for metric in self.metrics:
-                metric_score = metric.compute_score(labels, preds)
-                res_dict[metric.name].append(metric_score)
+    def _analyze_on_feature(self, df_with_pred, feature_name):
+        # get list of metric score dict for each value in feature_name
+        list_of_group_dicts = [
+            self._get_metric_dict(
+                feature_name, feature_value, group[self.label_col], group[self.pred_col]
+            )
+            for feature_value, group in df_with_pred.groupby(feature_name)
+        ]
+        # add overall score
+        list_of_group_dicts.append(
+            self._get_metric_dict(
+                feature_name,
+                "OVERALL",
+                df_with_pred[self.label_col],
+                df_with_pred[self.pred_col],
+            )
+        )
 
-        df = pd.DataFrame(data=res_dict).sort_values(
+        df_group = pd.DataFrame(list_of_group_dicts).sort_values(
             by=self.metrics[0].name, ascending=self.metrics[0].is_higher_better
         )
-        saved_path = self._get_df_feature_metric_csv_path(feature)
-        df.to_csv(saved_path, index=False)
-        logger.info(f"Saved model analysis slicing against {feature} to {saved_path}")
+        saved_path = self._get_df_feature_metric_csv_path(feature_name)
+        df_group.to_csv(saved_path, index=False)
+        logger.info(
+            f"Saved model analysis slicing against {feature_name} to {saved_path}"
+        )
+
+    def _get_metric_dict(
+        self, feature, feature_name, labels, preds
+    ) -> Dict[str, Union[str, float]]:
+        assert len(labels) == len(
+            preds
+        ), f"len(labels) ({len(labels)}) != len(preds) ({len(preds)}"
+        res = {feature: feature_name, "sample_count": len(labels)}
+        res.update(
+            {
+                metric.name: metric.compute_score(labels, preds)
+                for metric in self.metrics
+            }
+        )
+        return res
+
+    def _get_metric_score_dict(self, labels, preds) -> Dict[str, float]:
+        return {
+            metric.name: metric.compute_score(labels, preds) for metric in self.metrics
+        }
 
     def _get_df_pred_csv_path(self):
         return os.path.join(self.output_dir, "prediction.csv")
