@@ -1,15 +1,22 @@
-from typing import Collection, Dict
+from typing import Collection, Dict, Union
 
 from sklearn import metrics as sk_metrics
 
 
 class BaseMetric:
-    name = ""
+    name: str = ""
+    # order is needed for ordering metric score of each group in model analysis. Group
+    # with worse metric score goes first.
+    # If is_higher_better is True, then low metric scores goes first.
+    is_higher_better: Union[bool, None] = None
 
     def __init__(self):
         pass
 
     def compute_score(self, labels: Collection, preds: Collection) -> float:
+        assert (
+            self.is_higher_better is not None
+        ), "Subclasses must define is_higher_better"
         assert len(labels) == len(
             preds
         ), "labels (len = {}) and preds (len = {}) must have the same length".format(
@@ -25,6 +32,7 @@ class MAE(BaseMetric):
     """Mean Absolute Error. """
 
     name = "mae"
+    is_higher_better = False
 
     def _compute_score(self, labels: Collection, preds: Collection) -> float:
         return sk_metrics.mean_absolute_error(labels, preds)
@@ -34,6 +42,7 @@ class RMSE(BaseMetric):
     """Root Mean Square Error. """
 
     name = "rmse"
+    is_higher_better = False
 
     def _compute_score(self, labels: Collection, preds: Collection) -> float:
         return sk_metrics.mean_squared_error(labels, preds) ** 0.5
@@ -43,6 +52,7 @@ class AccuracyScore(BaseMetric):
     """Accuracy for classification. """
 
     name = "accuracy_score"
+    is_higher_better = True
 
     def _compute_score(self, labels: Collection, preds: Collection) -> float:
         return sk_metrics.accuracy_score(labels, preds)
