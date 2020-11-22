@@ -104,6 +104,7 @@ class ExperimentManger:
                 model_.split(".")[0]  # keras models end with .index, .data-
                 for model_ in os.listdir(model_dir)
                 if model_.startswith("model_")
+                and os.path.isfile(os.path.join(model_dir, model_))
             ],
             key=lambda model_epoch: int(model_epoch.split("_")[-1]),
         )[-1]
