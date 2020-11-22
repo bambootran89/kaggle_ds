@@ -53,11 +53,10 @@ class ModelAnalysis:
         return preds
 
     def _get_df_with_pred(self, preds) -> str:
-        data_csv_path = self.data_loader.processed_val_path
-        df = pd.read_csv(data_csv_path)
+        df = self.data_loader.get_val_ds()
         assert (
             self.pred_col not in df.columns
-        ), f"{self.pred_col} column already exists in {data_csv_path}"
+        ), f"{self.pred_col} column already exists in dataset."
         df[self.pred_col] = preds
         df.to_csv(self._get_df_pred_csv_path(), index=False)
         return df
