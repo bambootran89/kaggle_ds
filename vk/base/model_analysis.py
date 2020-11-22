@@ -16,8 +16,8 @@ class ModelAnalysis:
     For each dimension in features_to_analyze (must be a categorical feature),
     group samples by each possible value then compute the metric scores for the groups.
     Result is then saved in to a csv file with header:
-    feature_name, sample_count, metric_1, metric_2, ....
-    Rows in each dataframe is sorted by metric_1 column from worst to best (since we
+    feature_name, sample_count, metric_0, metric_1, ....
+    Rows in each dataframe is sorted by metric_0 column from worst to best (since we
     soften want to know the model performance on the hard groups).
     Repeat for all dimensions.
     """
