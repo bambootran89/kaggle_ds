@@ -40,7 +40,7 @@ class RMSE(BaseMetric):
 
 
 class AccuracyScore(BaseMetric):
-    """Root Mean Square Error. """
+    """Accuracy for classification. """
 
     name = "accuracy_score"
 
