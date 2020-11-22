@@ -20,13 +20,14 @@ message Saver {
     optional string submission_name = 1;
 }
 
-// Next id: 8
+// Next id: 9
 message Config {
     optional string config_name = 7 [default = "unnamed"];
     required DataLoader data_loader = 1;
     required ModelWrapper model_wrapper = 2;
     required Trainer trainer = 3;
     repeated string metrics = 4;
+    repeated string eval_metrics = 8;
     optional Saver saver = 5;
     oneof project_specific_params {
         SalesConfig sales_config = 6;
