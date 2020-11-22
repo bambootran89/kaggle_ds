@@ -3,7 +3,7 @@ data_loader {
     name: "vk.sales.data_loaders.DataLoader"
     data_dir: "data"
     force_preprocess: false
-    gen_profiling: true
+    gen_profiling: false
 }
 model_wrapper {
     name: "vk.sales.model_wrappers.LGBMModelWrapper"
@@ -35,3 +35,4 @@ trainer {
     }
 }
 metrics: "rmse"
+metrics_to_analyze: "rmse"
