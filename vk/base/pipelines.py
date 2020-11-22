@@ -105,15 +105,15 @@ class BasePipeline(ABC):
 
     def analyze_model(self, cols_to_slice):
         logger.info(f"Model Analysis")
-        assert len(self.config.eval_metrics) > 0, (
-            "At least one eval_metrics must be specified. "
-            "Add the eval_metrics in the pipeline config"
+        assert len(self.config.metrics_to_analyze) > 0, (
+            "At least one metrics_to_analyze must be specified. "
+            "Add the metrics_to_analyze in the pipeline config"
         )
         ModelAnalysis(
             self.data_loader,
             self.model_wrapper,
             cols_to_slice,
-            metric_names=self.config.eval_metrics,
+            metric_names=self.config.metrics_to_analyze,
             output_dir=self.exp_manager.get_model_analysis_dir(),
         ).analyze()
 

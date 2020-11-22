@@ -27,7 +27,7 @@ message Config {
     required ModelWrapper model_wrapper = 2;
     required Trainer trainer = 3;
     repeated string metrics = 4;
-    repeated string eval_metrics = 8;
+    repeated string metrics_to_analyze = 8;
     optional Saver saver = 5;
     oneof project_specific_params {
         SalesConfig sales_config = 6;
