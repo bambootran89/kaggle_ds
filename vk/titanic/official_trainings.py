@@ -12,8 +12,8 @@ def train_lgbm():
     path_to_config = "./configs/lgbm.pb"
     pipeline = Pipeline(path_to_config)
     pipeline.run()
-    cols_to_slice = ["Pclass", "Sex", "Title"]
-    pipeline.analyze_model(cols_to_slice)
+    features_to_analyze = ["Pclass", "Sex", "Title"]
+    pipeline.analyze_model(features_to_analyze)
 
 
 if __name__ == "__main__":

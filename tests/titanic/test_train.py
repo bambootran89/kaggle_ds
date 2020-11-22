@@ -29,4 +29,4 @@ def test_train_lgbm():
     path_to_config = "./tests/titanic/test_lgbm_config.pb"
     pipeline = Pipeline(path_to_config)
     pipeline.run()
-    pipeline.analyze_model(cols_to_slice=["Sex", "Pclass"])
+    pipeline.analyze_model(features_to_analyze=["Sex", "Pclass"])

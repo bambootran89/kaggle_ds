@@ -13,20 +13,20 @@ class ModelAnalysis:
     """
     Analyze model on validation dataset on different dimensions.
 
-    For each dimension (must be a categorical feature in the dataset), group samples
-    by each values then compute the metric scores for the groups. Result is then saved
-    in to a csv file with header:
+    For each dimension in features_to_analyze (must be a categorical feature in the dataset),
+    group samples by each possible value then compute the metric scores for the groups.
+    Result is then saved in to a csv file with header:
     feature_name, sample_count, metric_1, metric_2, ....
     Rows in each dataframe is sorted by metric_1 column from worst to best (since we
-    often want to know the model performance on the hard groups.
-
+    soften want to know the model performance on the hard groups).
+    Repeat for all dimensions.
     """
 
     def __init__(
         self,
         data_loader: BaseDataLoader,
         model_wrapper: BaseModelWrapper,
-        cols_to_slice: List[str],
+        features_to_analyze: List[str],
         metric_names: List[str],
         output_dir: str,
         pred_col: str = "prediction",
@@ -34,7 +34,7 @@ class ModelAnalysis:
 
         self.data_loader = data_loader
         self.model_wrapper = model_wrapper
-        self.cols_to_slice = cols_to_slice
+        self.features_to_analyze = features_to_analyze
         self.metrics = _get_metrics(metric_names)
         self.output_dir = output_dir
         self.label_col = self.data_loader.label_col
@@ -66,7 +66,7 @@ class ModelAnalysis:
         return df
 
     def _analyze(self, df_with_pred):
-        for col in self.cols_to_slice:
+        for col in self.features_to_analyze:
             grouped = df_with_pred.groupby(col)
             res_dict = self._init_empty_dict_res(col)
             for name, group in grouped:
