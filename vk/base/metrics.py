@@ -5,13 +5,11 @@ from sklearn import metrics as sk_metrics
 
 class BaseMetric:
     name: str = ""
-    # order is needed for ordering metric score of each group in model analysis. Group
-    # with worse metric score goes first.
-    # If is_higher_better is True, then low metric scores goes first.
+    # Users often need to analyze the model on each feature to see the model quality,
+    # fairness and biases. In order to tell the model performs better or worse in a
+    # particular group, it is neccessary to know if a higher metric score is better or
+    # worst. This attribute must be specified in all subclasses.
     is_higher_better: Union[bool, None] = None
-
-    def __init__(self):
-        pass
 
     def compute_score(self, labels: Collection, preds: Collection) -> float:
         assert (
