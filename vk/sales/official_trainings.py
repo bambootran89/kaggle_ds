@@ -112,9 +112,17 @@ def tune_catboost(load_model_dir: str = None):
     pipeline.tune_hyperparam(tuning_config_file)
 
 
+def analyze_model():
+    path_to_config = "configs/lgbm_poisson.pb"
+    pipeline = Pipeline(path_to_config)
+    pipeline.load_most_recent_saved_model()
+    pipeline.analyze_model(features_to_analyze=["shop_id"])
+
+
 if __name__ == "__main__":
     # train_xgb()
     train_lgbm()  # LB 0.78506
+    # analyze_model()
     # train_lgbm_high_rmse_shops()
     # train_multi_model_xgb()
     # ensemble(train_again=True)
