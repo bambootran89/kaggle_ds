@@ -10,9 +10,12 @@ def train_keras():
 
 def train_lgbm():
     path_to_config = "./configs/lgbm.pb"
-    Pipeline(path_to_config).run()
+    pipeline = Pipeline(path_to_config)
+    pipeline.run()
+    cols_to_slice = ["Pclass", "Sex"]
+    pipeline.analyze_model(cols_to_slice)
 
 
 if __name__ == "__main__":
-    # train_lgbm()
-    train_keras()
+    train_lgbm()
+    # train_keras()
