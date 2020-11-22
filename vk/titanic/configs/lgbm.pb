@@ -14,4 +14,4 @@ trainer {
     name: "vk.base.trainers.LgbmTrainer"
 }
 metrics: "binary_error"
-eval_metrics: "accuracy_score"
+metrics_to_analyze: "accuracy_score"
