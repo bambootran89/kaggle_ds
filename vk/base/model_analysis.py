@@ -13,7 +13,7 @@ class ModelAnalysis:
     """
     Analyze model on validation dataset on different dimensions.
 
-    For each dimension in features_to_analyze (must be a categorical feature in the dataset),
+    For each dimension in features_to_analyze (must be a categorical feature),
     group samples by each possible value then compute the metric scores for the groups.
     Result is then saved in to a csv file with header:
     feature_name, sample_count, metric_1, metric_2, ....
