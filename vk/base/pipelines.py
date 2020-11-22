@@ -105,6 +105,10 @@ class BasePipeline(ABC):
 
     def analyze_model(self, cols_to_slice):
         logger.info(f"Model Analysis")
+        assert len(self.config.eval_metrics) > 0, (
+            "At least one eval_metrics must be specified. "
+            "Add the eval_metrics in the pipeline config"
+        )
         ModelAnalysis(
             self.data_loader,
             self.model_wrapper,
