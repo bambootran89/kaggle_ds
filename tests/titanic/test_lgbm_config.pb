@@ -12,6 +12,7 @@ model_wrapper {
     }
 }
 metrics: 'acc'
+eval_metrics: 'accuracy_score'
 trainer: {
     name: 'vk.base.trainers.LgbmTrainer'
 }
