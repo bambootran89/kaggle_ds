@@ -41,13 +41,10 @@ class ModelAnalysis:
         self.pred_col = pred_col
 
     def analyze(self):
-        """
-        1. Load dataset
-        2. predict
-        """
         preds = self._get_predictions()
         df_with_pred = self._get_df_with_pred(preds)
-        self._analyze(df_with_pred)
+        for feature in self.features_to_analyze:
+            self._analyze_on_feature(df_with_pred, feature)
 
     def _get_predictions(self):
         dataset = self.data_loader.get_val_ds()
@@ -65,30 +62,29 @@ class ModelAnalysis:
         df.to_csv(self._get_df_pred_csv_path(), index=False)
         return df
 
-    def _analyze(self, df_with_pred):
-        for col in self.features_to_analyze:
-            grouped = df_with_pred.groupby(col)
-            res_dict = self._init_empty_dict_res(col)
-            for name, group in grouped:
-                res_dict[col].append(name)
-                res_dict["sample_count"].append(len(group))
-                labels = group[self.label_col]
-                preds = group[self.pred_col]
-                for metric in self.metrics:
-                    metric_score = metric.compute_score(labels, preds)
-                    res_dict[metric.name].append(metric_score)
+    def _analyze_on_feature(self, df_with_pred, feature):
+        grouped = df_with_pred.groupby(feature)
+        res_dict = self._init_empty_dict_res(feature)
+        for name, group in grouped:
+            res_dict[feature].append(name)
+            res_dict["sample_count"].append(len(group))
+            labels = group[self.label_col]
+            preds = group[self.pred_col]
+            for metric in self.metrics:
+                metric_score = metric.compute_score(labels, preds)
+                res_dict[metric.name].append(metric_score)
 
-            df = pd.DataFrame(data=res_dict).sort_values(
-                by=self.metrics[0].name, ascending=self.metrics[0].is_higher_better
-            )
-            saved_path = self._get_df_col_metric_csv_path(col)
-            df.to_csv(saved_path, index=False)
-            logger.info(f"Saved model analysis slicing against {col} to {saved_path}")
+        df = pd.DataFrame(data=res_dict).sort_values(
+            by=self.metrics[0].name, ascending=self.metrics[0].is_higher_better
+        )
+        saved_path = self._get_df_feature_metric_csv_path(feature)
+        df.to_csv(saved_path, index=False)
+        logger.info(f"Saved model analysis slicing against {feature} to {saved_path}")
 
     def _get_df_pred_csv_path(self):
         return os.path.join(self.output_dir, "prediction.csv")
 
-    def _get_df_col_metric_csv_path(self, col):
+    def _get_df_feature_metric_csv_path(self, col):
         return os.path.join(self.output_dir, col + ".csv")
 
     def _init_empty_dict_res(self, col_name: str) -> Dict[str, List]:
