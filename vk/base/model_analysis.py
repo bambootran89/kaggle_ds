@@ -10,6 +10,18 @@ from vk.utils.logger import logger
 
 
 class ModelAnalysis:
+    """
+    Analyze model on validation dataset on different dimensions.
+
+    For each dimension (must be a categorical feature in the dataset), group samples
+    by each values then compute the metric scores for the groups. Result is then saved
+    in to a csv file with header:
+    feature_name, sample_count, metric_1, metric_2, ....
+    Rows in each dataframe is sorted by metric_1 column from worst to best (since we
+    often want to know the model performance on the hard groups.
+
+    """
+
     def __init__(
         self,
         data_loader: BaseDataLoader,
@@ -59,13 +71,16 @@ class ModelAnalysis:
             res_dict = self._init_empty_dict_res(col)
             for name, group in grouped:
                 res_dict[col].append(name)
-                res_dict["count"].append(len(group))
+                res_dict["sample_count"].append(len(group))
+                labels = group[self.label_col]
+                preds = group[self.pred_col]
                 for metric in self.metrics:
-                    metric_score = metric.compute_score(
-                        group[self.label_col], group[self.pred_col]
-                    )
+                    metric_score = metric.compute_score(labels, preds)
                     res_dict[metric.name].append(metric_score)
-            df = pd.DataFrame(data=res_dict)
+
+            df = pd.DataFrame(data=res_dict).sort_values(
+                by=self.metrics[0].name, ascending=self.metrics[0].is_higher_better
+            )
             saved_path = self._get_df_col_metric_csv_path(col)
             df.to_csv(saved_path, index=False)
             logger.info(f"Saved model analysis slicing against {col} to {saved_path}")
@@ -77,7 +92,7 @@ class ModelAnalysis:
         return os.path.join(self.output_dir, col + ".csv")
 
     def _init_empty_dict_res(self, col_name: str) -> Dict[str, List]:
-        res_dict: Dict[str, List] = {col_name: [], "count": []}
+        res_dict: Dict[str, List] = {col_name: [], "sample_count": []}
         for metric in self.metrics:
             res_dict[metric.name] = []
         return res_dict
