@@ -29,6 +29,18 @@ commit:
 pre-commit install
 ```
 
+### Create new project
+```
+new_project project-name
+```
+
+### Install and build proto
+
+```
+apt install -y protobuf-compiler
+vk_build_proto
+```
+
 ### Check that everthing is working
 
 #### Small test - Titanic
@@ -36,7 +48,7 @@ Verify that everything is working
 
 ```
 2vk
-titanic_train
+vk_train titanic
 titanic_submit submissions/keras_submission.csv
 ```
 
