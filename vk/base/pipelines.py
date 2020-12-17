@@ -23,7 +23,7 @@ class BasePipeline(ABC):
             a data loader object, a subclass of base.data_loaders.BaseDataLoader.
         trainer:
             a trainer object, a subclass of base.trainers.BaseTrainer.
-        experiment_manager:
+        exp_manager:
             a base.experiment_manager.ExperimentManager object.
     """
 
