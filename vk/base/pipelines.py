@@ -13,9 +13,23 @@ from vk.utils.logger import logger
 
 
 class BasePipeline(ABC):
+    """Base class for pipeline.
+
+    Attributions:
+        config:
+            the pb object of the prototext config file
+            (passed via path_to_config when initialized)
+        data_loader:
+            a data loader object, a subclass of base.data_loaders.BaseDataLoader.
+        trainer:
+            a trainer object, a subclass of base.trainers.BaseTrainer.
+        experiment_manager:
+            a base.experiment_manager.ExperimentManager object.
+    """
+
     def __init__(self, path_to_config: str):
         logger.info("=" * 80)
-        logger.info(f"Running with config {path_to_config}")
+        logger.info(f"Running pipeline with config {path_to_config}")
         logger.info("=" * 80)
         self.path_to_config = path_to_config
         self.config = process_config_pb(path_to_config)
@@ -45,16 +59,22 @@ class BasePipeline(ABC):
         self.trainer.train(model_dir)
 
     def load_model(self, model_path: str):
+        """Loads a trained model from model_path."""
         self._get_model_wrapper()
         self.model_wrapper.load_model(model_path)
         self.trainer = self._get_trainer()
 
     def load_most_recent_saved_model(self):
+        """Loads the most recent saved model.
+
+        The run directory is implied from the self.exp_manager.
+        """
         self.load_model(self.exp_manager.get_most_recent_saved_model_path())
 
     def get_most_recent_run_dir(self):
         self.exp_manager.get_most_recent_run_dir()
 
+    # TODO: deprecate this method
     def feature_val_ds(self, exp_name, file_name):
         model_path = utils.get_model_path(self.model_wrapper.name, exp_name, file_name)
         self.load_model(model_path)
@@ -65,11 +85,6 @@ class BasePipeline(ABC):
         pred_labels = self.model_wrapper.predict_ds(feature)
         return feature, true_labels, pred_labels
 
-    def _get_trainer(self) -> BaseTrainer:
-        return factory.create(self.config.trainer.name)(
-            self.model_wrapper, self.data_loader, self.config
-        )
-
     def create_submission(self):
         logger.info("Creating submission file ...")
         submission = self._create_submission_df()
@@ -78,32 +93,31 @@ class BasePipeline(ABC):
         submission.to_csv(submission_path, index=False)
         logger.info(f"submission was saved to {submission_path}")
 
-    @abstractmethod
-    def _create_submission_df(self):
-        pass
-
-    def _get_data_loader(self) -> BaseDataLoader:
-        return factory.create(self.config.data_loader.name)(self.config)
-
-    def _get_model_wrapper(self):
-        self.model_wrapper = factory.create(self.config.model_wrapper.name)(
-            self.config, self.data_loader
-        )
-
     def get_sub_ds(self):
+        """Returns the submission dataset."""
         return self.data_loader.get_sub_ds()
 
-    def _analysis_error(self):
-        pass
-
+    # TODO: deprecate this method
     def analysis_error(self, model_path=None):
+        logger.warning("===========DEPRECATION WARNING==============")
+        logger.warning("This methods will be deprecated in favor of analyze_model.")
+        logger.warning("Please use analyze_model instead.")
+        logger.warning("===========END OF DEPRECATION WARNING==============")
         if model_path is not None:
             self.load_model(model_path)
             logger.info(f"Load model successfully at {model_path}")
         logger.info(f"Error Analysis")
         self._analysis_error()
 
-    def analyze_model(self, features_to_analyze):
+    def analyze_model(self, features_to_analyze: List[str]) -> None:
+        """Analyze the model on the validation dataset.
+
+        The trained model is evaluated based on metrics for predictions slicing by
+        each categorical feature specified by features_to_analyze.
+
+        Args:
+            features_to_analyze: list of features for doing analysis.
+        """
         logger.info(f"Model Analysis")
         assert len(self.config.metrics_to_analyze) > 0, (
             "At least one metrics_to_analyze must be specified. "
@@ -117,7 +131,32 @@ class BasePipeline(ABC):
             output_dir=self.exp_manager.get_model_analysis_dir(),
         ).analyze()
 
+    def _get_trainer(self) -> BaseTrainer:
+        return factory.create(self.config.trainer.name)(
+            self.model_wrapper, self.data_loader, self.config
+        )
 
+    # TODO: deprecate me
+    def _analysis_error(self):
+        pass
+
+    # TODO: remove abstracmetod, raise NotImplemetedError instead. This way
+    # the dummy method does not need to be specified in the subclasses.
+    # Of course, the end subclass needs to define this method explicitly.
+    @abstractmethod
+    def _create_submission_df(self):
+        pass
+
+    def _get_data_loader(self) -> BaseDataLoader:
+        return factory.create(self.config.data_loader.name)(self.config)
+
+    def _get_model_wrapper(self):
+        self.model_wrapper = factory.create(self.config.model_wrapper.name)(
+            self.config, self.data_loader
+        )
+
+
+# TODO: docstring
 class BaseTuningPipeline(BasePipeline):
     def __init__(self, path_to_config):
         super(BaseTuningPipeline, self).__init__(path_to_config)
@@ -139,6 +178,7 @@ class BaseTuningPipeline(BasePipeline):
         pass
 
 
+# TODO: docstring
 class BaseModelStackingPipeline(BasePipeline):
     def run(self):
         self.exp_manager.create_new_run_dir()
@@ -150,6 +190,7 @@ class BaseModelStackingPipeline(BasePipeline):
         pass
 
 
+# TODO: docstring
 class BaseStackingPipeline(BasePipeline):
     def __init__(self, path_to_config: str, base_model_paths: List[str]):
         super(BaseStackingPipeline, self).__init__(path_to_config)
