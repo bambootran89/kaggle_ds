@@ -7,6 +7,7 @@ from vk.utils.config import process_config_pb
 
 
 class ExperimentManger:
+    ROOT_DIR = "./experiments"
     LOG_FILENAME = "run.log"
     CONFIG_FILENAME = "config.pb"
     SUBMISSION_FILENAME = "submission.csv"
@@ -20,7 +21,6 @@ class ExperimentManger:
                 set the experiment subfolder to the most recent run.
 
         """
-        self.root_dir = "./experiments"
         self.path_to_config = path_to_config
         self.config = process_config_pb(self.path_to_config)
         self.config_name = self.config.config_name
@@ -39,7 +39,7 @@ class ExperimentManger:
         if not self.create_new:
             return self.get_most_recent_run_dir()
         return os.path.join(
-            self.root_dir, self.config_name + "_" + self._get_time_stamp()
+            self.ROOT_DIR, self.config_name + "_" + self._get_time_stamp()
         )
 
     def create_new_run_dir(self):
@@ -77,7 +77,7 @@ class ExperimentManger:
         Raises:
             IOError if there is no such folder
         """
-        folder = os.path.join(self.root_dir)
+        folder = os.path.join(self.ROOT_DIR)
         subfolders = sorted(
             [
                 sub
@@ -132,9 +132,10 @@ def get_config_path_from_model_path(model_path: str) -> str:
 
 
 class TuningExpManager(ExperimentManger):
+    ROOT_DIR = "./experiments/tuning"
+
     def __init__(self, path_to_config: str, create_new: bool = True):
         super(TuningExpManager, self).__init__(path_to_config, create_new)
-        self.root_dir = os.path.join(self.root_dir, "tuning")
         self.run_dir = self._get_run_dir()
 
     def get_tuning_config_path(self):
