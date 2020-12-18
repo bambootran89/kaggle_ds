@@ -31,7 +31,7 @@ class BaseDataLoader(ABC):
         self.label_col = None  # must be decalred in subclasses
         self.data_dir = self.config.data_loader.data_dir
         self.preprocessing_dir = os.path.join(
-            self.data_dir, self.config.data_loader.processing_name
+            self.data_dir, self.config.data_loader.preprocessing_name
         )
         create_dirs([self.preprocessing_dir])
         self.processed_train_path = os.path.join(self.preprocessing_dir, "train.csv")
