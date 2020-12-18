@@ -9,7 +9,7 @@ import "vk/base/protos/trainer.proto";
 message DataLoader {
     required string name = 1; // name of DataLoader class
     required string data_dir = 2;
-    optional string preprocess_name = 6 [default = 'preprocessed'];
+    optional string preprocessing_name = 6 [default = 'preprocessed'];
     optional bool force_preprocess = 3 [default = false];
     repeated string features_to_drop = 4;
     optional int32 batch_size = 5;
