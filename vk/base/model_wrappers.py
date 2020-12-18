@@ -236,7 +236,7 @@ class BaseKerasModelWrapper(BaseModelWrapper):
     def __init__(self, config, data_loader):
         super().__init__(config, data_loader)
         # FIXME: why do we need , None here
-        self.model: Optional[tf.keras.Model, None] = None
+        self.model: Optional[tf.keras.Model] = None
         self.params = self.config.model_wrapper.keras_params
 
     @property
@@ -263,9 +263,21 @@ class BaseKerasModelWrapper(BaseModelWrapper):
         pass
 
     def load_model(self, model_path: str):
+        """Loads model from a model path.
+
+        Args:
+            model_path: A string of full model path.
+
+        Raises:
+            NotImplementedError if model is not defined.
+        """
+        if self.model is None:
+            raise NotImplementedError("self.model must be defined first.")
         self.model.load_weights(model_path)
 
     def _predict_batch(self, inputs):
+        if self.model is None:
+            raise NotImplementedError("self.model must be defined first.")
         return self._post_predict(self.model(inputs))
 
     def predict(self, data):
@@ -277,6 +289,8 @@ class BaseKerasModelWrapper(BaseModelWrapper):
         return np.concatenate(preds, axis=0)
 
     def evaluate_ds(self, dataset) -> List[float]:
+        if self.model is None:
+            raise NotImplementedError("self.model must be defined first.")
         eval_loss = tf.keras.metrics.Mean(name="eval_loss")
         eval_metrics = self.metrics(name_prefix="eval")
 
