@@ -55,7 +55,6 @@ class ExperimentManger:
         return datetime.datetime.now().strftime("%Y%m%d_%H%M%S")[2:]
 
     def create_new_run_dir(self):
-        # TODO: why some tests fail if we create self.run_dir directlly?
         _make_dir_if_needed(self.run_dir)
         self._copy_config_file()
 

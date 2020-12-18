@@ -8,11 +8,11 @@ from vk.utils import factory
 
 
 class ModelWrapper(model_wrappers.BaseModelWrapper):
-    # TODO: move generic methods in this class to base/model_wrappers
     def __init__(self, config, data_loader):
         super(ModelWrapper, self).__init__(config, data_loader)
         self.metrics = self.config.metrics
 
+    # TODO: deprecate me
     def evaluate_ds(self, dataset: Tuple[pd.DataFrame, pd.Series]) -> Dict[str, float]:
         eval_metrics = {}
         inputs, labels = dataset

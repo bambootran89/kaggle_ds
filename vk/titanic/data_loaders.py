@@ -18,7 +18,7 @@ class TfDataLoader(BaseDataLoader):
 
     def preprocess(self, val_size=0.2):
         """
-            data preprocessing -- returning a list of tensorflow feature columns
+        data preprocessing -- returning a list of tensorflow feature columns
         """
         np.random.seed(42)
         train_csv_path = os.path.join(self.data_dir, "train.csv")
@@ -139,8 +139,8 @@ class LgbmDataLoader(BaseDataLoader):
 
     def preprocess(self, val_size: float = 0.0) -> None:
         """
-            data preprocessing -- returning a list of tensorflow feature columns
-            feature_columns_active : to be removed once bugs are solved
+        data preprocessing -- returning a list of tensorflow feature columns
+        feature_columns_active : to be removed once bugs are solved
         """
         np.random.seed(42)
         train_csv_path = os.path.join(self.data_dir, "train.csv")
@@ -170,7 +170,7 @@ class LgbmDataLoader(BaseDataLoader):
         if not train_full:
             return pd.read_csv(self.processed_train_path)
         else:
-            # TODO: merge to datasets here
+            # TODO: merge two datasets here
             raise NotImplementedError
 
     def get_val_ds(self):

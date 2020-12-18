@@ -8,6 +8,7 @@ class ModelWrapper(model_wrappers.BaseModelWrapper):
 
     def evaluate_ds(self, dataset):
         # TODO: write evaluate function
+        # TODO: use analyze_model instead
         pass
 
 

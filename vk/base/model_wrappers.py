@@ -143,7 +143,6 @@ class BaseXgbModelWrapper(BaseModelWrapper):
         self.model = load_pickle(model_path)
 
     def show_feature_importance(self, importance_type: str = "gain"):
-        # TODO: create a BaseXGBModelWrapper
         term_visualize.show_feature_importance(
             self.model.get_booster().get_score(importance_type=importance_type)
         )
@@ -235,7 +234,6 @@ class ElasticNetModelWrapper(BaseSklearnModelWrapper):
 class BaseKerasModelWrapper(BaseModelWrapper):
     def __init__(self, config, data_loader):
         super().__init__(config, data_loader)
-        # FIXME: why do we need , None here
         self.model: Optional[tf.keras.Model] = None
         self.params = self.config.model_wrapper.keras_params
 
