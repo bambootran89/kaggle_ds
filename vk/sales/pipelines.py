@@ -1,8 +1,8 @@
 import os
 
 import numpy as np
-from loguru import logger
 import pandas as pd
+from loguru import logger
 
 from vk.base.pipelines import BasePipeline, BaseStackingPipeline
 
@@ -16,6 +16,7 @@ class Pipeline(BasePipeline):
         submission["item_cnt_month"] = preds
         return submission
 
+    # TODO: remove this method in favor of analyze model.
     def _analysis_error(self):
         feature, true_labels = self.data_loader.get_feature_and_label_val()
         preds = self.model_wrapper.predict(feature)
