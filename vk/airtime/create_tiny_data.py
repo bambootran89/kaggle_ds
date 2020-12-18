@@ -17,12 +17,12 @@ class TinyDataset:
     def __init__(self):
         self.input_dir = "./data"
         self.output_dir = "./data_tiny"
-        self.num_record = 10
+        self.num_record = 100
 
     def run(self):
         member_log = self._process_member_log()
-        self._process_msc(member_log)
-        self._process_data(member_log)
+        suggest_data = self._process_suggested_data(member_log)
+        self._process_data(suggest_data)
 
     @staticmethod
     def _read_csv(csv_path):
@@ -47,20 +47,29 @@ class TinyDataset:
         self._write_csv(member_log, os.path.join(self.output_dir, MEMBER_LOG))
         return member_log
 
-    def _process_msc(self, member_log):
-        logger.info(f"Processing {MSC}...")
-        msc = self._read_csv(os.path.join(self.input_dir, MSC))
-        msc = msc.drop_duplicates("MSISDN", keep="last")
-        msc = msc[msc["MSISDN"].isin(member_log["MSISDN"])]
-        self._write_csv(msc, os.path.join(self.output_dir, MSC))
+    def _process_suggested_data(self, member_log):
+        logger.info(f"Processing {SUGGESTED_DATA}...")
+        suggest_data = self._read_csv(os.path.join(self.input_dir, SUGGESTED_DATA))
+        suggest_data = suggest_data.drop_duplicates("MSISDN", keep="last")
+        suggest_data = suggest_data[suggest_data["status"] != 1]
+        member_log = member_log[
+            (member_log["DEBT_CREDIT"] != 0) | (member_log["DEBT_FEE"] != 0)
+        ]
+        # drop bad-loan users from suggestion data
+        suggest_data = suggest_data[~suggest_data[
+            "MSISDN"].isin(member_log["MSISDN"])
+        ]
+        suggest_data = suggest_data.sample(n=self.num_record, random_state=42)
+        self._write_csv(suggest_data, os.path.join(self.output_dir, SUGGESTED_DATA))
+        return suggest_data
 
-    def _process_data(self, member_log):
-        files = [SUGGESTED_DATA, LOWBALANCE, REVENUE, SUBSCRIBER, TOPUP, AIRTIME_LOAD]
+    def _process_data(self, suggest_data):
+        files = [MSC, LOWBALANCE, REVENUE, SUBSCRIBER, TOPUP, AIRTIME_LOAD]
         for i in range(len(files)):
             logger.info(f"Processing {files[i]}...")
             df = self._read_csv(os.path.join(self.input_dir, files[i]))
             df = df.drop_duplicates("MSISDN", keep="last")
-            df = df[df["MSISDN"].isin(member_log["MSISDN"])]
+            df = df[df["MSISDN"].isin(suggest_data["MSISDN"])]
             self._write_csv(df, os.path.join(self.output_dir, files[i]))
 
 
