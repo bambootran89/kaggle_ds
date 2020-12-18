@@ -1,4 +1,5 @@
 """
+TODO: remove this file
 The script evaluates models on testing data .
 needed for selection of models for the final prediction task.
 """
