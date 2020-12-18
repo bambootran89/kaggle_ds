@@ -9,10 +9,28 @@ from vk.utils.logger import logger
 
 
 class BaseDataLoader(ABC):
+    """Base class for data loader.
+
+    This class supports processing, engineering and splitting data.
+
+    Attributes:
+        config: A config protobuf object.
+        label_col: A string of label column name.
+        data_dir: A string of raw data directory.
+        preprocess_dir: A string of directory where preprocessed data is saved.
+        processed_train_path: A string of path to processed train data file.
+        processed_val_path: A string of path to processed validation data file.
+        processed_sub_path: A string of path to processed submission or test data file.
+        train_profile_path: A string of path to train profile html file.
+        val_profile_path: A string of path to val profile html file.
+        sub_profile_path: A string of path to submission or test profile html file.
+    """
+
     def __init__(self, config):
         self.config = config
         self.label_col = None  # must be decalred in subclasses
         self.data_dir = self.config.data_loader.data_dir
+        # TODO: rename to processed_dir
         self.preprocess_dir = os.path.join(
             self.data_dir, self.config.data_loader.preprocess_name
         )
@@ -26,7 +44,13 @@ class BaseDataLoader(ABC):
         self.val_profile_path = os.path.join(self.preprocess_dir, "val_profile.html")
         self.sub_profile_path = os.path.join(self.preprocess_dir, "sub_profile.html")
 
+    # TODO: rename to process_if_needed
     def preprocess_if_needed(self):
+        """Processes data if necessary.
+
+        data is forced to be re-processed if force_preprocess is True in config or one
+        of processed data files does not exist.
+        """
         if (
             self.config.data_loader.force_preprocess
             or not os.path.exists(self.processed_train_path)
@@ -35,6 +59,7 @@ class BaseDataLoader(ABC):
         ):
             self.preprocess()
 
+        # TODO: separate profiling from processing data
         if self.config.data_loader.gen_profiling and (
             not os.path.exists(self.train_profile_path)
             or not os.path.exists(self.val_profile_path)
@@ -46,11 +71,17 @@ class BaseDataLoader(ABC):
 
     @abstractmethod
     def preprocess(self):
-        """Clean, impute, normalize, engineer features and split datasets."""
+        """Cleans, imputes, normalizes, engineers features and splits datasets."""
         pass
 
     @abstractmethod
     def get_train_ds(self, train_full: bool = False):
+        """Returns training dataset.
+
+        Args:
+            train_full: If True, returns a combination of training and validation data.
+                If Flase, returns only the training split of data.
+        """
         pass
 
     @abstractmethod
@@ -59,11 +90,13 @@ class BaseDataLoader(ABC):
 
     @abstractmethod
     def get_sub_ds(self):
+        """Gets submission dataset."""
         pass
 
+    # TODO: depricate after analyze error is deprecated (in favor of analyze_model)
     @abstractmethod
     def get_feature_and_label_val(self):
-        """Split feature and label of validation data to analysis error"""
+        """Splits feature and label of validation data to analysis error"""
         pass
 
 
