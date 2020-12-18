@@ -22,10 +22,18 @@ class BaseModelWrapper(ABC):
 
     @abstractmethod
     def predict(self, data) -> Iterable:
+        """Predicts data inputs.
+
+        data should be the remaining part of dataset without the label column.
+        """
         pass
 
     @abstractmethod
     def evaluate_ds(self, dataset):
+        """Evaluates the whole dataset based on some predefined metrics.
+
+        TODO: considers removing this method in favor of model analysis.
+        """
         pass
 
     @abstractmethod
@@ -34,7 +42,7 @@ class BaseModelWrapper(ABC):
 
     @abstractmethod
     def show_feature_importance(self, importance_type: str = "gain") -> None:
-        """Display feature importance after training."""
+        """Displays feature importance after training."""
         pass
 
     @property
@@ -46,7 +54,7 @@ class BaseModelWrapper(ABC):
 
     @feature_names.setter
     def feature_names(self, names):
-        """Set feature names during training. This should be set only once."""
+        """Sets feature names during training. This should be set only once."""
         assert (
             self._feature_names is None
         ), f"feature_names has been set before, feature_names = {self.feature_names}"

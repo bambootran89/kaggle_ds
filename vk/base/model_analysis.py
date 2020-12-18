@@ -1,5 +1,5 @@
 import os
-from typing import Dict, List, Union
+from typing import Any, Collection, Dict, List, Union
 
 import pandas as pd
 
@@ -10,16 +10,23 @@ from vk.utils.logger import logger
 
 
 class ModelAnalysis:
-    """
-    Analyze model on validation dataset on different dimensions.
+    """A class performing model analysis on validation dataset on different dimensions.
 
     For each dimension in features_to_analyze (must be a categorical feature),
     group samples by each possible value then compute the metric scores for the groups.
-    Result is then saved in to a csv file with header:
+    Results are then saved in to a csv file with header:
     feature_name, sample_count, metric_0, metric_1, ....
     Rows in each dataframe are sorted by metric_0 column from worst to best (since we
     often want to know how the model performance on the hard groups).
     Repeat for all dimensions.
+
+    Attributes:
+        data_loader: A data loader object.
+        model_wrapper: A model wrapper object.
+        features_to_analyze: A list of feature names to do the analysis.
+        metric_names: A list of metric names to be computed.
+        output_dir: A string of output directory.
+        pred_col: A string of prediction column (default to "prediction").
     """
 
     def __init__(
@@ -53,6 +60,7 @@ class ModelAnalysis:
         return preds
 
     def _get_df_with_pred(self, preds) -> str:
+        """Appends prediction column to the dataframe."""
         df = self.data_loader.get_val_ds()
         assert (
             self.pred_col not in df.columns
@@ -61,7 +69,8 @@ class ModelAnalysis:
         df.to_csv(self._get_df_pred_csv_path(), index=False)
         return df
 
-    def _analyze_on_feature(self, df_with_pred, feature_name):
+    def _analyze_on_feature(self, df_with_pred: pd.DataFrame, feature_name: str):
+        """Analyzes the predictions based on one feature."""
         # get list of metric score dict for each value in feature_name
         list_of_group_dicts = [
             self._get_metric_dict(
@@ -89,12 +98,16 @@ class ModelAnalysis:
         )
 
     def _get_metric_dict(
-        self, feature, feature_name, labels, preds
+        self,
+        feature_name: str,
+        feature_value: Any,
+        labels: Collection,
+        preds: Collection,
     ) -> Dict[str, Union[str, float]]:
         assert len(labels) == len(
             preds
         ), f"len(labels) ({len(labels)}) != len(preds) ({len(preds)}"
-        res = {feature: feature_name, "sample_count": len(labels)}
+        res = {feature_name: feature_value, "sample_count": len(labels)}
         res.update(
             {
                 metric.name: metric.compute_score(labels, preds)
@@ -103,22 +116,11 @@ class ModelAnalysis:
         )
         return res
 
-    def _get_metric_score_dict(self, labels, preds) -> Dict[str, float]:
-        return {
-            metric.name: metric.compute_score(labels, preds) for metric in self.metrics
-        }
-
     def _get_df_pred_csv_path(self):
         return os.path.join(self.output_dir, "prediction.csv")
 
     def _get_df_feature_metric_csv_path(self, col):
         return os.path.join(self.output_dir, col + ".csv")
-
-    def _init_empty_dict_res(self, col_name: str) -> Dict[str, List]:
-        res_dict: Dict[str, List] = {col_name: [], "sample_count": []}
-        for metric in self.metrics:
-            res_dict[metric.name] = []
-        return res_dict
 
 
 def _get_metrics(metric_names: List[str]) -> List[BaseMetric]:
