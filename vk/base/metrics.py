@@ -4,11 +4,17 @@ from sklearn import metrics as sk_metrics
 
 
 class BaseMetric:
+    """Base class for metrics.
+
+    Attributes:
+        name:
+            A string of class attribute, unique for each metric.
+        is_higer_better:
+            A bool value to tell if the higher the metric, the better the performance.
+            Note that, for some metrics like RMSE, lower numbers are better.
+    """
+
     name: str = ""
-    # Users often need to analyze the model on a feature to check the model quality,
-    # fairness and biases. In order to tell the model performs better or worse in a
-    # particular group, it is neccessary to know if a higher metric score is better or
-    # worst. This attribute must be specified in all subclasses.
     is_higher_better: Union[bool, None] = None
 
     def compute_score(self, labels: Collection, preds: Collection) -> float:
@@ -27,7 +33,7 @@ class BaseMetric:
 
 
 class MAE(BaseMetric):
-    """Mean Absolute Error. """
+    """Mean Absolute Error."""
 
     name = "mae"
     is_higher_better = False
@@ -37,7 +43,7 @@ class MAE(BaseMetric):
 
 
 class RMSE(BaseMetric):
-    """Root Mean Square Error. """
+    """Root Mean Square Error."""
 
     name = "rmse"
     is_higher_better = False
@@ -47,7 +53,7 @@ class RMSE(BaseMetric):
 
 
 class AccuracyScore(BaseMetric):
-    """Accuracy for classification. """
+    """Accuracy for classification."""
 
     name = "accuracy_score"
     is_higher_better = True
