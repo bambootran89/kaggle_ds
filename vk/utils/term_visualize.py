@@ -1,6 +1,4 @@
-"""Visualize graphs on terminal.
-Main tool https://github.com/mkaz/termgraph
-"""
+"""Visualizes graphs on terminal https://github.com/mkaz/termgraph."""
 
 import subprocess
 import tempfile
@@ -11,7 +9,7 @@ from vk.utils.logger import logger
 
 def show_feature_importance(data: typing.Dict[str, float]) -> None:
     """
-    Show feature importance in terminal.
+    Shows feature importance in terminal.
 
     Importances are shown in desecending order.
     Note that termgraph (a tool for visualize graph in terminal) only shows meaningful
@@ -25,9 +23,8 @@ def show_feature_importance(data: typing.Dict[str, float]) -> None:
 
     Raises:
         ValueError if any importance is negative.
-
     """
-    assert len(data) > 0, "input dictionary can not be empty"
+    assert data is not None, "input dictionary can not be empty"
     tmp_file = tempfile.NamedTemporaryFile()
     # sort feature by desecending importance
     feature_importance_tuples = sorted(
