@@ -17,7 +17,7 @@ class BaseDataLoader(ABC):
         config: A config protobuf object.
         label_col: A string of label column name.
         data_dir: A string of raw data directory.
-        preprocess_dir: A string of directory where preprocessed data is saved.
+        preprocessing_dir: A string of directory where preprocessed data is saved.
         processed_train_path: A string of path to processed train data file.
         processed_val_path: A string of path to processed validation data file.
         processed_sub_path: A string of path to processed submission or test data file.
@@ -30,21 +30,19 @@ class BaseDataLoader(ABC):
         self.config = config
         self.label_col = None  # must be decalred in subclasses
         self.data_dir = self.config.data_loader.data_dir
-        # TODO: rename to processed_dir
-        self.preprocess_dir = os.path.join(
-            self.data_dir, self.config.data_loader.preprocess_name
+        self.preprocessing_dir = os.path.join(
+            self.data_dir, self.config.data_loader.preprocessing_name
         )
-        create_dirs([self.preprocess_dir])
-        self.processed_train_path = os.path.join(self.preprocess_dir, "train.csv")
-        self.processed_val_path = os.path.join(self.preprocess_dir, "val.csv")
-        self.processed_sub_path = os.path.join(self.preprocess_dir, "sub.csv")
+        create_dirs([self.preprocessing_dir])
+        self.processed_train_path = os.path.join(self.preprocessing_dir, "train.csv")
+        self.processed_val_path = os.path.join(self.preprocessing_dir, "val.csv")
+        self.processed_sub_path = os.path.join(self.preprocessing_dir, "sub.csv")
         self.train_profile_path = os.path.join(
-            self.preprocess_dir, "train_profile.html"
+            self.preprocessing_dir, "train_profile.html"
         )
-        self.val_profile_path = os.path.join(self.preprocess_dir, "val_profile.html")
-        self.sub_profile_path = os.path.join(self.preprocess_dir, "sub_profile.html")
+        self.val_profile_path = os.path.join(self.preprocessing_dir, "val_profile.html")
+        self.sub_profile_path = os.path.join(self.preprocessing_dir, "sub_profile.html")
 
-    # TODO: rename to process_if_needed
     def preprocess_if_needed(self):
         """Processes data if necessary.
 

@@ -73,7 +73,7 @@ class BaseAdfruadDataLoader(BaseDataLoader):
     def _gen_vocabs(self, df: pd.DataFrame) -> pd.DataFrame:
         cat_features = ["ip", "os", "app", "device", "channel"]
         for cat_feature in cat_features:
-            vocab_helper = VocabHelper(base_dir=self.preprocess_dir)
+            vocab_helper = VocabHelper(base_dir=self.preprocessing_dir)
             vocab_helper.save_vocab_encode_feature(df, cat_feature)
         return df
 

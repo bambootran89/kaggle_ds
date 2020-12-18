@@ -235,6 +235,7 @@ class ElasticNetModelWrapper(BaseSklearnModelWrapper):
 class BaseKerasModelWrapper(BaseModelWrapper):
     def __init__(self, config, data_loader):
         super().__init__(config, data_loader)
+        # FIXME: why do we need , None here
         self.model: Optional[tf.keras.Model, None] = None
         self.params = self.config.model_wrapper.keras_params
 
