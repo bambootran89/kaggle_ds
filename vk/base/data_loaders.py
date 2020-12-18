@@ -79,7 +79,8 @@ class BaseDataLoader(ABC):
         """Returns training dataset.
 
         Args:
-            train_full: If True, returns a combination of training and validation data.
+            train_full:
+                If True, returns the combination of training and validation data.
                 If Flase, returns only the training split of data.
         """
         pass

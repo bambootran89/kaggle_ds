@@ -25,7 +25,7 @@ class ModelAnalysis:
         model_wrapper: A model wrapper object.
         features_to_analyze: A list of feature names to do the analysis.
         metric_names: A list of metric names to be computed.
-        output_dir: A string of out put directory.
+        output_dir: A string of output directory.
         pred_col: A string of prediction column (default to "prediction").
     """
 

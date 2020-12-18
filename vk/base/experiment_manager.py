@@ -11,10 +11,7 @@ class ExperimentManger:
 
     For each experiment, there will be one run_dir under _root_dir that contains
     all related information about the run, e.g. run log, config file, submission
-    csv file, trained model, and a model_analysis folder. This class provides methods
-    for managing all folder and file names. It also allows users to start from a
-    specific run_dir and continue running the experiment, which is helpful for
-    fine-tuning tasks.
+    csv file, trained model, and a model_analysis folder.
 
     Attributes:
         run_dir: path to the run directory, will be a subdir of _root_dir.
