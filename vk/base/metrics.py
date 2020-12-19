@@ -98,13 +98,12 @@ class MaxF1(BaseMetric):
     """Maximum F1 score accross multiple thresholds."""
 
     name = "max_f1"
-    score_names = ["max_f1", "threshold_max_f1"]
+    score_names = ["max_f1", "max_f1_threshold", "max_f1_precision", "max_f1_recall"]
     is_higher_better = True
     need_pred_proba = True
 
     def _compute_scores(self, labels: Collection, preds: Collection) -> List[float]:
-        max_f1, max_f1_threshod = compute_maxf1_and_threshold(labels, preds)
-        return [max_f1, max_f1_threshod]
+        return compute_maxf1_and_threshold(labels, preds)
 
 
 def compute_maxf1_and_threshold(labels: Collection, preds: Collection) -> List[float]:
@@ -139,8 +138,11 @@ def compute_maxf1_and_threshold(labels: Collection, preds: Collection) -> List[f
     recalls = tps / np.maximum(tps + fns, eps)
     f1s = 2 * precisions * recalls / np.maximum(precisions + recalls, eps)
     max_f1 = np.max(f1s)
-    max_f1_threshold = thresholds[np.argmax(f1s)]
-    return [max_f1, max_f1_threshold]
+    max_f1_index = np.argmax(f1s)
+    max_f1_threshold = thresholds[max_f1_index]
+    max_f1_precision = precisions[max_f1_index]
+    max_f1_recall = recalls[max_f1_index]
+    return [max_f1, max_f1_threshold, max_f1_precision, max_f1_recall]
 
 
 def get_instantiated_metric_dict() -> Dict[str, BaseMetric]:

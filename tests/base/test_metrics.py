@@ -22,17 +22,29 @@ class TestComputeMaxF1AndThreshold:
         labels = [0, 0, 1, 1]
         preds = [0.1, 0.6991, 0.7009, 0.9]
         expected_max_f1 = 1
-        expected_threholds_max_f1 = 0.7
-        max_f1, threshold_max_1 = metrics.compute_maxf1_and_threshold(labels, preds)
+        expected_max_f1_threshold = 0.7
+        expected_max_f1_precision = 1
+        expected_max_f1_recall = 1
+        max_f1, threshold, precision, recall = metrics.compute_maxf1_and_threshold(
+            labels, preds
+        )
         assert_eq(expected_max_f1, max_f1)
-        assert_eq(expected_threholds_max_f1, threshold_max_1, tolerance=1e-8)
+        assert_eq(expected_max_f1_threshold, threshold, tolerance=1e-6)
+        assert_eq(expected_max_f1_precision, precision)
+        assert_eq(expected_max_f1_recall, recall)
 
     def test_2(self):
         labels = [0, 0, 1, 1]
         preds = [0.9, 0.7, 0.3, 0.1]
         expected_max_f1 = 2 / 3  # pr = 1/2, recall = 1
-        max_f1, _ = metrics.compute_maxf1_and_threshold(labels, preds)
+        expected_max_f1_precision = 1 / 2
+        expected_max_f1_recall = 1
+        max_f1, _, precision, recall = metrics.compute_maxf1_and_threshold(
+            labels, preds
+        )
         assert_eq(expected_max_f1, max_f1)
+        assert_eq(expected_max_f1_precision, precision)
+        assert_eq(expected_max_f1_recall, recall)
 
 
 def test_metrics_have_unique_name():

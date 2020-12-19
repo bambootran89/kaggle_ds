@@ -15,3 +15,4 @@ trainer {
 }
 metrics: "binary_error"
 metrics_to_analyze: "accuracy_score"
+metrics_to_analyze: "max_f1"
