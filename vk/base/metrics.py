@@ -62,6 +62,27 @@ class AccuracyScore(BaseMetric):
         return sk_metrics.accuracy_score(labels, preds)
 
 
+class RocAreaUnderTheCurve(BaseMetric):
+    """Area ROC under the curve for binary classification."""
+
+    name = "roc_auc"
+    is_higher_better = True
+
+    def _compute_score(self, labels: Collection, preds: Collection) -> float:
+        return sk_metrics.roc_auc_score(labels, preds)
+
+
+class MaxF1(BaseMetric):
+    """Maximum F1 score accross multiple thresholds."""
+
+    name = "max_f1"
+    is_higher_better = True
+
+    def _compute_score(self, labels: Collection, preds: Collection) -> float:
+        # TODO: implement me
+        return 0
+
+
 def get_instantiated_metric_dict() -> Dict[str, BaseMetric]:
     res = {}
     for sub_class in BaseMetric.__subclasses__():
