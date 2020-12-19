@@ -1,5 +1,6 @@
-from typing import Collection, Dict, Union
+from typing import Collection, Dict, Tuple, Union
 
+import numpy as np
 from sklearn import metrics as sk_metrics
 
 
@@ -79,8 +80,46 @@ class MaxF1(BaseMetric):
     is_higher_better = True
 
     def _compute_score(self, labels: Collection, preds: Collection) -> float:
-        # TODO: implement me
-        return 0
+        max_f1, _ = compute_maxf1_and_threshold(labels, preds)
+        return max_f1
+
+
+def compute_maxf1_and_threshold(
+    labels: Collection, preds: Collection
+) -> Tuple[float, float]:
+    """Computes max f1 and the corresponding threshold for binary classification.
+
+    Args:
+        labels: An iterable variable of binary labels
+        preds: An iterable variable of probability predictions. preds are clipped into
+            range [0, 1] before computing f1 score
+
+    Returns:
+        A tuple of max f1 and the threshold at max f1.
+
+    Raises:
+        ValueError if labels contains non-binary values.
+    """
+    num_thresholds = 1000
+    labels = np.array(labels).reshape((-1, 1))  # shape (N, 1)
+    preds = np.clip(np.array(preds), 0, 1).reshape((-1, 1))  # shape (N, 1)
+    # TODO: vectorize
+    unique_labels = np.unique(labels)
+    for label in unique_labels:
+        if label not in [0, 1]:
+            raise ValueError(f"Input labels must be binary, got values {unique_labels}")
+    thresholds = np.arange(start=0, stop=1, step=1.0 / num_thresholds)  # shape (T,)
+    binary_preds = preds >= thresholds  # shape (N, T) with T = num_thresholds
+    tps = np.sum(np.logical_and(binary_preds == 1, labels == 1), axis=0)
+    fps = np.sum(np.logical_and(binary_preds == 1, labels == 0), axis=0)
+    fns = np.sum(np.logical_and(binary_preds == 0, labels == 1), axis=0)
+    eps = 1e-8
+    precisions = tps / np.maximum(tps + fps, eps)
+    recalls = tps / np.maximum(tps + fns, eps)
+    f1s = 2 * precisions * recalls / np.maximum(precisions + recalls, eps)
+    max_f1 = np.max(f1s)
+    thredhols_max_f1 = thresholds[np.argmax(f1s)]
+    return max_f1, thredhols_max_f1
 
 
 def get_instantiated_metric_dict() -> Dict[str, BaseMetric]:
