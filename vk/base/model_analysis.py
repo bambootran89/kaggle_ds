@@ -89,7 +89,8 @@ class ModelAnalysis:
         )
 
         df_group = pd.DataFrame(list_of_group_dicts).sort_values(
-            by=self.metrics[0].name, ascending=self.metrics[0].is_higher_better
+            by=self.metrics[0].score_names[0],
+            ascending=self.metrics[0].is_higher_better,
         )
         saved_path = self._get_df_feature_metric_csv_path(feature_name)
         df_group.to_csv(saved_path, index=False)
@@ -108,12 +109,8 @@ class ModelAnalysis:
             preds
         ), f"len(labels) ({len(labels)}) != len(preds) ({len(preds)}"
         res = {feature_name: feature_value, "sample_count": len(labels)}
-        res.update(
-            {
-                metric.name: metric.compute_score(labels, preds)
-                for metric in self.metrics
-            }
-        )
+        for metric in self.metrics:
+            res.update(metric.compute_scores(labels, preds))
         return res
 
     def _get_df_pred_csv_path(self):
