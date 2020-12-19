@@ -306,6 +306,10 @@ class BaseKerasModelWrapper(BaseModelWrapper):
 
         return np.concatenate(preds, axis=0)
 
+    def predict_proba(self, data):
+        # TODO: implement me
+        raise NotImplementedError
+
     def evaluate_ds(self, dataset) -> List[float]:
         if self.model is None:
             raise NotImplementedError("self.model must be defined first.")
