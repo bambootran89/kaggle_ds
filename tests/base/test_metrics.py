@@ -14,7 +14,7 @@ class TestComputeMaxF1AndThreshold:
         assert_eq(
             True,
             error_message.args[0].startswith(
-                "Input labels must be binary, got values "
+                "Input must contain only binary values, got "
             ),
         )
 

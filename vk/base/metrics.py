@@ -94,6 +94,30 @@ class RocAreaUnderTheCurve(BaseMetric):
         return [sk_metrics.roc_auc_score(labels, preds)]
 
 
+class F1Score(BaseMetric):
+    """F1 score."""
+
+    name = "f1"
+    score_names = ["f1", "precision", "recall"]
+    is_higher_better = True
+    need_pred_proba = False
+
+    def _compute_scores(self, labels: Collection, preds: Collection) -> List[float]:
+        _check_binary_list(labels)
+        _check_binary_list(preds)
+        labels = np.array(labels)
+        preds = np.array(preds)
+        eps = 1e-8
+        tps = np.sum(np.logical_and(preds == 1, labels == 1))
+        fps = np.sum(np.logical_and(preds == 1, labels == 0))
+        fns = np.sum(np.logical_and(preds == 0, labels == 1))
+        eps = 1e-8
+        precision = tps / np.maximum(tps + fps, eps)
+        recall = tps / np.maximum(tps + fns, eps)
+        f1 = 2 * precision * recall / np.maximum(precision + recall, eps)
+        return [f1, precision, recall]
+
+
 class MaxF1(BaseMetric):
     """Maximum F1 score accross multiple thresholds."""
 
@@ -123,11 +147,7 @@ def compute_maxf1_and_threshold(labels: Collection, preds: Collection) -> List[f
     num_thresholds = 1000
     labels = np.array(labels).reshape((-1, 1))  # shape (N, 1)
     preds = np.clip(np.array(preds), 0, 1).reshape((-1, 1))  # shape (N, 1)
-    # TODO: vectorize
-    unique_labels = np.unique(labels)
-    for label in unique_labels:
-        if label not in [0, 1]:
-            raise ValueError(f"Input labels must be binary, got values {unique_labels}")
+    _check_binary_list(labels)
     thresholds = np.arange(start=0, stop=1, step=1.0 / num_thresholds)  # shape (T,)
     binary_preds = preds >= thresholds  # shape (N, T) with T = num_thresholds
     tps = np.sum(np.logical_and(binary_preds == 1, labels == 1), axis=0)
@@ -151,3 +171,16 @@ def get_instantiated_metric_dict() -> Dict[str, BaseMetric]:
         metric = sub_class()
         res[metric.name] = metric
     return res
+
+
+def _check_binary_list(nums: Collection) -> None:
+    """Checks if a list only contains binary values.
+
+    Raises an error if not.
+    """
+    unique_vals = np.unique(nums)
+    for label in unique_vals:
+        if label not in [0, 1]:
+            raise ValueError(
+                f"Input must contain only binary values, got {unique_vals}"
+            )
