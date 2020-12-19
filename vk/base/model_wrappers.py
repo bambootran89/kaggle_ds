@@ -28,6 +28,14 @@ class BaseModelWrapper(ABC):
         """
         pass
 
+    def predict_proba(self, data) -> Iterable:
+        """Predicts probability of data inputs.
+
+        Only appropriate with binary classification problems, the second value in
+        probability (prob of positive) is chosen.
+        """
+        raise NotImplementedError
+
     @abstractmethod
     def evaluate_ds(self, dataset):
         """Evaluates the whole dataset based on some predefined metrics.
@@ -165,6 +173,9 @@ class BaseSklearnModelWrapper(BaseModelWrapper):
     def predict(self, data):
         return self.model.predict(data)
 
+    def predict_proba(self, data):
+        raise NotImplementedError
+
     def evaluate_ds(self, dataset):
         pass
 
@@ -179,6 +190,9 @@ class LgbmClassifierModelWrapper(BaseLgbmModelWrapper):
     def build_model(self):
         return LGBMClassifier(**self.params)
 
+    def predict_proba(self, data) -> Iterable:
+        return self.model.predict_proba(data)[:, 1]
+
 
 class LGBMRegressorModelWrapper(BaseLgbmModelWrapper):
     def build_model(self):
@@ -189,6 +203,9 @@ class CatboostClassifierModelWrapper(BaseCatboostModelWrapper):
     def build_model(self):
         return CatBoostClassifier(**self.params)
 
+    def predict_proba(self, data) -> Iterable:
+        return self.model.predict_proba(data)[:, 1]
+
 
 class XGBRegressorModelWrapper(BaseXgbModelWrapper):
     def build_model(self):
@@ -198,6 +215,9 @@ class XGBRegressorModelWrapper(BaseXgbModelWrapper):
 class XGBClassifierModelWrapper(BaseXgbModelWrapper):
     def build_model(self):
         return XGBClassifier(tree_method=self.tree_method, **self.params)
+
+    def predict_proba(self, data) -> Iterable:
+        return self.model.predict_proba(data)[:, 1]
 
 
 class CatboostRegressorModelWrapper(BaseCatboostModelWrapper):
