@@ -1,5 +1,5 @@
 import os
-from typing import Any, Collection, Dict, Iterable, List, Union
+from typing import Any, Dict, Iterable, List, Union
 
 import pandas as pd
 
@@ -55,7 +55,9 @@ class ModelAnalysis:
         self.pred_proba_col = pred_proba_col
         need_pred_proba_list = [metric.need_pred_proba for metric in self.metrics]
         self.need_predict_proba = any(need_pred_proba_list)
-        self.need_predict = not all(need_pred_proba_list)
+        self.need_predict = any(
+            not need_pred_proba for need_pred_proba in need_pred_proba_list
+        )
 
     def analyze(self):
         preds = self._get_predictions()
@@ -68,7 +70,7 @@ class ModelAnalysis:
         dataset.pop(self.label_col)
         res = {}
         if self.need_predict:
-            res[self.pred_proba_col] = self.model_wrapper.predict(dataset)
+            res[self.pred_col] = self.model_wrapper.predict(dataset)
         if self.need_predict_proba:
             res[self.pred_proba_col] = self.model_wrapper.predict_proba(dataset)
         return res
@@ -82,7 +84,7 @@ class ModelAnalysis:
         if self.need_predict:
             df[self.pred_col] = preds[self.pred_col]
         if self.need_predict_proba:
-            df[self.pred_col] = preds[self.pred_proba_col]
+            df[self.pred_proba_col] = preds[self.pred_proba_col]
         df.to_csv(self._get_df_pred_csv_path(), index=False)
         return df
 
@@ -90,19 +92,12 @@ class ModelAnalysis:
         """Analyzes the predictions based on one feature."""
         # get list of metric score dict for each value in feature_name
         list_of_group_dicts = [
-            self._get_metric_dict(
-                feature_name, feature_value, group[self.label_col], group[self.pred_col]
-            )
+            self._get_metric_dict(feature_name, feature_value, group)
             for feature_value, group in df_with_pred.groupby(feature_name)
         ]
         # add overall score
         list_of_group_dicts.append(
-            self._get_metric_dict(
-                feature_name,
-                "OVERALL",
-                df_with_pred[self.label_col],
-                df_with_pred[self.pred_col],
-            )
+            self._get_metric_dict(feature_name, "OVERALL", df_with_pred)
         )
 
         df_group = pd.DataFrame(list_of_group_dicts).sort_values(
@@ -116,18 +111,17 @@ class ModelAnalysis:
         )
 
     def _get_metric_dict(
-        self,
-        feature_name: str,
-        feature_value: Any,
-        labels: Collection,
-        preds: Collection,
+        self, feature_name: str, feature_value: Any, df_with_pred: pd.DataFrame
     ) -> Dict[str, Union[str, float]]:
-        assert len(labels) == len(
-            preds
-        ), f"len(labels) ({len(labels)}) != len(preds) ({len(preds)}"
-        res = {feature_name: feature_value, "sample_count": len(labels)}
+        labels = df_with_pred[self.label_col]
+        res = {feature_name: feature_value, "sample_count": len(df_with_pred)}
         for metric in self.metrics:
-            res.update(metric.compute_scores(labels, preds))
+            if metric.need_pred_proba:
+                res.update(
+                    metric.compute_scores(labels, df_with_pred[self.pred_proba_col])
+                )
+            else:
+                res.update(metric.compute_scores(labels, df_with_pred[self.pred_col]))
         return res
 
     def _get_df_pred_csv_path(self):
