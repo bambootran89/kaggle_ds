@@ -1,4 +1,4 @@
-from typing import Collection, Dict, List, Tuple, Union
+from typing import Collection, Dict, List, Union
 
 import numpy as np
 from sklearn import metrics as sk_metrics
@@ -21,10 +21,10 @@ class BaseMetric:
     """
 
     name: str = ""
-    subname = [""]
+    score_names = [""]
     is_higher_better: Union[bool, None] = None
 
-    def compute_scores(self, labels: Collection, preds: Collection) -> List[float]:
+    def compute_scores(self, labels: Collection, preds: Collection) -> Dict[str, float]:
         assert (
             self.is_higher_better is not None
         ), "Subclasses must define is_higher_better"
@@ -33,7 +33,15 @@ class BaseMetric:
         ), "labels (len = {}) and preds (len = {}) must have the same length".format(
             len(labels), len(preds)
         )
-        return self._compute_scores(labels, preds)
+        scores = self._compute_scores(labels, preds)
+        assert len(self.score_names) == len(
+            scores
+        ), "self.score_names (len = {}) and scores (len = {})".format(
+            len(self.score_names), len(scores)
+        )
+        return {
+            score_name: score for (score_name, score) in zip(self.score_names, scores)
+        }
 
     def _compute_scores(self, labels: Collection, preds: Collection) -> List[float]:
         raise NotImplementedError
@@ -43,6 +51,7 @@ class MAE(BaseMetric):
     """Mean Absolute Error."""
 
     name = "mae"
+    score_names = ["mae"]
     is_higher_better = False
 
     def _compute_scores(self, labels: Collection, preds: Collection) -> List[float]:
@@ -53,6 +62,7 @@ class RMSE(BaseMetric):
     """Root Mean Square Error."""
 
     name = "rmse"
+    score_names = ["rmse"]
     is_higher_better = False
 
     def _compute_scores(self, labels: Collection, preds: Collection) -> List[float]:
@@ -63,6 +73,7 @@ class AccuracyScore(BaseMetric):
     """Accuracy for classification."""
 
     name = "accuracy_score"
+    score_names = ["accuracy_score"]
     is_higher_better = True
 
     def _compute_scores(self, labels: Collection, preds: Collection) -> List[float]:
@@ -73,6 +84,7 @@ class RocAreaUnderTheCurve(BaseMetric):
     """Area ROC under the curve for binary classification."""
 
     name = "roc_auc"
+    score_names = ["roc_auc"]
     is_higher_better = True
 
     def _compute_scores(self, labels: Collection, preds: Collection) -> List[float]:
@@ -83,6 +95,7 @@ class MaxF1(BaseMetric):
     """Maximum F1 score accross multiple thresholds."""
 
     name = "max_f1"
+    score_names = ["max_f1", "threshold_max_f1"]
     is_higher_better = True
 
     def _compute_scores(self, labels: Collection, preds: Collection) -> List[float]:
@@ -90,9 +103,7 @@ class MaxF1(BaseMetric):
         return [max_f1, max_f1_threshod]
 
 
-def compute_maxf1_and_threshold(
-    labels: Collection, preds: Collection
-) -> Tuple[float, float]:
+def compute_maxf1_and_threshold(labels: Collection, preds: Collection) -> List[float]:
     """Computes max f1 and the corresponding threshold for binary classification.
 
     Args:
@@ -125,7 +136,7 @@ def compute_maxf1_and_threshold(
     f1s = 2 * precisions * recalls / np.maximum(precisions + recalls, eps)
     max_f1 = np.max(f1s)
     thredhols_max_f1 = thresholds[np.argmax(f1s)]
-    return max_f1, thredhols_max_f1
+    return [max_f1, thredhols_max_f1]
 
 
 def get_instantiated_metric_dict() -> Dict[str, BaseMetric]:
