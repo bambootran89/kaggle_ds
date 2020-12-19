@@ -139,8 +139,8 @@ def compute_maxf1_and_threshold(labels: Collection, preds: Collection) -> List[f
     recalls = tps / np.maximum(tps + fns, eps)
     f1s = 2 * precisions * recalls / np.maximum(precisions + recalls, eps)
     max_f1 = np.max(f1s)
-    thredhols_max_f1 = thresholds[np.argmax(f1s)]
-    return [max_f1, thredhols_max_f1]
+    max_f1_threshold = thresholds[np.argmax(f1s)]
+    return [max_f1, max_f1_threshold]
 
 
 def get_instantiated_metric_dict() -> Dict[str, BaseMetric]:
