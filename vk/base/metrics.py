@@ -1,4 +1,4 @@
-from typing import Collection, Dict, Tuple, Union
+from typing import Collection, Dict, List, Tuple, Union
 
 import numpy as np
 from sklearn import metrics as sk_metrics
@@ -7,18 +7,24 @@ from sklearn import metrics as sk_metrics
 class BaseMetric:
     """Base class for metrics.
 
+    Usually, one metric returns one score like in the case of accuracy, rmse, mse, etc.
+    However, in some cases, metrics might contain several values as precision, recall,
+    f1. In these cases, method compute_scores will return a list of scores.
+
     Attributes:
         name:
             A string of class attribute, unique for each metric.
         is_higer_better:
             A bool value to tell if the higher the metric, the better the performance.
+            The metric here is the first score in the output of compute_scores function.
             Note that, for some metrics like RMSE, lower numbers are better.
     """
 
     name: str = ""
+    subname = [""]
     is_higher_better: Union[bool, None] = None
 
-    def compute_score(self, labels: Collection, preds: Collection) -> float:
+    def compute_scores(self, labels: Collection, preds: Collection) -> List[float]:
         assert (
             self.is_higher_better is not None
         ), "Subclasses must define is_higher_better"
@@ -27,9 +33,9 @@ class BaseMetric:
         ), "labels (len = {}) and preds (len = {}) must have the same length".format(
             len(labels), len(preds)
         )
-        return self._compute_score(labels, preds)
+        return self._compute_scores(labels, preds)
 
-    def _compute_score(self, labels: Collection, preds: Collection) -> float:
+    def _compute_scores(self, labels: Collection, preds: Collection) -> List[float]:
         raise NotImplementedError
 
 
@@ -39,8 +45,8 @@ class MAE(BaseMetric):
     name = "mae"
     is_higher_better = False
 
-    def _compute_score(self, labels: Collection, preds: Collection) -> float:
-        return sk_metrics.mean_absolute_error(labels, preds)
+    def _compute_scores(self, labels: Collection, preds: Collection) -> List[float]:
+        return [sk_metrics.mean_absolute_error(labels, preds)]
 
 
 class RMSE(BaseMetric):
@@ -49,8 +55,8 @@ class RMSE(BaseMetric):
     name = "rmse"
     is_higher_better = False
 
-    def _compute_score(self, labels: Collection, preds: Collection) -> float:
-        return sk_metrics.mean_squared_error(labels, preds) ** 0.5
+    def _compute_scores(self, labels: Collection, preds: Collection) -> List[float]:
+        return [sk_metrics.mean_squared_error(labels, preds) ** 0.5]
 
 
 class AccuracyScore(BaseMetric):
@@ -59,8 +65,8 @@ class AccuracyScore(BaseMetric):
     name = "accuracy_score"
     is_higher_better = True
 
-    def _compute_score(self, labels: Collection, preds: Collection) -> float:
-        return sk_metrics.accuracy_score(labels, preds)
+    def _compute_scores(self, labels: Collection, preds: Collection) -> List[float]:
+        return [sk_metrics.accuracy_score(labels, preds)]
 
 
 class RocAreaUnderTheCurve(BaseMetric):
@@ -69,8 +75,8 @@ class RocAreaUnderTheCurve(BaseMetric):
     name = "roc_auc"
     is_higher_better = True
 
-    def _compute_score(self, labels: Collection, preds: Collection) -> float:
-        return sk_metrics.roc_auc_score(labels, preds)
+    def _compute_scores(self, labels: Collection, preds: Collection) -> List[float]:
+        return [sk_metrics.roc_auc_score(labels, preds)]
 
 
 class MaxF1(BaseMetric):
@@ -79,9 +85,9 @@ class MaxF1(BaseMetric):
     name = "max_f1"
     is_higher_better = True
 
-    def _compute_score(self, labels: Collection, preds: Collection) -> float:
-        max_f1, _ = compute_maxf1_and_threshold(labels, preds)
-        return max_f1
+    def _compute_scores(self, labels: Collection, preds: Collection) -> List[float]:
+        max_f1, max_f1_threshod = compute_maxf1_and_threshold(labels, preds)
+        return [max_f1, max_f1_threshod]
 
 
 def compute_maxf1_and_threshold(
