@@ -1,5 +1,5 @@
 import os
-from typing import Any, Collection, Dict, List, Union
+from typing import Any, Collection, Dict, Iterable, List, Union
 
 import pandas as pd
 
@@ -27,6 +27,11 @@ class ModelAnalysis:
         metric_names: A list of metric names to be computed.
         output_dir: A string of output directory.
         pred_col: A string of prediction column (default to "prediction").
+        pred_prob_col: A string of prediction probability column.
+        need_predict:
+            A bool value to tell if method self.model_wrapper.predict is needed.
+        need_predict_proba:
+            A bool value to tell if method self.model_wrapper.predict_proba is needed.
     """
 
     def __init__(
@@ -37,6 +42,7 @@ class ModelAnalysis:
         metric_names: List[str],
         output_dir: str,
         pred_col: str = "prediction",
+        pred_proba_col: str = "prediction_probability",
     ):
 
         self.data_loader = data_loader
@@ -46,6 +52,10 @@ class ModelAnalysis:
         self.output_dir = output_dir
         self.label_col = self.data_loader.label_col
         self.pred_col = pred_col
+        self.pred_proba_col = pred_proba_col
+        need_pred_proba_list = [metric.need_pred_proba for metric in self.metrics]
+        self.need_predict_proba = any(need_pred_proba_list)
+        self.need_predict = not all(need_pred_proba_list)
 
     def analyze(self):
         preds = self._get_predictions()
@@ -53,11 +63,15 @@ class ModelAnalysis:
         for feature_name in self.features_to_analyze:
             self._analyze_on_feature(df_with_pred, feature_name)
 
-    def _get_predictions(self):
+    def _get_predictions(self) -> Dict[str, Iterable]:
         dataset = self.data_loader.get_val_ds()
         dataset.pop(self.label_col)
-        preds = self.model_wrapper.predict(dataset)
-        return preds
+        res = {}
+        if self.need_predict:
+            res[self.pred_proba_col] = self.model_wrapper.predict(dataset)
+        if self.need_predict_proba:
+            res[self.pred_proba_col] = self.model_wrapper.predict_proba(dataset)
+        return res
 
     def _get_df_with_pred(self, preds) -> str:
         """Appends prediction column to the dataframe."""
@@ -65,7 +79,10 @@ class ModelAnalysis:
         assert (
             self.pred_col not in df.columns
         ), f"{self.pred_col} column already exists in dataset."
-        df[self.pred_col] = preds
+        if self.need_predict:
+            df[self.pred_col] = preds[self.pred_col]
+        if self.need_predict_proba:
+            df[self.pred_col] = preds[self.pred_proba_col]
         df.to_csv(self._get_df_pred_csv_path(), index=False)
         return df
 

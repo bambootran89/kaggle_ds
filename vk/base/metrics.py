@@ -18,11 +18,14 @@ class BaseMetric:
             A bool value to tell if the higher the metric, the better the performance.
             The metric here is the first score in the output of compute_scores function.
             Note that, for some metrics like RMSE, lower numbers are better.
+        need_pred_proba:
+            A bool value to decide predict or predict_proba in model will be used.
     """
 
     name: str = ""
     score_names = [""]
     is_higher_better: Union[bool, None] = None
+    need_pred_proba: bool = False
 
     def compute_scores(self, labels: Collection, preds: Collection) -> Dict[str, float]:
         assert (
@@ -97,6 +100,7 @@ class MaxF1(BaseMetric):
     name = "max_f1"
     score_names = ["max_f1", "threshold_max_f1"]
     is_higher_better = True
+    need_pred_proba = True
 
     def _compute_scores(self, labels: Collection, preds: Collection) -> List[float]:
         # TODO: preds need to be confident score
