@@ -14,6 +14,7 @@ model_wrapper {
 metrics: 'acc'
 metrics_to_analyze: 'accuracy_score'
 metrics_to_analyze: 'max_f1'
+metrics_to_analyze: 'f1'
 trainer: {
     name: 'vk.base.trainers.LgbmTrainer'
 }
