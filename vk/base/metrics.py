@@ -99,6 +99,10 @@ class MaxF1(BaseMetric):
     is_higher_better = True
 
     def _compute_scores(self, labels: Collection, preds: Collection) -> List[float]:
+        # TODO: preds need to be confident score
+        raise NotImplementedError(
+            "Please make suer preds is the confidence score then delete this raise."
+        )
         max_f1, max_f1_threshod = compute_maxf1_and_threshold(labels, preds)
         return [max_f1, max_f1_threshod]
 
