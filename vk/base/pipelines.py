@@ -49,7 +49,6 @@ class BasePipeline(ABC):
         self.exp_manager.create_new_run_dir()
         handler_id = logger.add(self.exp_manager.get_log_path())
         self.train()
-        self.analysis_error()
         self.create_submission()
         logger.remove(handler_id)
 
@@ -97,18 +96,6 @@ class BasePipeline(ABC):
         """Returns the submission dataset."""
         return self.data_loader.get_sub_ds()
 
-    # TODO: deprecate this method
-    def analysis_error(self, model_path=None):
-        logger.warning("===========DEPRECATION WARNING==============")
-        logger.warning("This methods will be deprecated in favor of analyze_model.")
-        logger.warning("Please use analyze_model instead.")
-        logger.warning("===========END OF DEPRECATION WARNING==============")
-        if model_path is not None:
-            self.load_model(model_path)
-            logger.info(f"Load model successfully at {model_path}")
-        logger.info(f"Error Analysis")
-        self._analysis_error()
-
     def analyze_model(self, features_to_analyze: List[str]) -> None:
         """Analyze the model on the validation dataset.
 
@@ -135,10 +122,6 @@ class BasePipeline(ABC):
         return factory.create(self.config.trainer.name)(
             self.model_wrapper, self.data_loader, self.config
         )
-
-    # TODO: deprecate me
-    def _analysis_error(self):
-        pass
 
     # TODO: remove abstracmetod, raise NotImplemetedError instead. This way
     # the dummy method does not need to be specified in the subclasses.
