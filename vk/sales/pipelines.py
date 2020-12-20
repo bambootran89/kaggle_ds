@@ -20,6 +20,3 @@ class StackingPipeline(BaseStackingPipeline):
         submission = self.data_loader.df_test["ID"].to_frame()
         submission["item_cnt_month"] = preds
         return submission
-
-    def _analysis_error(self):
-        pass

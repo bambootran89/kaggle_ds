@@ -13,6 +13,3 @@ class Pipeline(BasePipeline):
         )
         sample_submission["Survived"] = preds
         return sample_submission
-
-    def _analysis_error(self):
-        pass
