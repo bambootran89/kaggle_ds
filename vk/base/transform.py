@@ -154,6 +154,8 @@ class DfLabelEncoder(TransformerMixin, BaseEstimator):
             Filename of the mapping file. If None, assign it to col_name + ".csv"
         unknown_name:
             Name of the unknown category, default to "Unknown"
+        transforming_name:
+            the transforiming column name. If None, override the self.col_name.
     """
 
     def __init__(
@@ -162,6 +164,7 @@ class DfLabelEncoder(TransformerMixin, BaseEstimator):
         mapping_dir: Optional[str] = None,
         mapping_file_name: Optional[str] = None,
         unknown_name: str = "Unknown",
+        transforming_name: Optional[str] = None,
     ):
         self.label_encoder = LabelEncoder()
         self.col_name = col_name
@@ -169,6 +172,11 @@ class DfLabelEncoder(TransformerMixin, BaseEstimator):
         self.mapping_dir = mapping_dir
         self.mapping_file_name = mapping_file_name
         self.unknown_name = unknown_name
+        if transforming_name is None:
+            transforming_name = self.col_name
+        self.transforming_name = (
+            self.col_name if transforming_name is None else transforming_name
+        )
 
     def fit(self, data: pd.DataFrame):
         """Fits the encoder for all the unique values and introduces unknown value."""
@@ -191,13 +199,8 @@ class DfLabelEncoder(TransformerMixin, BaseEstimator):
 
         return self
 
-    def transform(self, data: pd.DataFrame, drop_original: bool = True) -> pd.DataFrame:
-        """Transforms the data_list to id lis
-
-        Args:
-            drop_original:
-                keep the original column or not. If True, a new column is added.
-        """
+    def transform(self, data: pd.DataFrame) -> pd.DataFrame:
+        """Transforms the data_list to id list. """
         data = data.copy()
         data_list = data[self.col_name]
         new_data_list = list(data_list)
@@ -207,8 +210,7 @@ class DfLabelEncoder(TransformerMixin, BaseEstimator):
                     self.unknown_name if x == unique_item else x for x in new_data_list
                 ]
 
-        col_name = self.col_name if drop_original else self.col_name + "_encoded"
-        data[col_name] = self.label_encoder.transform(new_data_list)
+        data[self.transforming_name] = self.label_encoder.transform(new_data_list)
         return data
 
 
