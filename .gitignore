@@ -112,6 +112,9 @@ vk_env/
 # saved_models
 **/saved_models
 
+# feature mapping
+**/feature_mapping
+
 # data
 vk/*/data
 !vk/sales/data/last_sell_items.csv
