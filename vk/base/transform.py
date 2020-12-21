@@ -151,7 +151,8 @@ class DfLabelEncoder(TransformerMixin, BaseEstimator):
             If not None, is the directory where the mapping (raw_value, encoding_value)
             is saved. If None, don't save.
         mapping_file_name:
-            Filename of the mapping file. If None, assign it to col_name + ".csv"
+            Filename of the mapping file. If None, assign it to
+            transforming_name + ".csv"
         unknown_name:
             Name of the unknown category, default to "Unknown"
         transforming_name:
@@ -192,7 +193,7 @@ class DfLabelEncoder(TransformerMixin, BaseEstimator):
                 }
             )
             if self.mapping_file_name is None:
-                self.mapping_file_name = self.col_name + ".csv"
+                self.mapping_file_name = self.transforming_name + ".csv"
 
             csv_file = os.path.join(self.mapping_dir, self.mapping_file_name)
             df.to_csv(csv_file, index=False)

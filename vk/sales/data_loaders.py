@@ -9,6 +9,7 @@ import pandas as pd
 from sklearn.preprocessing import LabelEncoder
 
 from vk.base.data_loaders import BaseDataLoader, ModelStackingDataLoader
+from vk.base.transform import DfLabelEncoder
 from vk.sales import utils
 from vk.utils.dataset import extract_feature_label
 from vk.utils.logger import logger
@@ -140,8 +141,14 @@ class DataLoader(BaseDataLoader):
         shops.category = shops.category.apply(
             lambda x: x if (x in category) else "other"
         )
-        shops["shop_category"] = LabelEncoder().fit_transform(shops.category)
-        shops["shop_city"] = LabelEncoder().fit_transform(shops.city)
+        shops = DfLabelEncoder(
+            col_name="category",
+            transforming_name="shop_category",
+            mapping_dir=self.mapping_dir,
+        ).fit_transform(shops)
+        shops = DfLabelEncoder(
+            col_name="city", transforming_name="shop_city", mapping_dir=self.mapping_dir
+        ).fit_transform(shops)
         shops = shops[["shop_id", "shop_category", "shop_city"]]
         self.df_shops = shops
 
@@ -160,12 +167,19 @@ class DataLoader(BaseDataLoader):
             if len(cats[cats.type_code == cat]) >= 5:
                 category.append(cat)
         cats.type_code = cats.type_code.apply(lambda x: x if (x in category) else "etc")
-        cats.type_code = LabelEncoder().fit_transform(cats.type_code)
+        cats = DfLabelEncoder(
+            col_name="type_code", mapping_dir=self.mapping_dir
+        ).fit_transform(cats)
         cats["split"] = cats.item_category_name.apply(lambda x: x.split("-"))
         cats["subtype"] = cats.split.apply(
             lambda x: x[1].strip() if len(x) > 1 else x[0].strip()
         )
         cats["subtype_code"] = LabelEncoder().fit_transform(cats["subtype"])
+        cats = DfLabelEncoder(
+            col_name="subtype",
+            transforming_name="subtype_code",
+            mapping_dir=self.mapping_dir,
+        ).fit_transform(cats)
         cats = cats[["item_category_id", "subtype_code", "type_code"]]
         self.df_item_category = cats
 
@@ -219,8 +233,12 @@ class DataLoader(BaseDataLoader):
                 drop_cols.append(cat)
         items.name2 = items.name2.apply(lambda x: "other" if (x in drop_cols) else x)
         items = items.drop(["type"], axis=1)
-        items.name2 = LabelEncoder().fit_transform(items.name2)
-        items.name3 = LabelEncoder().fit_transform(items.name3)
+        items = DfLabelEncoder(
+            col_name="name2", mapping_dir=self.mapping_dir
+        ).fit_transform(items)
+        items = DfLabelEncoder(
+            col_name="name3", mapping_dir=self.mapping_dir
+        ).fit_transform(items)
 
         items.drop(["item_name", "name1"], axis=1, inplace=True)
         items.head()
