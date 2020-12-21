@@ -12,7 +12,7 @@ def train_lgbm():
     path_to_config = "./configs/lgbm.pb"
     pipeline = Pipeline(path_to_config)
     pipeline.run()
-    features_to_analyze = ["Pclass", "Sex", "Title"]
+    features_to_analyze = ["Sex", "Title"]
     pipeline.analyze_model(features_to_analyze)
 
 
