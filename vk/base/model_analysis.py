@@ -21,17 +21,27 @@ class ModelAnalysis:
     Repeat for all dimensions.
 
     Attributes:
-        data_loader: A data loader object.
-        model_wrapper: A model wrapper object.
-        features_to_analyze: A list of feature names to do the analysis.
-        metric_names: A list of metric names to be computed.
-        output_dir: A string of output directory.
-        pred_col: A string of prediction column (default to "prediction").
-        pred_prob_col: A string of prediction probability column.
+        data_loader:
+            A data loader object.
+        model_wrapper:
+            A model wrapper object.
+        features_to_analyze:
+            A list of feature names to do the analysis.
+        metric_names:
+            A list of metric names to be computed.
+        output_dir:
+            A string of output directory.
+        pred_col:
+            A string of prediction column (default to "prediction").
+        pred_prob_col:
+            A string of prediction probability column.
         need_predict:
             A bool value to tell if method self.model_wrapper.predict is needed.
         need_predict_proba:
             A bool value to tell if method self.model_wrapper.predict_proba is needed.
+        mapping_dict: Dict[str, Dict[str, str]]
+            A dictionary of {feature_name: {encoding_feature_name: raw_feature_name}}
+            to store label encoded feature mappings.
     """
 
     def __init__(
@@ -58,6 +68,7 @@ class ModelAnalysis:
         self.need_predict = any(
             not need_pred_proba for need_pred_proba in need_pred_proba_list
         )
+        self.mapping_dict = self._get_mapping_dict()
 
     def analyze(self):
         preds = self._get_predictions()
@@ -114,7 +125,16 @@ class ModelAnalysis:
         self, feature_name: str, feature_value: Any, df_with_pred: pd.DataFrame
     ) -> Dict[str, Union[str, float]]:
         labels = df_with_pred[self.label_col]
-        res = {feature_name: feature_value, "sample_count": len(df_with_pred)}
+        # For overall or non-encoding features
+        raw_feature_value = self.mapping_dict[feature_name].get(
+            feature_value, feature_value
+        )
+
+        res = {
+            f"encoded_feature_name": feature_value,
+            f"raw_{feature_name}": raw_feature_value,
+            "sample_count": len(df_with_pred),
+        }
         for metric in self.metrics:
             if metric.need_pred_proba:
                 res.update(
@@ -123,6 +143,24 @@ class ModelAnalysis:
             else:
                 res.update(metric.compute_scores(labels, df_with_pred[self.pred_col]))
         return res
+
+    def _get_feature_mapping(self, feature_name):
+        mapping_file_name = os.path.join(
+            self.data_loader.mapping_dir, f"{feature_name}.csv"
+        )
+        if not os.path.isfile(mapping_file_name):
+            # If the is no mapping_file_name, then return and empty dict. This dict
+            # will be later used as an identity dictionary, i.e. no encoding.
+            return {}
+        df = pd.read_csv(mapping_file_name)
+        mapping = {key: val for key, val in zip(df.encoding_value, df.raw_value)}
+        return mapping
+
+    def _get_mapping_dict(self):
+        return {
+            feature: self._get_feature_mapping(feature)
+            for feature in self.features_to_analyze
+        }
 
     def _get_df_pred_csv_path(self):
         return os.path.join(self.output_dir, "prediction.csv")
