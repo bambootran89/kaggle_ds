@@ -44,6 +44,8 @@ class BaseDataLoader(ABC):
         self.val_profile_path = os.path.join(self.preprocessing_dir, "val_profile.html")
         self.sub_profile_path = os.path.join(self.preprocessing_dir, "sub_profile.html")
         self.mapping_dir = os.path.join(self.preprocessing_dir, "feature_mapping")
+        if not os.path.exists(self.mapping_dir):
+            os.makedirs(self.mapping_dir)
 
     def preprocess_if_needed(self):
         """Processes data if necessary.
