@@ -4,6 +4,7 @@ from typing import Any, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
+from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import LabelEncoder, MinMaxScaler
 
@@ -137,7 +138,7 @@ class DfScaleTransformer(BaseDfNoFitTransformer):
         return data
 
 
-class DfLabelEncoder:
+class DfLabelEncoder(TransformerMixin, BaseEstimator):
     """A transfromer similar to LabelEncoder for a column of dataframe with unknown.
 
     Unknown will be added in fit and transform will take care of new item. It gives
