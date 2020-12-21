@@ -24,6 +24,7 @@ class BaseDataLoader(ABC):
         train_profile_path: A string of path to train profile html file.
         val_profile_path: A string of path to val profile html file.
         sub_profile_path: A string of path to submission or test profile html file.
+        mapping_dir: A string of directory to store mapping files.
     """
 
     def __init__(self, config):
@@ -42,6 +43,9 @@ class BaseDataLoader(ABC):
         )
         self.val_profile_path = os.path.join(self.preprocessing_dir, "val_profile.html")
         self.sub_profile_path = os.path.join(self.preprocessing_dir, "sub_profile.html")
+        self.mapping_dir = os.path.join(self.preprocessing_dir, "feature_mapping")
+        if not os.path.exists(self.mapping_dir):
+            os.makedirs(self.mapping_dir)
 
     def preprocess_if_needed(self):
         """Processes data if necessary.

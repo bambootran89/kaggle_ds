@@ -1,3 +1,6 @@
+import os
+import tempfile
+
 import numpy as np
 import pandas as pd
 from qcore.asserts import AssertRaises, assert_eq
@@ -127,3 +130,37 @@ class TestDfMinMaxScaler:
         transformer.fit(df1)
         got = transformer.transform(df2)
         pd.testing.assert_frame_equal(expected_df2, got)
+
+
+class TestDfLabelEncoder:
+    @classmethod
+    def setup_class(cls):
+        cls.data = pd.DataFrame({"a": ["aa", "bb", "zz"]})
+        cls.data_2 = pd.DataFrame({"a": ["aa", "zz", "zz", "yy"]})
+
+    def test_transform(self):
+        clf = transform.DfLabelEncoder(col_name="a")
+        clf.fit(self.data)
+        transformed_data = clf.transform(self.data_2)  # Unknown 0, aa 1, bb 2, zz 3
+        expected_transformed_data = pd.DataFrame(data={"a": [1, 3, 3, 0]})
+        pd.testing.assert_frame_equal(expected_transformed_data, transformed_data)
+
+    def test_with_custom_unknown_name(self):
+        clf = transform.DfLabelEncoder(col_name="a", unknown_name="uu")
+        clf.fit(self.data)
+        transformed_data = clf.transform(self.data_2)  # aa 0, bb 1, uu 2, zz 3
+        expected_transformed_data = pd.DataFrame(data={"a": [0, 3, 3, 2]})
+        pd.testing.assert_frame_equal(expected_transformed_data, transformed_data)
+
+    def test_save_file(self):
+        with tempfile.TemporaryDirectory() as mapping_dir:
+            clf = transform.DfLabelEncoder(col_name="a", mapping_dir=mapping_dir)
+            clf.fit(self.data)
+            expected_df = pd.DataFrame(
+                data={
+                    "encoding_value": [0, 1, 2, 3],
+                    "raw_value": ["Unknown", "aa", "bb", "zz"],
+                }
+            )
+            got_df = pd.read_csv(os.path.join(mapping_dir, "a.csv"))
+            pd.testing.assert_frame_equal(expected_df, got_df)

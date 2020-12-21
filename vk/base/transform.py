@@ -1,8 +1,10 @@
+import os
 from abc import ABC, abstractmethod
 from typing import Any, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
+from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import LabelEncoder, MinMaxScaler
 
@@ -136,48 +138,80 @@ class DfScaleTransformer(BaseDfNoFitTransformer):
         return data
 
 
-class DfLabelEncoder:
-    def __init__(self, col_name: str):
-        """
-        It differs from LabelEncoder by handling new classes and providing a value for
-        it [Unknown]
-        Unknown will be added in fit and transform will take care of new item. It gives
-        unknown class id
-        """
+class DfLabelEncoder(TransformerMixin, BaseEstimator):
+    """A transfromer similar to LabelEncoder for a column of dataframe with unknown.
+
+    Unknown will be added in fit and transform will take care of new item. It gives
+    unknown class id.
+
+    Attributes:
+        col_name:
+            Name of column in the dataframe that needs to be transformed.
+        mapping_dir:
+            If not None, is the directory where the mapping (raw_value, encoding_value)
+            is saved. If None, don't save.
+        mapping_file_name:
+            Filename of the mapping file. If None, assign it to
+            transforming_name + ".csv"
+        unknown_name:
+            Name of the unknown category, default to "Unknown"
+        transforming_name:
+            the transforiming column name. If None, override the self.col_name.
+    """
+
+    def __init__(
+        self,
+        col_name: str,
+        mapping_dir: Optional[str] = None,
+        mapping_file_name: Optional[str] = None,
+        unknown_name: str = "Unknown",
+        transforming_name: Optional[str] = None,
+    ):
         self.label_encoder = LabelEncoder()
         self.col_name = col_name
         self.classes_ = None
+        self.mapping_dir = mapping_dir
+        self.mapping_file_name = mapping_file_name
+        self.unknown_name = unknown_name
+        if transforming_name is None:
+            transforming_name = self.col_name
+        self.transforming_name = (
+            self.col_name if transforming_name is None else transforming_name
+        )
 
     def fit(self, data: pd.DataFrame):
-        """
-        This will fit the encoder for all the unique values and introduce unknown value
-        :param data_list: A list of string
-        :return: self
-        """
-        self.label_encoder = self.label_encoder.fit(
-            list(data[self.col_name]) + ["Unknown"]
-        )
+        """Fits the encoder for all the unique values and introduces unknown value."""
+        unique_labels = list(set(list(data[self.col_name]) + [self.unknown_name]))
+        unique_labels = sorted(str(label) for label in unique_labels)
+        self.label_encoder = self.label_encoder.fit(unique_labels)
         self.classes_ = self.label_encoder.classes_
+        if self.mapping_dir is not None:
+            df = pd.DataFrame(
+                data={
+                    "encoding_value": self.label_encoder.transform(unique_labels),
+                    "raw_value": unique_labels,
+                }
+            )
+            if self.mapping_file_name is None:
+                self.mapping_file_name = self.transforming_name + ".csv"
+
+            csv_file = os.path.join(self.mapping_dir, self.mapping_file_name)
+            df.to_csv(csv_file, index=False)
 
         return self
 
-    def transform(self, data: pd.DataFrame, drop_original: bool = True) -> pd.DataFrame:
-        """
-        This will transform the data_list to id list where the new values get assigned
-        to Unknown class
-        :param data_list:
-        :return:
-        """
+    def transform(self, data: pd.DataFrame) -> pd.DataFrame:
+        """Transforms the data_list to id list. """
+        data = data.copy()
         data_list = data[self.col_name]
         new_data_list = list(data_list)
         for unique_item in np.unique(data_list):
             if unique_item not in self.label_encoder.classes_:
                 new_data_list = [
-                    "Unknown" if x == unique_item else x for x in new_data_list
+                    self.unknown_name if x == unique_item else x for x in new_data_list
                 ]
 
-        col_name = self.col_name if drop_original else self.col_name + "_encoded"
-        data[col_name] = self.label_encoder.transform(new_data_list)
+        data[self.transforming_name] = self.label_encoder.transform(new_data_list)
         return data
 
 
