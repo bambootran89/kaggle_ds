@@ -148,8 +148,6 @@ class LgbmDataLoader(BaseDataLoader):
         self.feature_names = df_test.columns.tolist()
 
     def get_df_pipeline_lgbm(self):
-        # TODO: move label_mapping to base data loader
-        self.mapping_dir = os.path.join(self.preprocessing_dir, "feature_mapping")
         if not os.path.exists(self.mapping_dir):
             os.makedirs(self.mapping_dir)
         return transform.DfPipeline(

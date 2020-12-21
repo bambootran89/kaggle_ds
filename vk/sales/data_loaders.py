@@ -8,7 +8,6 @@ import numpy as np
 import pandas as pd
 from sklearn.preprocessing import LabelEncoder
 
-from vk.base.base import transform
 from vk.base.data_loaders import BaseDataLoader, ModelStackingDataLoader
 from vk.sales import utils
 from vk.utils.dataset import extract_feature_label
