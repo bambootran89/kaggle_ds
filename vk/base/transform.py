@@ -178,8 +178,8 @@ class DfLabelEncoder:
         if self.mapping_dir is not None:
             df = pd.DataFrame(
                 data={
-                    "raw_value": unique_labels,
                     "encoding_value": self.label_encoder.transform(unique_labels),
+                    "raw_value": unique_labels,
                 }
             )
             if self.mapping_file_name is None:

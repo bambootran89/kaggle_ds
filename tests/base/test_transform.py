@@ -158,8 +158,8 @@ class TestDfLabelEncoder:
             clf.fit(self.data)
             expected_df = pd.DataFrame(
                 data={
-                    "raw_value": ["Unknown", "aa", "bb", "zz"],
                     "encoding_value": [0, 1, 2, 3],
+                    "raw_value": ["Unknown", "aa", "bb", "zz"],
                 }
             )
             got_df = pd.read_csv(os.path.join(mapping_dir, "a.csv"))

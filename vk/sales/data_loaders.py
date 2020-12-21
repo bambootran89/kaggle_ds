@@ -1,13 +1,14 @@
+import calendar
 import os
 import re
 import typing
-import calendar
 from itertools import product
 
 import numpy as np
 import pandas as pd
 from sklearn.preprocessing import LabelEncoder
 
+from vk.base.base import transform
 from vk.base.data_loaders import BaseDataLoader, ModelStackingDataLoader
 from vk.sales import utils
 from vk.utils.dataset import extract_feature_label
@@ -242,8 +243,8 @@ class DataLoader(BaseDataLoader):
 
     def _fill_na(self, data: pd.DataFrame) -> pd.DataFrame:
         for col in data.columns:
-            if ('_lag_' in col) & (data[col].isnull().any()):
-                if ('item_cnt' in col):
+            if ("_lag_" in col) & (data[col].isnull().any()):
+                if "item_cnt" in col:
                     data[col].fillna(0, inplace=True)
         return data
 
@@ -541,9 +542,9 @@ class DataLoader(BaseDataLoader):
             return len([1 for i in calendar.monthcalendar(year, month) if i[6] != 0])
 
         # number of weekends
-        data['weekends'] = data['date_block_num'].apply(
-            lambda x: weekends(x)
-        ).astype(np.int8)
+        data["weekends"] = (
+            data["date_block_num"].apply(lambda x: weekends(x)).astype(np.int8)
+        )
         return data
 
     def _add_first_sale_features(self, data: pd.DataFrame) -> pd.DataFrame:
