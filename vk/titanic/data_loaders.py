@@ -109,25 +109,6 @@ def get_df_pipeline():
     )
 
 
-def get_df_pipeline_lgbm():
-    return transform.DfPipeline(
-        transformers=[
-            transform.DfSimpleImputer("Age", missing_values=np.nan, strategy="mean"),
-            transform.DfSimpleImputer(
-                "Embarked", missing_values=np.nan, strategy="most_frequent"
-            ),
-            TitleTransformer(),
-            FamilySizeTransform(),
-            transform.DfDropColumns(
-                columns_to_drop=["Cabin", "Name", "PassengerId", "Ticket"]
-            ),
-            transform.DfLabelEncoder("Sex"),
-            transform.DfLabelEncoder("Embarked"),
-            transform.DfLabelEncoder("Title"),
-        ]
-    )
-
-
 class LgbmDataLoader(BaseDataLoader):
     def __init__(self, config):
         super(LgbmDataLoader, self).__init__(config)
@@ -148,7 +129,7 @@ class LgbmDataLoader(BaseDataLoader):
         df_train = pd.read_csv(train_csv_path)
         df_test = pd.read_csv(test_csv_path)
 
-        df_pipeline = get_df_pipeline_lgbm()
+        df_pipeline = self.get_df_pipeline_lgbm()
         df_train = df_pipeline.fit_transform(df_train)
         df_test = df_pipeline.transform(df_test)
         for col in self.categorical_features:
@@ -165,6 +146,30 @@ class LgbmDataLoader(BaseDataLoader):
         val.to_csv(self.processed_val_path, index=False)
         df_test.to_csv(self.processed_sub_path, index=False)
         self.feature_names = df_test.columns.tolist()
+
+    def get_df_pipeline_lgbm(self):
+        # TODO: move label_mapping to base data loader
+        self.mapping_dir = os.path.join(self.preprocessing_dir, "feature_mapping")
+        if not os.path.exists(self.mapping_dir):
+            os.makedirs(self.mapping_dir)
+        return transform.DfPipeline(
+            transformers=[
+                transform.DfSimpleImputer(
+                    "Age", missing_values=np.nan, strategy="mean"
+                ),
+                transform.DfSimpleImputer(
+                    "Embarked", missing_values=np.nan, strategy="most_frequent"
+                ),
+                TitleTransformer(),
+                FamilySizeTransform(),
+                transform.DfDropColumns(
+                    columns_to_drop=["Cabin", "Name", "PassengerId", "Ticket"]
+                ),
+                transform.DfLabelEncoder("Sex", mapping_dir=self.mapping_dir),
+                transform.DfLabelEncoder("Embarked", mapping_dir=self.mapping_dir),
+                transform.DfLabelEncoder("Title", mapping_dir=self.mapping_dir),
+            ]
+        )
 
     def get_train_ds(self, train_full: bool = False):
         if not train_full:

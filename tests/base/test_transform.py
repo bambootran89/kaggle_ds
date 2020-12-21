@@ -133,7 +133,6 @@ class TestDfMinMaxScaler:
 
 
 class TestDfLabelEncoder:
-    # TODO: use pytest setup
     @classmethod
     def setup_class(cls):
         cls.data = pd.DataFrame({"a": ["aa", "bb", "zz"]})
