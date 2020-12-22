@@ -45,6 +45,7 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
         self.full_data = self._add_topup_features(self.full_data)
         self.full_data = self._add_lowbalance_features(self.full_data)
         self.full_data = self._add_suggest_features(self.full_data)
+        self.full_data = self.full_data.replace([np.inf, -np.inf], np.nan)
         self.full_data = self._fill_na(self.full_data)
 
     def _initialize_data(self) -> pd.DataFrame:
