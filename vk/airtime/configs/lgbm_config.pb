@@ -2,7 +2,8 @@ config_name: "lgbm"
 data_loader {
     name: "vk.airtime.data_loaders.BaseAirtimeCreditDataLoader"
     data_dir: "data"
-    force_preprocess: false
+    force_preprocess: true
+    gen_profiling: true
 }
 model_wrapper {
     name: "vk.airtime.model_wrappers.LGBMModelWrapper"
@@ -16,7 +17,7 @@ trainer {
     name: "vk.base.trainers.LgbmTrainer"
     lgbm_params {
         verbose: true
-        early_stopping_rounds: 200
+        early_stopping_rounds: 50
     }
 }
 metrics: "auc"
