@@ -1,7 +1,7 @@
 import os
 
 import pandas as pd
-from sklearn.metrics import confusion_matrix, f1_score, roc_auc_score
+from sklearn.metrics import f1_score, roc_auc_score
 
 from vk.base.pipelines import BasePipeline
 from vk.utils.logger import logger
@@ -16,30 +16,6 @@ class Pipeline(BasePipeline):
         )
         sample_submission["is_attributed"] = preds
         return sample_submission
-
-    def _analysis_error(self):
-        feature, true_labels = self.data_loader.get_feature_and_label_val()
-        preds = self.model_wrapper.predict_ds(feature)
-
-        analysis_error_dir = self.exp_manager.create_analysis_error_dir()
-        if not os.path.exists(analysis_error_dir):
-            os.mkdir(analysis_error_dir)
-        df = covert_to_dataframe(feature)
-        df["true_labels"] = true_labels
-        df["preds"] = preds
-        # Save auc of each feature
-        logger.info(f"Saving file auc score for each feature")
-        for i in ["app", "device", "os", "channel"]:
-            auc_df = auc_calculation_features(df, i).reset_index(drop=True)
-            csv_file = os.path.join(os.path.join(analysis_error_dir, f"{i}_auc.csv"))
-            auc_df.to_csv(csv_file, index=False)
-
-        threshold, f1 = get_threshhold_f1(preds, true_labels)
-        logger.info("Threshold: {}, f1_score: {}".format(threshold, f1))
-        preds = (preds >= threshold) * 1
-        cnf_matrix = confusion_matrix(true_labels, preds, normalize="true")
-        logger.info("Confusion matrix:")
-        logger.info(cnf_matrix)
 
 
 def covert_to_dataframe(feature):
