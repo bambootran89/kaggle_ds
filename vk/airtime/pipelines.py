@@ -7,7 +7,3 @@ class Pipeline(BasePipeline):
 
     def _create_submission_df(self):
         pass
-
-    def _analysis_error(self):
-        # TODO: write analysis error function
-        pass

@@ -6,9 +6,8 @@ from vk.base.data_loaders import BaseDataLoader, ModelStackingDataLoader
 from vk.base.experiment_manager import ExperimentManger, TuningExpManager
 from vk.base.model_analysis import ModelAnalysis
 from vk.base.trainers import BaseTrainer
-from vk.utils import factory, utils
+from vk.utils import factory
 from vk.utils.config import process_config_pb
-from vk.utils.dataset import extract_feature_label
 from vk.utils.logger import logger
 
 
@@ -32,13 +31,13 @@ class BasePipeline(ABC):
         logger.info(f"Running pipeline with config {path_to_config}")
         logger.info("=" * 80)
         self.path_to_config = path_to_config
+        self.exp_manager = ExperimentManger(path_to_config)
         self.config = process_config_pb(path_to_config)
         self.data_loader = self._get_data_loader()
         self.data_loader.preprocess_if_needed()
         assert self.data_loader.label_col is not None, "label_col must be specified"
         self._get_model_wrapper()
         self.trainer = self._get_trainer()
-        self.exp_manager = ExperimentManger(path_to_config)
 
     @classmethod
     def init_from_model_path(cls, model_path: str):
@@ -72,17 +71,6 @@ class BasePipeline(ABC):
 
     def get_most_recent_run_dir(self):
         self.exp_manager.get_most_recent_run_dir()
-
-    # TODO: deprecate this method
-    def feature_val_ds(self, exp_name, file_name):
-        model_path = utils.get_model_path(self.model_wrapper.name, exp_name, file_name)
-        self.load_model(model_path)
-        logger.info(f"Load model successfully at {model_path}")
-        val_ds = self.data_loader.get_val_ds()
-        val_label = self.data_loader.label_col
-        feature, true_labels = extract_feature_label(val_ds, val_label)
-        pred_labels = self.model_wrapper.predict_ds(feature)
-        return feature, true_labels, pred_labels
 
     def create_submission(self):
         logger.info("Creating submission file ...")
@@ -123,12 +111,10 @@ class BasePipeline(ABC):
             self.model_wrapper, self.data_loader, self.config
         )
 
-    # TODO: remove abstracmetod, raise NotImplemetedError instead. This way
     # the dummy method does not need to be specified in the subclasses.
     # Of course, the end subclass needs to define this method explicitly.
-    @abstractmethod
     def _create_submission_df(self):
-        pass
+        raise NotImplementedError
 
     def _get_data_loader(self) -> BaseDataLoader:
         return factory.create(self.config.data_loader.name)(self.config)
