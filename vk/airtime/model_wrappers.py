@@ -15,3 +15,8 @@ class ModelWrapper(model_wrappers.BaseModelWrapper):
 class LGBMModelWrapper(ModelWrapper, model_wrappers.LgbmClassifierModelWrapper):
     def predict(self, dataset):
         return self.model.predict_proba(dataset)[:, 1]
+
+
+class XGBoostModelWrapper(ModelWrapper, model_wrappers.XGBClassifierModelWrapper):
+    def predict(self, dataset):
+        return self.model.predict_proba(dataset)[:, 1]
