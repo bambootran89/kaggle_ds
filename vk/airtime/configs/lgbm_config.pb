@@ -21,3 +21,4 @@ trainer {
     }
 }
 metrics: "auc"
+metrics_to_analyze: "max_f1"

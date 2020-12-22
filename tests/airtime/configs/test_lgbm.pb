@@ -16,3 +16,4 @@ trainer {
     name: "vk.base.trainers.LgbmTrainer"
 }
 metrics: "auc"
+metrics_to_analyze: "max_f1"
