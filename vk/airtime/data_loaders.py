@@ -11,7 +11,7 @@ from tqdm import tqdm
 from vk.base.data_loaders import BaseDataLoader
 from vk.utils.dataset import extract_feature_label
 from vk.utils.logger import logger
-from vk.utils.utils import reduce_df_mem_usage
+from vk.utils.utils import apply_numpy_function, reduce_df_mem_usage
 
 AIRTIME_LOAD = "airtime_load.csv"
 LOWBALANCE = "lowbalance.csv"
@@ -45,8 +45,10 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
         self.full_data = self._add_topup_features(self.full_data)
         self.full_data = self._add_lowbalance_features(self.full_data)
         self.full_data = self._add_suggest_features(self.full_data)
+        # replace inf by nan
         self.full_data = self.full_data.replace([np.inf, -np.inf], np.nan)
-        self.full_data = self._fill_na(self.full_data)
+        # replace nan by 0
+        self.full_data = self.full_data.fillna(0)
 
     def _initialize_data(self) -> pd.DataFrame:
         logger.info("Initialize data...")
@@ -90,42 +92,18 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
         data.drop(["is_lowbalance", "C2"], inplace=True, axis=1)
         return data.drop_duplicates()
 
-    @staticmethod
-    def _apply_numpy_function(x: np.ndarray, function_name: str):
-        """
-        Apply numpy function on an array.
-
-        Attributes:
-            x: np.array
-                A numpy array
-            function_name: str
-                A string of numpy function. e.g: mean, sum, var
-        """
-        x_notnan = x[~np.isnan(x)]
-        if len(x_notnan) == 0:
-            return np.nan
-        elif function_name == "nunique":
-            return len(np.unique(x_notnan))
-        elif function_name == "count":
-            return len(x_notnan)
-        return getattr(np, function_name)(x_notnan)
-
-    @staticmethod
-    def _fill_na(data: pd.DataFrame):
-        return data.fillna(0)
-
     def _add_lag_features_by_month(
         self, data: pd.DataFrame, lags: List[int], cols: List[str]
     ) -> pd.DataFrame:
         """
-        Add month lag features.
+        Adds month lag features.
 
-        Attributes:
-            data: pd.DataFrame
+        Args:
+            data:
                 A DataFrame contains features need to add month lag.
-            lags: List[int]
+            lags:
                 A list of lag values to shift features.
-            cols: List[str]
+            cols:
                 A list of column feature names to be shifted.
         """
         for col in cols:
@@ -147,21 +125,21 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
         source_df: Union[pd.DataFrame, None] = None,
     ):
         """
-        Create features and add month lag features base on it.
+        Creates features and add month lag features base on it.
 
-        Attributes:
-            data: pd.DataFrame
-                A DataFrame will contain extracted features
-            source_col: str
-                A column feature name to be computed
-            feature_types: List[str]
-                A list of feature types to be computed
+        Args:
+            data:
+                A DataFrame will contain extracted features.
+            source_col:
+                A column feature name to be computed.
+            feature_types:
+                A list of feature types to be computed.
                 e.g: count, mean, sum,..
-            feature_name_prefix: str
-                A string to be prefix of extracted feature names
-            lags: List[int]
+            feature_name_prefix:
+                A string to be prefix of extracted feature names.
+            lags:
                 A list of lag values to shift features.
-            source_df: Union[pd.DataFrame, None] = None
+            source_df:
                 A DataFrame to compute features. If source_df=None,
                 features will be computed base on param data.
         """
@@ -191,16 +169,16 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
         source_df: Union[pd.DataFrame, None] = None,
     ) -> pd.DataFrame:
         """
-        Group data by MSISDN and add rolling or expanding features.
+        Groups data by MSISDN and adds rolling or expanding features.
 
-        Attributes:
-            data: pd.DataFrame
-                A DataFrame will contain extracted features
-            source_col: str
-                A column feature name to be computed
-            rolling_func: Callable
-                A function (rolling or expanding) which will be applied on
-            source_df: Union[pd.DataFrame, None] = None
+        Args:
+            data:
+                A DataFrame will contain extracted features.
+            source_col:
+                A column feature name to be computed.
+            rolling_func:
+                A function (rolling or expanding) which will be applied on.
+            source_df:
                 A DataFrame to compute features. If source_df=None,
                 features will be computed base on param data.
         """
@@ -230,21 +208,22 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
         source_df: Union[pd.DataFrame, None] = None,
     ) -> pd.DataFrame:
         """
-        Add rolling features
+        Split data into datetime aggregated window and applies a list of
+        defined functions to non-NaN observations inside the window.
 
-        Attributes:
-            data: pd.DataFrame
-                A DataFrame will contain extracted features
-            source_col: str
-                A column feature name to be computed
-            feature_types: List[str]
-                A list of feature types to be computed
+        Args:
+            data:
+                A DataFrame will contain extracted features.
+            source_col:
+                A column feature name to be computed.
+            feature_types:
+                A list of feature types to be computed.
                 e.g: count, mean, sum,..
-            feature_name_prefix: str
-                A string to be prefix of extracted feature names
-            num_days_before: int
-                A integer number define number of days will be rolled
-            source_df: Union[pd.DataFrame, None] = None
+            feature_name_prefix:
+                A string to be prefix of extracted feature names.
+            num_days_before:
+                A integer number define number of days will be rolled.
+            source_df:
                 A DataFrame to compute features. If source_df=None,
                 features will be computed base on param data.
         """
@@ -256,9 +235,7 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
                 # without current row (avoid data leakage)
                 result[
                     f"{feature_name_prefix}_{ft}_last_{num_days_before}_days"
-                ] = rol.apply(
-                    lambda x: self._apply_numpy_function(x[:-1], ft), raw=True
-                )
+                ] = rol.apply(lambda x: apply_numpy_function(x[:-1], ft), raw=True)
             result = result.reset_index()
             return result
 
@@ -273,19 +250,20 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
         source_df: Union[pd.DataFrame, None] = None,
     ) -> pd.DataFrame:
         """
-        Add expanding(cumulative) features
+        Provides expanding transformations and applies a list of
+        defined functions to non-NaN observations inside the window.
 
-        Attributes:
-            data: pd.DataFrame
-                A DataFrame will contain extracted features
-            source_col: str
-                A column feature name to be computed
-            feature_types: List[str]
-                A list of feature types to be computed
+        Args:
+            data:
+                A DataFrame will contain extracted features.
+            source_col:
+                A column feature name to be computed.
+            feature_types:
+                A list of feature types to be computed.
                 e.g: count, mean, sum,..
-            feature_name_prefix: str
-                A string to be prefix of extracted feature names
-            source_df: Union[pd.DataFrame, None] = None
+            feature_name_prefix:
+                A string to be prefix of extracted feature names.
+            source_df:
                 A DataFrame to compute features. If source_df=None,
                 features will be computed base on data.
         """
@@ -296,7 +274,7 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
             for ft in feature_types:
                 # without current row (avoid data leakage)
                 result[f"{feature_name_prefix}_cum{ft}"] = rol.apply(
-                    lambda x: self._apply_numpy_function(x[:-1], ft), raw=True
+                    lambda x: apply_numpy_function(x[:-1], ft), raw=True
                 )
             result = result.reset_index()
             return result
@@ -311,16 +289,16 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
         source_df: Union[pd.DataFrame, None] = None,
     ) -> pd.DataFrame:
         """
-        Add common features for revenue, top_up, airtime_load.
+        Adds common features for revenue, top_up, airtime_load.
 
-        Attributes:
-            data: pd.DataFrame
-                A DataFrame will contain extracted features
-            source_col: str
-                A column feature name to be computed
-            feature_name_prefix: str
-                A string to be prefix of extracted feature names
-            source_df: Union[pd.DataFrame, None] = None
+        Args:
+            data:
+                A DataFrame will contain extracted features.
+            source_col:
+                A column feature name to be computed.
+            feature_name_prefix:
+                A string to be prefix of extracted feature names.
+            source_df:
                 A DataFrame to compute features. If source_df=None,
                 features will be computed base on data.
         """
