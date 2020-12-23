@@ -1,6 +1,7 @@
 import os
 
 import pandas as pd
+
 from vk.utils.logger import logger
 
 AIRTIME_LOAD = "airtime_load.csv"
@@ -22,6 +23,7 @@ class TinyDataset:
     def run(self):
         member_log = self._process_member_log()
         suggest_data = self._process_suggested_data(member_log)
+        self._process_msc(suggest_data)
         self._process_data(suggest_data)
 
     @staticmethod
@@ -56,15 +58,25 @@ class TinyDataset:
             (member_log["DEBT_CREDIT"] != 0) | (member_log["DEBT_FEE"] != 0)
         ]
         # drop bad-loan users from suggestion data
-        suggest_data = suggest_data[~suggest_data[
-            "MSISDN"].isin(member_log["MSISDN"])
-        ]
+        suggest_data = suggest_data[~suggest_data["MSISDN"].isin(member_log["MSISDN"])]
         suggest_data = suggest_data.sample(n=self.num_record, random_state=42)
         self._write_csv(suggest_data, os.path.join(self.output_dir, SUGGESTED_DATA))
         return suggest_data
 
+    def _process_msc(self, suggest_data):
+        logger.info(f"Processing {MSC}...")
+        msc = self._read_csv(os.path.join(self.input_dir, MSC))
+        msc = msc.drop_duplicates("A_SUBS", keep="last")
+        msc = msc[msc["A_SUBS"].isin(suggest_data["MSISDN"])]
+        msc = (
+            msc.groupby("A_SUBS")
+            .sample(n=10, random_state=42, replace=True)
+            .drop_duplicates()
+        )
+        self._write_csv(msc, os.path.join(self.output_dir, MSC))
+
     def _process_data(self, suggest_data):
-        files = [MSC, LOWBALANCE, REVENUE, SUBSCRIBER, TOPUP, AIRTIME_LOAD]
+        files = [LOWBALANCE, REVENUE, SUBSCRIBER, TOPUP, AIRTIME_LOAD]
         for i in range(len(files)):
             logger.info(f"Processing {files[i]}...")
             df = self._read_csv(os.path.join(self.input_dir, files[i]))

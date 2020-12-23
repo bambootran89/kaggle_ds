@@ -16,3 +16,5 @@ flake8_mypy_pytest:
     - flake8 ./vk ./tests  # see configs in /.flake8
     - mypy ./vk ./tests # see configs in /mypy.ini
     - pytest -s .
+  tags:
+    - gitlab-runner
