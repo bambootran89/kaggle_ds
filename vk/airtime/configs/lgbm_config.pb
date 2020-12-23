@@ -6,7 +6,7 @@ data_loader {
     gen_profiling: true
 }
 model_wrapper {
-    name: "vk.airtime.model_wrappers.LGBMModelWrapper"
+    name: "vk.base.model_wrappers.LgbmClassifierModelWrapper"
     lgbm_params {
         objective: "binary"
         learning_rate: 0.01

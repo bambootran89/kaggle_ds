@@ -166,3 +166,23 @@ def preview_file(filename: str) -> None:
 
 def hash_str(s: str, num_hash_buckets: int) -> int:
     return int(hashlib.sha256(s.encode("utf-8")).hexdigest(), 16) % num_hash_buckets
+
+
+def apply_numpy_function(x: np.ndarray, function_name: str):
+    """
+    Applies a function to non-NaN observations of an 1-D array.
+
+    Args:
+        x:
+            A numpy array.
+        function_name:
+            A string of numpy function. e.g: mean, sum, var...
+    """
+    x_notnan = x[~np.isnan(x)]
+    if len(x_notnan) == 0:
+        return np.nan
+    elif function_name == "nunique":
+        return len(np.unique(x_notnan))
+    elif function_name == "count":
+        return len(x_notnan)
+    return getattr(np, function_name)(x_notnan)
