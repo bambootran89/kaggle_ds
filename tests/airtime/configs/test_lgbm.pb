@@ -5,7 +5,7 @@ data_loader {
     force_preprocess: false
 }
 model_wrapper {
-    name: "vk.airtime.model_wrappers.LGBMModelWrapper"
+    name: "vk.base.model_wrappers.LgbmClassifierModelWrapper"
     lgbm_params {
         objective: "binary"
         learning_rate: 0.1

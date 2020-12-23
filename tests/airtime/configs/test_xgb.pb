@@ -5,7 +5,7 @@ data_loader {
     force_preprocess: false
 }
 model_wrapper {
-    name: "vk.airtime.model_wrappers.XGBoostModelWrapper"
+    name: "vk.base.model_wrappers.XGBClassifierModelWrapper"
     xgb_params {
         objective: "binary:logistic"
         learning_rate: 0.1
