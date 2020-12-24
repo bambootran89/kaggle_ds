@@ -131,7 +131,7 @@ class ModelAnalysis:
         )
 
         res = {
-            f"encoded_feature_name": feature_value,
+            f"encoded_{feature_name}": feature_value,
             f"raw_{feature_name}": raw_feature_value,
             "sample_count": len(df_with_pred),
         }
