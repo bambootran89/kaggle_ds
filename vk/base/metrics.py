@@ -98,8 +98,8 @@ class RocAreaUnderTheCurve(BaseMetric):
             res = sk_metrics.roc_auc_score(labels, preds)
         except ValueError as error_message:
             if (
-                "Only one class present in y_true. ROC AUC score is not defined in that case."
-                in repr(error_message)
+                "Only one class present in y_true. "
+                "ROC AUC score is not defined in that case." in repr(error_message)
             ):
                 res = np.NaN
             else:
