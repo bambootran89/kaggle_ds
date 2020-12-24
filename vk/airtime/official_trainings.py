@@ -17,6 +17,11 @@ def train_xgb():
     pipeline.analyze_model(analyzed_features)
 
 
+# TODO: create a ServingDataPipeline
+def train_serving_lgbm():
+    pass
+
+
 if __name__ == "__main__":
     train_lgbm()
     # train_xgb(
