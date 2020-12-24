@@ -1,4 +1,4 @@
-image: "python:3.7"
+image: "registry.vnpt.vn:5000/python/python:3.7"
 
 before_script:
   - apt-get update && apt-get install -y protobuf-compiler
