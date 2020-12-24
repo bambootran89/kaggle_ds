@@ -96,12 +96,6 @@ class BaseDataLoader(ABC):
         """Gets submission dataset."""
         pass
 
-    # TODO: depricate after analyze error is deprecated (in favor of analyze_model)
-    @abstractmethod
-    def get_feature_and_label_val(self):
-        """Splits feature and label of validation data to analysis error"""
-        pass
-
 
 class ModelStackingDataLoader(BaseDataLoader):
     def __init__(self, config):

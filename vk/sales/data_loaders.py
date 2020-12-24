@@ -11,7 +11,6 @@ from sklearn.preprocessing import LabelEncoder
 from vk.base.data_loaders import BaseDataLoader, ModelStackingDataLoader
 from vk.base.transform import DfLabelEncoder
 from vk.sales import utils
-from vk.utils.dataset import extract_feature_label
 from vk.utils.logger import logger
 from vk.utils.utils import reduce_df_mem_usage
 
@@ -60,11 +59,6 @@ class DataLoader(BaseDataLoader):
         )
         val_ds[self.label_col] = val_ds[self.label_col].astype(np.float32)
         return val_ds
-
-    def get_feature_and_label_val(self):
-        val_df = self.get_val_ds()
-        feature, true_label = extract_feature_label(val_df, self.label_col)
-        return feature, true_label
 
     def get_sub_ds(self) -> pd.DataFrame:
         return reduce_df_mem_usage(
