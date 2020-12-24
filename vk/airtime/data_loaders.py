@@ -9,7 +9,6 @@ from pandarallel import pandarallel
 from tqdm import tqdm
 
 from vk.base.data_loaders import BaseDataLoader
-from vk.utils.dataset import extract_feature_label
 from vk.utils.logger import logger
 from vk.utils.utils import apply_numpy_function, reduce_df_mem_usage
 
@@ -633,11 +632,3 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
 
     def get_sub_ds(self) -> pd.DataFrame:
         return reduce_df_mem_usage(pd.read_csv(self.processed_sub_path))
-
-    def get_feature_and_label_val(self):
-        feature, true_label = extract_feature_label(self.get_val_ds(), self.label_col)
-        return feature, true_label
-
-    def get_feature_and_label_sub(self):
-        feature, true_label = extract_feature_label(self.get_sub_ds(), self.label_col)
-        return feature, true_label
