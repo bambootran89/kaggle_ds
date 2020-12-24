@@ -69,6 +69,10 @@ class ModelAnalysis:
             not need_pred_proba for need_pred_proba in need_pred_proba_list
         )
         self.mapping_dict = self._get_mapping_dict()
+        # A bool value to determine when to print the overall scores. This is set to
+        # True at initialization, then to False right after printing the first overall
+        # scores.
+        self._show_overall_flag = True
 
     def analyze(self):
         preds = self._get_predictions()
@@ -107,9 +111,11 @@ class ModelAnalysis:
             for feature_value, group in df_with_pred.groupby(feature_name)
         ]
         # add overall score
-        list_of_group_dicts.append(
-            self._get_metric_dict(feature_name, "OVERALL", df_with_pred)
-        )
+        overall_scores = self._get_metric_dict(feature_name, "OVERALL", df_with_pred)
+        list_of_group_dicts.append(overall_scores)
+        if self._show_overall_flag:
+            self._show_overall_scores(overall_scores)
+            self._show_overall_flag = False
 
         df_group = pd.DataFrame(list_of_group_dicts).sort_values(
             by=self.metrics[0].score_names[0],
@@ -167,6 +173,14 @@ class ModelAnalysis:
 
     def _get_df_feature_metric_csv_path(self, col):
         return os.path.join(self.output_dir, col + ".csv")
+
+    def _show_overall_scores(self, overall_scores: Dict[str, Any]) -> None:
+        logger.info("=" * 20 + " OVERALL SCORES: " + "=" * 20)
+        logger.info("{:<20}: {}".format("Num samples", overall_scores["sample_count"]))
+        for key, val in overall_scores.items():
+            if val == "OVERALL" or key == "sample_count":
+                continue
+            logger.info("{:<20}: {}".format(key, val))
 
 
 def _get_metrics(metric_names: List[str]) -> List[BaseMetric]:
