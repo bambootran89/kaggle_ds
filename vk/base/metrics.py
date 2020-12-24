@@ -89,9 +89,22 @@ class RocAreaUnderTheCurve(BaseMetric):
     name = "roc_auc"
     score_names = ["roc_auc"]
     is_higher_better = True
+    need_pred_proba = True
 
     def _compute_scores(self, labels: Collection, preds: Collection) -> List[float]:
-        return [sk_metrics.roc_auc_score(labels, preds)]
+        # In some small groups of samples, labels might be all 0 or 1, which might cause
+        # ValueError when computing ROC AUC.
+        try:
+            res = sk_metrics.roc_auc_score(labels, preds)
+        except ValueError as error_message:
+            if (
+                "Only one class present in y_true. "
+                "ROC AUC score is not defined in that case." in repr(error_message)
+            ):
+                res = np.NaN
+            else:
+                raise ValueError(error_message)
+        return [res]
 
 
 class F1Score(BaseMetric):

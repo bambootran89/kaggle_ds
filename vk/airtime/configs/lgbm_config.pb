@@ -22,3 +22,4 @@ trainer {
 }
 metrics: "auc"
 metrics_to_analyze: "max_f1"
+metrics_to_analyze: "roc_auc"
