@@ -15,3 +15,8 @@ def test_train_xgb():
     pipeline.run()
     analyzed_features = ["ung", "lowbalance_count_last_14_days"]
     pipeline.analyze_model(analyzed_features)
+
+
+# TODO: create test case of ServingDataPipeline
+def test_train_serving_lgbm():
+    pass

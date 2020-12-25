@@ -1,7 +1,7 @@
 import os
 import time
 from datetime import timedelta
-from typing import Callable, List, Union
+from typing import Callable, Dict, List, Union
 
 import numpy as np
 import pandas as pd
@@ -12,6 +12,7 @@ from vk.base.data_loaders import BaseDataLoader
 from vk.utils.logger import logger
 from vk.utils.utils import apply_numpy_function, reduce_df_mem_usage
 
+# TODO: move data name to dataloader class
 AIRTIME_LOAD = "airtime_load.csv"
 LOWBALANCE = "lowbalance.csv"
 MEMBER_LOG = "member_log.csv"
@@ -49,11 +50,14 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
         # replace nan by 0
         self.full_data = self.full_data.fillna(0)
 
+    def _load_data(self, data_name: str) -> pd.DataFrame:
+        return pd.read_csv(os.path.join(self.data_dir, data_name))
+
     def _initialize_data(self) -> pd.DataFrame:
         logger.info("Initialize data...")
-        suggest = pd.read_csv(os.path.join(self.data_dir, SUGGESTED_DATA))
-        lowbalance = pd.read_csv(os.path.join(self.data_dir, LOWBALANCE))
-        member_log = pd.read_csv(os.path.join(self.data_dir, MEMBER_LOG))
+        suggest = self._load_data(SUGGESTED_DATA)
+        lowbalance = self._load_data(LOWBALANCE)
+        member_log = self._load_data(MEMBER_LOG)
         # Time format
         suggest["TIME"] = pd.to_datetime(suggest["TIME"])
         lowbalance["TIME"] = pd.to_datetime(lowbalance["TIME"])
@@ -381,7 +385,7 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
 
     def _add_credit_amount_features(self, data: pd.DataFrame) -> pd.DataFrame:
         # read data
-        airtime = pd.read_csv(os.path.join(self.data_dir, AIRTIME_LOAD))
+        airtime = self._load_data(AIRTIME_LOAD)
         airtime = airtime[airtime["MSISDN"].isin(data["MSISDN"])]
         airtime["TIME"] = pd.to_datetime(airtime["TIME"])
         airtime["month_block"] = airtime["TIME"].dt.to_period("M")
@@ -414,7 +418,7 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
 
     def _add_suggest_features(self, data: pd.DataFrame) -> pd.DataFrame:
         # read data
-        suggest = pd.read_csv(os.path.join(self.data_dir, SUGGESTED_DATA))
+        suggest = self._load_data(SUGGESTED_DATA)
         suggest = suggest[suggest["MSISDN"].isin(data["MSISDN"])]
         suggest = suggest[self.main_cols + ["status"]]
         suggest["TIME"] = pd.to_datetime(suggest["TIME"])
@@ -452,7 +456,7 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
         return data
 
     def _add_lowbalance_features(self, data: pd.DataFrame) -> pd.DataFrame:
-        lowbalance = pd.read_csv(os.path.join(self.data_dir, LOWBALANCE))
+        lowbalance = self._load_data(LOWBALANCE)
         lowbalance = lowbalance[lowbalance["MSISDN"].isin(data["MSISDN"])]
         lowbalance["TIME"] = pd.to_datetime(lowbalance["TIME"])
         lowbalance = lowbalance.drop_duplicates(subset=self.main_cols)
@@ -512,7 +516,7 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
         return data
 
     def _add_topup_features(self, data: pd.DataFrame) -> pd.DataFrame:
-        topup = pd.read_csv(os.path.join(self.data_dir, TOPUP))
+        topup = self._load_data(TOPUP)
         topup = topup[topup["MSISDN"].isin(data["MSISDN"])]
         topup = topup[topup["TIME"].str.contains("-")][["MSISDN", "C2", "C3", "TIME"]]
         topup["TIME"] = pd.to_datetime(topup["TIME"])
@@ -559,7 +563,7 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
         return data
 
     def _add_revenue_features(self, data: pd.DataFrame) -> pd.DataFrame:
-        revenue = pd.read_csv(os.path.join(self.data_dir, REVENUE))
+        revenue = self._load_data(REVENUE)
         revenue = revenue[revenue["MSISDN"].isin(data["MSISDN"])]
         revenue["TIME"] = pd.to_datetime(revenue["TIME"], format="%Y%m%d")
         revenue = revenue[revenue["C2"] != 0]
@@ -632,3 +636,22 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
 
     def get_sub_ds(self) -> pd.DataFrame:
         return reduce_df_mem_usage(pd.read_csv(self.processed_sub_path))
+
+
+class ServingDataLoader(BaseAirtimeCreditDataLoader):
+    """
+    Data Loader takes data as the input.
+
+    Attributions:
+        input_data_dict:
+            A dictionary of input pandas dataframes. Data will
+            be loaded by corresponding key of input_data_dict.
+    """
+
+    def __init__(self, config, input_data_dict: Dict[str, pd.DataFrame]):
+        super(BaseAirtimeCreditDataLoader, self).__init__(config)
+        self.input_data = input_data_dict
+
+    def _load_data(self, data_name: str) -> pd.DataFrame:
+        # TODO: get data by corresponding keys of self.input_data_dict.
+        pass
