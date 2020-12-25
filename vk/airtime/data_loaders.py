@@ -8,19 +8,11 @@ import pandas as pd
 from pandarallel import pandarallel
 from tqdm import tqdm
 
+from vk.airtime.utils import DataName
 from vk.base.data_loaders import BaseDataLoader
 from vk.utils.logger import logger
 from vk.utils.utils import apply_numpy_function, reduce_df_mem_usage
 
-# TODO: move data name to dataloader class
-AIRTIME_LOAD = "airtime_load.csv"
-LOWBALANCE = "lowbalance.csv"
-MEMBER_LOG = "member_log.csv"
-MSC = "msc.csv"
-REVENUE = "revenue.csv"
-SUBSCRIBER = "subscriber.csv"
-TOPUP = "topup.csv"
-SUGGESTED_DATA = "suggested_data.csv"
 tqdm.pandas()
 pandarallel.initialize(progress_bar=True, use_memory_fs=True)
 
@@ -51,13 +43,13 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
         self.full_data = self.full_data.fillna(0)
 
     def _load_data(self, data_name: str) -> pd.DataFrame:
-        return pd.read_csv(os.path.join(self.data_dir, data_name))
+        return pd.read_csv(os.path.join(self.data_dir, f"{data_name}.csv"))
 
     def _initialize_data(self) -> pd.DataFrame:
         logger.info("Initialize data...")
-        suggest = self._load_data(SUGGESTED_DATA)
-        lowbalance = self._load_data(LOWBALANCE)
-        member_log = self._load_data(MEMBER_LOG)
+        suggest = self._load_data(DataName.SUGGESTED)
+        lowbalance = self._load_data(DataName.LOWBALANCE)
+        member_log = self._load_data(DataName.MEMBER_LOG)
         # Time format
         suggest["TIME"] = pd.to_datetime(suggest["TIME"])
         lowbalance["TIME"] = pd.to_datetime(lowbalance["TIME"])
@@ -385,7 +377,7 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
 
     def _add_credit_amount_features(self, data: pd.DataFrame) -> pd.DataFrame:
         # read data
-        airtime = self._load_data(AIRTIME_LOAD)
+        airtime = self._load_data(DataName.AIRTIME_LOAD)
         airtime = airtime[airtime["MSISDN"].isin(data["MSISDN"])]
         airtime["TIME"] = pd.to_datetime(airtime["TIME"])
         airtime["month_block"] = airtime["TIME"].dt.to_period("M")
@@ -418,7 +410,7 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
 
     def _add_suggest_features(self, data: pd.DataFrame) -> pd.DataFrame:
         # read data
-        suggest = self._load_data(SUGGESTED_DATA)
+        suggest = self._load_data(DataName.SUGGESTED)
         suggest = suggest[suggest["MSISDN"].isin(data["MSISDN"])]
         suggest = suggest[self.main_cols + ["status"]]
         suggest["TIME"] = pd.to_datetime(suggest["TIME"])
@@ -456,7 +448,7 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
         return data
 
     def _add_lowbalance_features(self, data: pd.DataFrame) -> pd.DataFrame:
-        lowbalance = self._load_data(LOWBALANCE)
+        lowbalance = self._load_data(DataName.LOWBALANCE)
         lowbalance = lowbalance[lowbalance["MSISDN"].isin(data["MSISDN"])]
         lowbalance["TIME"] = pd.to_datetime(lowbalance["TIME"])
         lowbalance = lowbalance.drop_duplicates(subset=self.main_cols)
@@ -516,7 +508,7 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
         return data
 
     def _add_topup_features(self, data: pd.DataFrame) -> pd.DataFrame:
-        topup = self._load_data(TOPUP)
+        topup = self._load_data(DataName.TOPUP)
         topup = topup[topup["MSISDN"].isin(data["MSISDN"])]
         topup = topup[topup["TIME"].str.contains("-")][["MSISDN", "C2", "C3", "TIME"]]
         topup["TIME"] = pd.to_datetime(topup["TIME"])
@@ -563,7 +555,7 @@ class BaseAirtimeCreditDataLoader(BaseDataLoader):
         return data
 
     def _add_revenue_features(self, data: pd.DataFrame) -> pd.DataFrame:
-        revenue = self._load_data(REVENUE)
+        revenue = self._load_data(DataName.REVENUE)
         revenue = revenue[revenue["MSISDN"].isin(data["MSISDN"])]
         revenue["TIME"] = pd.to_datetime(revenue["TIME"], format="%Y%m%d")
         revenue = revenue[revenue["C2"] != 0]
@@ -649,9 +641,8 @@ class ServingDataLoader(BaseAirtimeCreditDataLoader):
     """
 
     def __init__(self, config, input_data_dict: Dict[str, pd.DataFrame]):
-        super(BaseAirtimeCreditDataLoader, self).__init__(config)
-        self.input_data = input_data_dict
+        self.input_data_dict = input_data_dict
+        super(ServingDataLoader, self).__init__(config)
 
     def _load_data(self, data_name: str) -> pd.DataFrame:
-        # TODO: get data by corresponding keys of self.input_data_dict.
-        pass
+        return self.input_data_dict[data_name]
