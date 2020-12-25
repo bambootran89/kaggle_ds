@@ -15,7 +15,7 @@ class Pipeline(BasePipeline):
         pass
 
 
-class ServingDataPipeline(Pipeline):
+class ServingDataPipeline(BasePipeline):
     """
     Pipeline takes data as the input of dataloader.
 
@@ -34,3 +34,7 @@ class ServingDataPipeline(Pipeline):
         return factory.create(self.config.data_loader.name)(
             self.config, self.input_data_dict
         )
+
+    # TODO: create output with 3 columns: sdt, ung, phi in next days
+    def _create_submission_df(self):
+        pass

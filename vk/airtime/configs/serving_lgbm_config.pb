@@ -1,1 +1,1 @@
-# TODO: create serving data lgbm config
+# TODO: create serving-training data lgbm config
